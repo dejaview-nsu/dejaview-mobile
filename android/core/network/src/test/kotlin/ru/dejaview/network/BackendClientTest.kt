@@ -1,44 +1,23 @@
 package ru.dejaview.network
 
 import kotlinx.coroutines.runBlocking
-import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.mockwebserver.MockResponse
-import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.SocketPolicy
-import okhttp3.tls.HandshakeCertificates
-import okhttp3.tls.HeldCertificate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Before
 import org.junit.Test
 import ru.dejaview.contracts.AppError
-import java.net.InetAddress
-import java.net.Proxy
+import ru.dejaview.testing.HttpsBackendFixture
 
 class BackendClientTest {
-    private val server = MockWebServer()
-    private lateinit var client: BackendClient
-
-    @Before
-    fun start() {
-        val certificate = HeldCertificate.Builder().addSubjectAlternativeName("127.0.0.1").build()
-        val tls = HandshakeCertificates.Builder().heldCertificate(certificate).build()
-        val trust = HandshakeCertificates.Builder().addTrustedCertificate(certificate.certificate).build()
-        server.useHttps(tls.sslSocketFactory(), false)
-        server.start(InetAddress.getByName("127.0.0.1"), 0)
-        val http =
-            OkHttpClient
-                .Builder()
-                .proxy(Proxy.NO_PROXY)
-                .sslSocketFactory(trust.sslSocketFactory(), trust.trustManager)
-                .build()
-        client = BackendClient("https://127.0.0.1:${server.port}", http)
-    }
+    private val fixture = HttpsBackendFixture()
+    private val server = fixture.server
+    private val client = BackendClient(fixture.origin, fixture.http)
 
     @After
-    fun stop() = server.shutdown()
+    fun stop() = fixture.close()
 
     @Test
     fun mapsHttpErrorsAndKeepsTheirStatus() =

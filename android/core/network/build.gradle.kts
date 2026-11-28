@@ -36,6 +36,5 @@ dependencies {
     implementation(project(":core:contracts"))
     implementation(project(":core:model"))
     testImplementation(libs.junit)
-    testImplementation(libs.mockwebserver)
-    testImplementation(libs.okhttp.tls)
+    testImplementation(project(":core:testing"))
 }

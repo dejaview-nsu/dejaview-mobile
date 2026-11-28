@@ -37,6 +37,12 @@ POST выполняется один раз, включая ответ 503 с `R
 с загрузкой. В конфигурации infra базовый лимит обработки видео ML составляет 14 секунд.
 Соответствие клиентских лимитов фактическому стенду проверяет Dev 2 с владельцем backend.
 
+Для контрактных тестов подключите `testImplementation(project(":core:testing"))`.
+`HttpsBackendFixture` выдаёт loopback HTTPS origin, доверенный тестовый OkHttp-клиент
+и MockWebServer для очереди ответов. Закрывайте фикстуру после теста.
+`FakePersonalMoviesRepository(sessionReader)` позволяет карточке и библиотеке наблюдать
+один фильм и проверять мутации в пределах текущего входа.
+
 ## Сессия и возврат после входа
 
 **Владелец Dev 4.** `core/contracts/session` содержит `SessionReader`, `SessionController`, `SessionState`, `SessionCookieStore`. `core/security` реализует защищённое cookie-хранилище и состояние; `feature/auth` — login/session/logout API и UI. Dev 2 подключает cookie store к OkHttp.
