@@ -106,7 +106,13 @@ class BackendClient(
                                         } else {
                                             null
                                         }
-                                    BackendResponse(it.code, json, it.headers.values("Set-Cookie"), mapError(it, json), it.header("Retry-After"))
+                                    BackendResponse(
+                                        it.code,
+                                        json,
+                                        it.headers.values("Set-Cookie"),
+                                        mapError(it, json),
+                                        it.header("Retry-After"),
+                                    )
                                 }
                             } catch (error: IOException) {
                                 BackendResponse(response.code, null, emptyList(), error.transportError())

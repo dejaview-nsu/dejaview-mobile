@@ -13,12 +13,13 @@ class TransportFailureTest {
     @Test
     fun distinguishesOfflineFromReadAndTotalCallTimeout() =
         runBlocking {
-            for ((exception, expected) in
+            val cases =
                 listOf(
                     UnknownHostException() to AppError.Offline(),
                     SocketTimeoutException() to AppError.Timeout(),
                     InterruptedIOException("timeout") to AppError.Timeout(),
-                )) {
+                )
+            for ((exception, expected) in cases) {
                 val http = OkHttpClient.Builder().addInterceptor { throw exception }.build()
                 val reply = BackendClient("https://api.example.test", http).send("search/image")
                 assertEquals(0, reply.status)
