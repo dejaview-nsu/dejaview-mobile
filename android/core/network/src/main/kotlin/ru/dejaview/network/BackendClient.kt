@@ -11,11 +11,13 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import okio.BufferedSink
 import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.session.SessionCookieStore
 import java.io.IOException
-import java.net.SocketTimeoutException
+import java.io.InterruptedIOException
 import java.net.URI
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
@@ -25,6 +27,7 @@ class BackendResponse internal constructor(
     val body: JsonObject?,
     val cookies: List<String>,
     val error: AppError?,
+    val retryAfter: String? = null,
 )
 
 class BackendClient(
@@ -37,7 +40,9 @@ class BackendClient(
             .followRedirects(false)
             .followSslRedirects(false)
             .retryOnConnectionFailure(false)
+            .writeTimeout(90, TimeUnit.SECONDS)
             .readTimeout(90, TimeUnit.SECONDS)
+            .callTimeout(180, TimeUnit.SECONDS)
             .build()
 
     fun uri(path: String): URI = URI.create(origin + "/api/v1/" + path)
@@ -46,11 +51,12 @@ class BackendClient(
         path: String,
         body: RequestBody?,
         sessions: SessionCookieStore,
+        method: HttpMethod = if (body == null) HttpMethod.GET else HttpMethod.POST,
     ): BackendResponse {
-        val uri = uri(path)
+        val uri = endpoint(path)?.toUri() ?: return failed(AppError.ServiceUnavailable("API_NOT_CONFIGURED"))
         val session = sessions.request(uri)
         val cookie = session.cookieHeader ?: return failed(AppError.Unauthenticated())
-        val reply = send(path, body, cookie)
+        val reply = send(path, body, cookie, method)
         if (reply.status == 401) {
             sessions.invalidate(session.generation)
             return reply
@@ -63,15 +69,15 @@ class BackendClient(
         path: String,
         body: RequestBody? = null,
         cookie: String? = null,
+        method: HttpMethod = if (body == null) HttpMethod.GET else HttpMethod.POST,
     ): BackendResponse {
-        val url = uri(path).toString().toHttpUrlOrNull()
-        if (url == null || !url.isHttps) return failed(AppError.ServiceUnavailable("API_NOT_CONFIGURED"))
+        val url = endpoint(path) ?: return failed(AppError.ServiceUnavailable("API_NOT_CONFIGURED"))
         val request =
             Request
                 .Builder()
                 .url(url)
+                .method(method.name, method.requestBody(body))
                 .apply {
-                    if (body != null) post(body)
                     if (cookie != null) header("Cookie", cookie)
                 }.build()
         return suspendCancellableCoroutine { continuation ->
@@ -83,7 +89,7 @@ class BackendClient(
                         call: Call,
                         e: IOException,
                     ) {
-                        continuation.resume(failed(if (e is SocketTimeoutException) AppError.Timeout() else AppError.Offline()))
+                        continuation.resume(failed(e.transportError()))
                     }
 
                     override fun onResponse(
@@ -93,17 +99,17 @@ class BackendClient(
                         val result =
                             try {
                                 response.use {
-                                    val source = it.body?.source()
+                                    val source = if (it.code == 204) null else it.body?.source()
                                     val json =
                                         if (source != null && !source.request(1024L * 1024)) {
                                             parseObject(source.readUtf8())
                                         } else {
                                             null
                                         }
-                                    BackendResponse(it.code, json, it.headers.values("Set-Cookie"), mapError(it, json))
+                                    BackendResponse(it.code, json, it.headers.values("Set-Cookie"), mapError(it, json), it.header("Retry-After"))
                                 }
-                            } catch (_: IOException) {
-                                failed(AppError.Offline())
+                            } catch (error: IOException) {
+                                BackendResponse(response.code, null, emptyList(), error.transportError())
                             }
                         continuation.resume(result)
                     }
@@ -113,6 +119,11 @@ class BackendClient(
     }
 
     private fun failed(error: AppError) = BackendResponse(0, null, emptyList(), error)
+
+    private fun endpoint(path: String) =
+        (origin + "/api/v1/" + path).toHttpUrlOrNull()?.takeIf {
+            it.isHttps && it.encodedPath.startsWith("/api/v1/")
+        }
 
     private fun parseObject(text: String) =
         try {
@@ -127,7 +138,8 @@ class BackendClient(
     ): AppError? {
         val code = (body?.get("code") as? JsonPrimitive)?.contentOrNull
         return when (response.code) {
-            in 200..299 -> null
+            204 -> null
+            in 200..299 -> if (body == null) AppError.Unknown("INVALID_RESPONSE") else null
             400, 422 -> AppError.Validation((body?.get("field") as? JsonPrimitive)?.contentOrNull, code)
             401 -> AppError.Unauthenticated(code)
             403 -> AppError.Forbidden(code)
@@ -138,4 +150,28 @@ class BackendClient(
             else -> AppError.Unknown(code)
         }
     }
+}
+
+enum class HttpMethod { GET, POST, PUT, DELETE }
+
+private fun HttpMethod.requestBody(body: RequestBody?) =
+    when (this) {
+        HttpMethod.POST -> OneShotBody(requireNotNull(body))
+        HttpMethod.PUT -> body ?: byteArrayOf().toRequestBody()
+        else -> body
+    }
+
+private fun IOException.transportError() = if (this is InterruptedIOException) AppError.Timeout() else AppError.Offline()
+
+// OkHttp may follow a 503 with Retry-After: 0 even when connection retries are disabled.
+private class OneShotBody(
+    private val delegate: RequestBody,
+) : RequestBody() {
+    override fun isOneShot() = true
+
+    override fun contentType() = delegate.contentType()
+
+    override fun contentLength() = delegate.contentLength()
+
+    override fun writeTo(sink: BufferedSink) = delegate.writeTo(sink)
 }

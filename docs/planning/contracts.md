@@ -29,6 +29,14 @@ Dev 1 согласует `AppResult<T> = Success<T> | Failure(AppError)`; Dev 2 
 
 `401` защищённого запроса инвалидирует сессию; `403` не равен logout. `400/403` на login могут означать неправильный пароль, CAPTCHA или неподтверждённый email. Несколько одновременных 401 вызывают одно изменение состояния сессии. Interceptor не запускает Activity и не навигирует; UI реагирует на session state. Ошибка неизвестного формата/HTML не вызывает падение парсера.
 
+В D2-01 `BackendClient` использует OkHttp для JSON и потокового multipart. Для PUT/DELETE
+адаптер передаёт `method` в `sendProtected`; PUT без данных отправляет пустое тело.
+POST выполняется один раз, включая ответ 503 с `Retry-After: 0`. Ответ 204 имеет пустое тело.
+Некорректный JSON в успешном ответе возвращает `Unknown("INVALID_RESPONSE")`.
+Начальные лимиты клиента составляют 90 секунд простоя записи/чтения и 180 секунд на весь вызов
+с загрузкой. В конфигурации infra базовый лимит обработки видео ML составляет 14 секунд.
+Соответствие клиентских лимитов фактическому стенду проверяет Dev 2 с владельцем backend.
+
 ## Сессия и возврат после входа
 
 **Владелец Dev 4.** `core/contracts/session` содержит `SessionReader`, `SessionController`, `SessionState`, `SessionCookieStore`. `core/security` реализует защищённое cookie-хранилище и состояние; `feature/auth` — login/session/logout API и UI. Dev 2 подключает cookie store к OkHttp.
