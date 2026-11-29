@@ -39,6 +39,11 @@ internal data class RatingEdit(
     val error: AppError? = null,
 )
 
+internal data class ScopedMovieState(
+    val scope: String?,
+    val state: PersonalMovieState,
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class MovieViewModel(
     private val movieId: Long,
@@ -58,15 +63,17 @@ internal class MovieViewModel(
             .map { it.movieAccountScope }
             .distinctUntilChanged()
             .flatMapLatest { scope ->
-                if (scope == null) {
-                    flowOf(PersonalMovieState.Unknown)
-                } else {
-                    personal.observe(movieId).onStart {
-                        emit(PersonalMovieState.Loading)
-                        personal.refresh(movieId)
+                val states =
+                    if (scope == null) {
+                        flowOf(PersonalMovieState.Unknown)
+                    } else {
+                        personal.observe(movieId).onStart {
+                            emit(PersonalMovieState.Loading)
+                            personal.refresh(movieId)
+                        }
                     }
-                }
-            }.stateIn(viewModelScope, SharingStarted.Eagerly, PersonalMovieState.Unknown)
+                states.map { ScopedMovieState(scope, it) }
+            }.stateIn(viewModelScope, SharingStarted.Eagerly, ScopedMovieState(null, PersonalMovieState.Unknown))
 
     init {
         reload()
