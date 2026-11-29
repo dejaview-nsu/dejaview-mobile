@@ -22,7 +22,17 @@ for (flavor in listOf("Demo", "Prod")) {
         classDirectories.setFrom(
             layout.buildDirectory.dir("tmp/kotlin-classes/$variant").map { output ->
                 output.asFileTree.matching {
-                    include("**/DemoMovieDetails.class", "**/HttpMovieDetails*.class", "**/*Dto.class", "**/MovieViewModel*.class")
+                    include(
+                        "**/DemoMovieDetails.class",
+                        "**/DemoMovieReviews.class",
+                        "**/HttpMovieDetails*.class",
+                        "**/HttpMovieReviews*.class",
+                        "**/*Dto.class",
+                        "**/ReviewPayload.class",
+                        "**/MovieViewModel*.class",
+                        "**/MovieReviewsViewModel*.class",
+                        "**/ReviewDraft.class",
+                    )
                     exclude("**/*\$\$serializer.class")
                 }
             },
@@ -46,6 +56,7 @@ for (flavor in listOf("Demo", "Prod")) {
 }
 
 dependencies {
+    implementation(libs.activity.compose)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.lifecycle.runtime.compose)
