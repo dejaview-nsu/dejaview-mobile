@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_add">Оценить фильм</string>
+    <string name="rating_current">Моя оценка: %1$d из 10</string>
+    <string name="rating_title">Ваша оценка</string>
+    <string name="rating_save">Сохранить</string>
+    <string name="rating_cancel">Отмена</string>
+    <string name="rating_delete">Удалить оценку</string>
+    <string name="rating_saved">Оценка сохранена</string>
+    <string name="rating_removed">Оценка удалена</string>
+    <string name="rating_save_failed">Не удалось обновить оценку. Попробуйте ещё раз.</string>
+    <string name="rating_login_expired">Сеанс истёк. Войдите, чтобы обновить оценку.</string>
+</resources>

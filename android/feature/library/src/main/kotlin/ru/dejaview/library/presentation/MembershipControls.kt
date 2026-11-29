@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.personal.PersonalMovieState
 import ru.dejaview.core.ui.theme.DejaViewSpacing
 import ru.dejaview.feature.library.R
@@ -61,7 +62,16 @@ fun LibraryEditFeedback(edits: LibraryEdits) {
             action = undo,
             dismissAction = { TextButton(onClick = edits::dismiss) { Text(stringResource(R.string.library_dismiss)) } },
         ) {
-            Text(stringResource(if (state.saved) R.string.library_saved else R.string.library_save_failed))
+            Text(stringResource(state.message))
         }
     }
 }
+
+private val LibraryEditState.message: Int get() =
+    when {
+        kind == LibraryEditKind.Membership -> if (saved) R.string.library_saved else R.string.library_save_failed
+        error is AppError.Unauthenticated -> R.string.rating_login_expired
+        !saved -> R.string.rating_save_failed
+        kind == LibraryEditKind.RatingRemoval -> R.string.rating_removed
+        else -> R.string.rating_saved
+    }
