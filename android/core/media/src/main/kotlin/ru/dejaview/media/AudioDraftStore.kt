@@ -3,8 +3,6 @@ package ru.dejaview.media
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
 import ru.dejaview.contracts.media.MediaStore
@@ -54,20 +52,11 @@ class AudioDraftStore(
         val file = temporary()
         try {
             val input = context.contentResolver.openInputStream(uri) ?: return invalid("FILE_CORRUPTED")
-            var size = 0L
-            input.use { source ->
-                file.outputStream().use { output ->
-                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                    while (true) {
-                        currentCoroutineContext().ensureActive()
-                        val count = source.read(buffer)
-                        if (count == -1) break
-                        size += count
-                        if (size > AUDIO_BYTES) return invalid("FILE_TOO_LARGE")
-                        output.write(buffer, 0, count)
-                    }
+            val size =
+                input.use { source ->
+                    file.outputStream().use { output -> copyWithinLimit(source, output, AUDIO_BYTES) }
                 }
-            }
+            if (size == null) return invalid("FILE_TOO_LARGE")
             return register(file)
         } finally {
             discardUnregistered(file)
