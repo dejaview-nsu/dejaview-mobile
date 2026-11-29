@@ -36,6 +36,7 @@
     <string name="movie_detail_in_watchlist">В списке</string>
     <string name="movie_detail_watched">Просмотрено</string>
     <string name="movie_detail_rate">Оценить</string>
+    <string name="movie_detail_change_rating">Изменить</string>
     <string name="movie_detail_my_rating">Ваша оценка</string>
     <string name="movie_detail_my_rating_value">Ваша оценка %1$d из 10</string>
     <string name="movie_detail_no_rating">Вы ещё не оценили фильм</string>
