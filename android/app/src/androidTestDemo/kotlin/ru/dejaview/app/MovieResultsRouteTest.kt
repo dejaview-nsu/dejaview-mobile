@@ -70,7 +70,7 @@ class MovieResultsRouteTest {
     }
 
     private fun showResults(mode: SearchMode, movie: MovieSummary) {
-        val result = SearchCompletion("movie-route-${mode.name}", mode, listOf(movie), "Демо", Instant.EPOCH)
+        val result = SearchCompletion("movie-route-${mode.name}-${movie.movieId}", mode, listOf(movie), "Демо", Instant.EPOCH)
         runBlocking { compose.activity.searchServices.history.record(result, null) }
         compose.runOnIdle { nav.navigate(ResultsRoute(result.requestId)) }
         await(movie.title)
