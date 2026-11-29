@@ -11,7 +11,9 @@ data class PreparedMedia(
 )
 
 interface MediaStore {
+    /** Unknown or released IDs return InvalidFile(FILE_REQUIRED); never exposes a raw path. */
     suspend fun metadata(id: String): AppResult<PreparedMedia>
 
+    /** Idempotent. The owner releases on success, cancellation or replacement, not retry. */
     suspend fun release(id: String)
 }
