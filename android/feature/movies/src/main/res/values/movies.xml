@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="movie_detail_title">Карточка фильма</string>
+    <string name="movie_detail_loading">Загружаем карточку фильма</string>
+    <string name="movie_detail_loading_message">Это может занять несколько секунд.</string>
+    <string name="movie_detail_error">Не удалось открыть фильм</string>
+    <string name="movie_detail_missing">Фильм не найден.</string>
+    <string name="movie_detail_unavailable">Данные о фильме сейчас недоступны. Попробуйте ещё раз.</string>
+    <string name="movie_detail_offline">Проверьте подключение к интернету и попробуйте ещё раз.</string>
+    <string name="movie_detail_back">Назад</string>
+    <string name="movie_detail_retry">Повторить</string>
+    <string name="movie_detail_poster">Постер фильма «%1$s»</string>
+    <string name="movie_detail_runtime">%1$d мин</string>
+    <string name="movie_detail_rating_average">Средняя оценка в DejaView</string>
+    <string name="movie_detail_rating_value">%1$.1f</string>
+    <string name="movie_detail_rating_empty">Пока нет оценок</string>
+    <string name="movie_detail_rating_unavailable">Средняя оценка недоступна</string>
+    <string name="movie_detail_rating_loading">Обновляем среднюю оценку</string>
+    <plurals name="movie_detail_rating_count">
+        <item quantity="one">%1$d оценка</item>
+        <item quantity="few">%1$d оценки</item>
+        <item quantity="many">%1$d оценок</item>
+        <item quantity="other">%1$d оценок</item>
+    </plurals>
+    <string name="movie_detail_overview">О фильме</string>
+    <string name="movie_detail_no_overview">Описание пока недоступно</string>
+    <string name="movie_detail_cast">В ролях</string>
+    <string name="movie_detail_no_cast">Список актёров пока недоступен</string>
+    <string name="movie_detail_crew">Создатели</string>
+    <string name="movie_detail_no_crew">Список создателей пока недоступен</string>
+    <string name="movie_detail_director">Режиссёр</string>
+    <string name="movie_detail_writer">Сценарист</string>
+    <string name="movie_detail_composer">Композитор</string>
+    <string name="movie_detail_producer">Продюсер</string>
+    <string name="movie_detail_watchlist">В список</string>
+    <string name="movie_detail_in_watchlist">В списке</string>
+    <string name="movie_detail_watched">Просмотрено</string>
+    <string name="movie_detail_rate">Оценить</string>
+    <string name="movie_detail_my_rating">Ваша оценка</string>
+    <string name="movie_detail_my_rating_value">Ваша оценка %1$d из 10</string>
+    <string name="movie_detail_no_rating">Вы ещё не оценили фильм</string>
+    <string name="movie_detail_personal_error">Не удалось загрузить ваши списки и оценку</string>
+    <string name="movie_detail_rating_error">Не удалось сохранить оценку</string>
+    <string name="movie_detail_login_title">Войдите, чтобы сохранить фильм</string>
+    <string name="movie_detail_login_message">Списки и оценки хранятся в аккаунте.</string>
+    <string name="movie_detail_login">Войти</string>
+    <string name="movie_detail_register">Создать аккаунт</string>
+    <string name="movie_detail_continue">Продолжить без входа</string>
+    <string name="movie_detail_rating_title">Как вам фильм?</string>
+    <string name="movie_detail_rating_choice">%1$d из 10</string>
+    <string name="movie_detail_rating_save">Сохранить оценку</string>
+    <string name="movie_detail_rating_remove">Удалить оценку</string>
+</resources>
