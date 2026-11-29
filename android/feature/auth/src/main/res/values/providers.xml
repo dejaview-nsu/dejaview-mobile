@@ -1,0 +1,16 @@
+<resources>
+    <string name="provider_unavailable">Вход через этого провайдера пока недоступен в мобильном приложении.</string>
+    <string name="provider_almost">Почти готово</string>
+    <string name="provider_demo_account">Демо-аккаунт</string>
+    <string name="provider_demo_identity">Вход через %1$s · viewer@example.test</string>
+    <string name="provider_complete_title">Заполните пару полей</string>
+    <string name="provider_complete_intro">%1$s не передал эти данные. Заполните их один раз — и аккаунт готов.</string>
+    <string name="provider_username_hint">Так вас увидят под отзывами. От 3 до 30 символов</string>
+    <string name="provider_year_example">Например, 2005</string>
+    <string name="provider_demo_note">Демо-вход не подключается к провайдеру.</string>
+    <string name="provider_continue">Продолжить</string>
+    <string name="provider_exists">Аккаунт уже есть</string>
+    <string name="provider_link_intro">Учётная запись с этим email уже существует. Войдите с паролем, чтобы привязать %1$s.</string>
+    <string name="provider_link">Войти и привязать %1$s</string>
+    <string name="provider_link_help">Пароль для этого демо-сценария — demo.</string>
+</resources>

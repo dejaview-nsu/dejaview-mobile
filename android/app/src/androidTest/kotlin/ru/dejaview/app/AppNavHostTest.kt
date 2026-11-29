@@ -3,6 +3,7 @@ package ru.dejaview.app
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.navigation.compose.ComposeNavigator
@@ -74,7 +75,7 @@ class AppNavHostTest {
         navigateTo(SearchRoute(SearchMode.IMAGE, "draft/?#Ю"), R.string.search_login_required)
         navigateTo(ResultsRoute("request/?#Ю"), ru.dejaview.feature.search.R.string.search_result_unavailable)
         navigateTo(MovieRoute(Long.MAX_VALUE), R.string.movie_placeholder)
-        navigateTo(LoginRoute("action/?#Ю"), ru.dejaview.feature.auth.R.string.auth_title)
+        navigateTo(LoginRoute("action/?#Ю"), ru.dejaview.feature.auth.R.string.auth_welcome)
         navigateTo(LibraryRoute(MovieList.WATCHED), R.string.library_placeholder)
         navigateTo(ProfileRoute, R.string.profile_placeholder)
         navigateTo(HistoryRoute, R.string.history_placeholder)
@@ -102,8 +103,8 @@ class AppNavHostTest {
     fun cancellingProtectedModeLoginReturnsToTheModePicker() {
         compose.onNodeWithText("Кадр").performClick()
         compose.onNodeWithText("Войти").performClick()
-        assertScreen(ru.dejaview.feature.auth.R.string.auth_title)
-        compose.onNodeWithText("Отмена").performClick()
+        assertScreen(ru.dejaview.feature.auth.R.string.auth_welcome)
+        compose.onNodeWithContentDescription("Назад").performClick()
         assertStartScreen()
     }
 

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
@@ -24,13 +25,13 @@ class AudioLoginTest {
     @Test fun cancelThenLoginReturnsToAudioAndLogoutClearsAccess() {
         click("Звук")
         click("Войти")
-        click("Отмена")
+        compose.onNodeWithContentDescription("Назад").performClick()
         compose.onNodeWithText("Описание").assertIsDisplayed()
         click("Звук")
         click("Войти")
-        compose.onNodeWithContentDescription("Имя пользователя или email").performTextInput("viewer")
+        compose.onNodeWithContentDescription("Почта или имя пользователя").performTextInput("viewer")
         compose.onNodeWithContentDescription("Пароль").performTextInput("x")
-        click("Войти")
+        compose.onNodeWithText("Войти").performScrollTo().performClick()
         compose.waitUntil(5000) {
             compose
                 .onAllNodes(

@@ -49,9 +49,16 @@ internal fun SearchLoginDestination(
     if (login == null) {
         SearchLoginScreen(onCancel = cancel, onDemoLogin = services.demoLogin)
     } else {
-        login.Content(onCancel = cancel, onRegister = {
-            if (nav.isActive(entry)) nav.navigate(RegistrationRoute)
-        })
+        login.Content(
+            onCancel = cancel,
+            onRegister = { if (nav.isActive(entry)) nav.navigate(RegistrationRoute) },
+            onHome = {
+                if (nav.isActive(entry)) {
+                    vm.cancelLogin(route.pendingActionId)
+                    nav.returnToSearchHome()
+                }
+            },
+        )
     }
 }
 

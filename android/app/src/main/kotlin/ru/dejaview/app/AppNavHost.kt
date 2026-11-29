@@ -8,20 +8,26 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import ru.dejaview.contracts.session.SessionController
 import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.core.ui.theme.DejaViewSpacing
 import ru.dejaview.model.SearchMode
+import ru.dejaview.navigation.AccountLinkRoute
 import ru.dejaview.navigation.HistoryRoute
 import ru.dejaview.navigation.LibraryRoute
 import ru.dejaview.navigation.LoginRoute
@@ -43,19 +49,35 @@ internal fun AppNavHost(
     controller: SessionController,
     navController: NavHostController = rememberNavController(),
     showIntroduction: Boolean = false,
+    accountLink: AccountLink? = null,
+    onLinkClosed: (AccountLink) -> Unit = {},
 ) {
     val actions = viewModel<SessionActions> { SessionActions(controller) }
     val notice by actions.notice.collectAsStateWithLifecycle()
+    val destination = navController.currentBackStackEntryAsState().value?.destination
+    val accountScreen =
+        destination?.let {
+            it.hasRoute<OpeningRoute>() || it.hasRoute<OnboardingRoute>() ||
+                it.hasRoute<LoginRoute>() || it.hasRoute<RegistrationRoute>() || it.hasRoute<AccountLinkRoute>()
+        } ?: true
+    LaunchedEffect(accountLink) {
+        if (accountLink != null && searchServices.login != null) {
+            navController.navigate(AccountLinkRoute) {
+                popUpTo<OpeningRoute> { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
     Scaffold { insets ->
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(insets)
                 .consumeWindowInsets(insets)
-                .padding(horizontal = DejaViewSpacing.screen),
+                .padding(horizontal = if (destination?.hasRoute<OpeningRoute>() != false) 0.dp else DejaViewSpacing.screen),
         ) {
             val badge = stringResource(R.string.demo_badge)
-            if (badge.isNotEmpty()) Text(badge)
+            if (!accountScreen && badge.isNotEmpty()) Text(badge)
 
             notice?.let {
                 Text(stringResource(it))
@@ -71,14 +93,13 @@ internal fun AppNavHost(
                     }
                 }
                 composable<OnboardingRoute> { entry ->
-                    val continueToAccount: (Boolean) -> Unit = { register ->
+                    val continueFromIntroduction: (Boolean) -> Unit = { login ->
                         if (navController.isActive(entry)) {
                             navController.navigate(SearchHomeRoute) { popUpTo<OnboardingRoute> { inclusive = true } }
-                            navController.navigate(LoginRoute())
-                            if (register && searchServices.login != null) navController.navigate(RegistrationRoute)
+                            if (login) navController.navigate(LoginRoute())
                         }
                     }
-                    OnboardingScreen(onLogin = { continueToAccount(false) }, onRegister = { continueToAccount(true) })
+                    OnboardingScreen(onLogin = { continueFromIntroduction(true) }, onSearch = { continueFromIntroduction(false) })
                 }
                 composable<SearchHomeRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
@@ -142,8 +163,46 @@ internal fun AppNavHost(
                     SearchLoginDestination(navController, entry, entry.toRoute(), vm, searchServices)
                 }
                 composable<RegistrationRoute> { entry ->
-                    searchServices.login?.Registration {
-                        if (navController.isActive(entry)) navController.popBackStack()
+                    val vm = searchViewModel(searchServices, navController, entry)
+                    searchServices.login?.Registration(
+                        onReturnToLogin = { if (navController.isActive(entry)) navController.popBackStack() },
+                        onHome = {
+                            if (navController.isActive(entry)) {
+                                val previous = navController.previousBackStackEntry
+                                if (previous?.destination?.hasRoute<LoginRoute>() == true) {
+                                    vm.cancelLogin(previous.toRoute<LoginRoute>().pendingActionId)
+                                }
+                                navController.returnToSearchHome()
+                            }
+                        },
+                    )
+                }
+                composable<AccountLinkRoute> { entry ->
+                    val login = searchServices.login
+                    if (accountLink == null || login == null) {
+                        LaunchedEffect(entry) { navController.leaveAccountLink() }
+                    } else {
+                        key(accountLink) {
+                            login.EmailLink(
+                                accountLink.token,
+                                accountLink.resetPassword,
+                                accountLink.id,
+                                onClose = {
+                                    if (navController.currentBackStackEntry == entry) {
+                                        navController.leaveAccountLink()
+                                        val authenticated = searchServices.session.state.value is SessionState.Authenticated
+                                        if (authenticated && navController.currentDestination?.hasRoute<RegistrationRoute>() == true) {
+                                            navController.popBackStack()
+                                        }
+                                    }
+                                    onLinkClosed(accountLink)
+                                },
+                                onHome = {
+                                    if (navController.currentBackStackEntry == entry) navController.returnToSearchHome()
+                                    onLinkClosed(accountLink)
+                                },
+                            )
+                        }
                     }
                 }
                 composable<LibraryRoute> { Text(stringResource(R.string.library_placeholder)) }
@@ -161,5 +220,17 @@ internal fun AppNavHost(
                 composable<HistoryRoute> { Text(stringResource(R.string.history_placeholder)) }
             }
         }
+    }
+}
+
+private fun NavHostController.leaveAccountLink() {
+    val popped = popBackStack()
+    if (!popped) navigate(SearchHomeRoute)
+}
+
+internal fun NavHostController.returnToSearchHome() {
+    navigate(SearchHomeRoute) {
+        popUpTo(graph.id)
+        launchSingleTop = true
     }
 }

@@ -1,8 +1,8 @@
 <resources>
     <string name="registration_title">Регистрация</string>
-    <string name="registration_intro">Создайте аккаунт, чтобы искать по кадру, видео и звуку и сохранять фильмы.</string>
+    <string name="registration_intro">Списки и оценки будут с вами на любом устройстве.</string>
     <string name="registration_username">Имя пользователя</string>
-    <string name="registration_email">Электронная почта</string>
+    <string name="registration_email">Почта</string>
     <string name="registration_year">Год рождения</string>
     <string name="registration_repeat">Повторите пароль</string>
     <string name="registration_mismatch">Пароли не совпадают.</string>
@@ -16,4 +16,12 @@
     <string name="registration_check_mail">Проверьте почту</string>
     <string name="registration_email_sent">На адрес %1$s отправлено письмо. Перейдите по ссылке в письме, чтобы завершить регистрацию.</string>
     <string name="registration_resend">Отправить повторно</string>
+    <string name="registration_has_account">Уже есть аккаунт?</string>
+    <string name="registration_username_hint">От 3 до 30 символов: латиница, цифры и «_»</string>
+    <string name="registration_year_hint">Нужен, чтобы учитывать возрастные ограничения фильмов</string>
+    <string name="registration_email_login">Пользователь с таким email уже существует. Войти</string>
+    <string name="registration_consent">Принимаю условия использования и даю согласие на обработку персональных данных</string>
+    <string name="registration_terms_unavailable">Условия использования недоступны.</string>
+    <string name="registration_mail_hint">Письма нет? Загляните в «Спам» или «Промоакции».</string>
+    <string name="registration_wait">Отправить повторно через %1$d:%2$02d</string>
 </resources>

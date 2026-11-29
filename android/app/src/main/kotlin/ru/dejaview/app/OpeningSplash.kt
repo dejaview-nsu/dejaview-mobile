@@ -18,12 +18,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ru.dejaview.core.ui.components.DejaViewMark
 import ru.dejaview.core.ui.theme.DejaViewColors
@@ -40,7 +42,7 @@ internal fun OpeningSplash(onContinue: () -> Unit) {
         animation.animateTo(SPLASH_END_MS.toFloat(), tween(SPLASH_END_MS, easing = LinearEasing))
         continuation.value()
     }
-    Box(Modifier.fillMaxSize().clickable(onClick = onContinue)) {
+    Box(Modifier.fillMaxSize().clipToBounds().clickable(onClick = onContinue)) {
         SplashFrames()
         Column(
             Modifier.align(Alignment.Center),
@@ -49,7 +51,7 @@ internal fun OpeningSplash(onContinue: () -> Unit) {
         ) {
             val elapsed = animation.value
             DejaViewMark(
-                Modifier.size(96.dp),
+                Modifier.size(104.dp),
                 outlineReveal = reveal(elapsed, 0, 1000),
                 frameReveal = reveal(elapsed, 1000, 1250),
                 playReveal = reveal(elapsed, 1250, 1500),
@@ -62,7 +64,8 @@ internal fun OpeningSplash(onContinue: () -> Unit) {
             Text(
                 stringResource(R.string.splash_tagline),
                 Modifier.graphicsLayer { alpha = reveal(elapsed, 2200, 2600) },
-                style = DejaViewType.bodySmall,
+                style = DejaViewType.body,
+                textAlign = TextAlign.Center,
                 color = DejaViewColors.secondaryText,
             )
         }
@@ -79,15 +82,15 @@ internal fun OpeningSplash(onContinue: () -> Unit) {
 private fun SplashFrames() {
     Canvas(Modifier.fillMaxSize()) {
         val width = size.width
-        val offsets = listOf(Offset(-.15f, .15f), Offset(.08f, .08f), Offset(.57f, .59f))
-        for (offset in offsets) {
+        val frames = listOf(Triple(-60f, 120f, 300f), Triple(30f, 60f, 300f), Triple(232f, 507f, 260f))
+        for ((left, top, edge) in frames) {
             drawRoundRect(
                 color = DejaViewColors.border,
-                topLeft = Offset(offset.x * width, offset.y * size.height),
-                size = Size(width * .76f, width * .76f),
-                cornerRadius = CornerRadius(width * .07f),
-                style = Stroke(1.dp.toPx()),
-                alpha = .18f,
+                topLeft = Offset(left / 412 * width, top / 917 * size.height),
+                size = Size(edge / 412 * width, edge / 412 * width),
+                cornerRadius = CornerRadius(width * .11f),
+                style = Stroke(2.dp.toPx()),
+                alpha = .55f,
             )
         }
     }

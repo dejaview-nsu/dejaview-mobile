@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.DejaView.Starting" parent="Theme.DejaView.Base">
+        <item name="android:windowSplashScreenBackground">@color/launcher_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/dv_system_splash_mark</item>
+    </style>
+</resources>

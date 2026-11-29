@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -99,9 +100,9 @@ class DemoSearchFlowTest {
     fun demoLoginReturnsToProtectedModeAndEmptyResultReturnsToTheSameMode() {
         compose.onNodeWithText("Видео").performClick()
         compose.onNodeWithText("Войти").performClick()
-        compose.onNodeWithContentDescription("Имя пользователя или email").performTextInput("viewer")
+        compose.onNodeWithContentDescription("Почта или имя пользователя").performTextInput("viewer")
         compose.onNodeWithContentDescription("Пароль").performTextInput("x")
-        compose.onNodeWithText("Войти").performClick()
+        compose.onNodeWithText("Войти").performScrollTo().performClick()
         waitForText("Показать результаты (0)")
         compose.onNodeWithText("Показать результаты (0)").performClick()
         waitForText("Вернуться к поиску")

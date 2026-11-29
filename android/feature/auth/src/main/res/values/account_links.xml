@@ -1,0 +1,35 @@
+<resources>
+    <string name="auth_open_mail">Открыть почту</string>
+    <string name="auth_mail_unavailable">На устройстве нет почтового приложения.</string>
+    <string name="auth_retry">Повторить</string>
+    <string name="auth_home">На главную</string>
+    <string name="reset_title">Восстановить пароль</string>
+    <string name="reset_intro">Укажите имя пользователя или почту, с которой зарегистрировались. Пришлём ссылку, по ней можно задать новый пароль.</string>
+    <string name="reset_login">Имя пользователя или email</string>
+    <string name="reset_send">Отправить ссылку</string>
+    <string name="reset_info">Ссылка действует ограниченное время и срабатывает один раз. Входили через VK ID, Яндекс или Google? Пароль не нужен — войдите тем же способом.</string>
+    <string name="reset_sent">Если такая учётная запись существует, мы отправили ссылку для восстановления пароля. Проверьте почту.</string>
+    <string name="reset_mail_hint">Ссылка действует 1 час. Письма нет? Загляните в «Спам».</string>
+    <string name="reset_back">Вернуться ко входу</string>
+    <string name="reset_new_password">Новый пароль</string>
+    <string name="reset_choose_password">Придумайте новый пароль</string>
+    <string name="reset_new_intro">После сохранения войдём автоматически.</string>
+    <string name="reset_save">Сохранить и войти</string>
+    <string name="reset_expired">Запросите новую ссылку для восстановления пароля со страницы входа.</string>
+    <string name="link_expired">Срок действия ссылки истёк</string>
+    <string name="confirm_expired">Ссылка для подтверждения почты действует 24 часа, и работает только последняя отправленная. Запросите новую ссылку.</string>
+    <string name="link_resent">Если учётную запись ещё нужно подтвердить, мы отправили новую ссылку. Проверьте почту.</string>
+    <string name="link_resend">Отправить новую ссылку</string>
+    <string name="link_confirm_title">Подтвердите почту</string>
+    <string name="link_confirm_message">Откройте аккаунт, для которого была отправлена эта ссылка.</string>
+    <string name="password_length_short">8+ символов</string>
+    <string name="password_case_short">A–Z и a–z</string>
+    <string name="password_digit">цифра</string>
+    <string name="password_special">спецсимвол</string>
+    <string name="password_length">От 8 до 128 символов</string>
+    <string name="password_case">Заглавная и строчная латинская буква</string>
+    <string name="password_symbols">Цифра и специальный символ</string>
+    <string name="password_different">Отличается от прежнего пароля</string>
+    <string name="password_check">✓ %1$s</string>
+    <string name="password_pending">○ %1$s</string>
+</resources>
