@@ -56,5 +56,29 @@ class LibraryJsonTest {
         assertNull(membership(parse(PERSONAL.replace("null", "\"8\""))))
     }
 
+    @Test
+    fun preservesInt64IdsAndRequiresKeysEvenWhenTheirValuesMayBeNull() {
+        val id = 4_294_967_297L
+        val fields =
+            listOf(
+                "\"movie_id\":$id",
+                "\"title\":\"Film\"",
+                "\"poster_url\":null",
+                "\"average_rating\":null",
+                "\"user_rating\":null",
+            )
+
+        fun pageWith(movie: List<String>) = libraryPage(parse("""{"total":1,"movies":[{${movie.joinToString(",")}}]}"""), 1)
+        assertEquals(
+            id,
+            requireNotNull(pageWith(fields))
+                .movies
+                .single()
+                .movie.movieId,
+        )
+        for (field in fields) assertNull(pageWith(fields - field))
+        assertNull(membership(parse("""{"want_to_watch":true,"watched":false}""")))
+    }
+
     private fun parse(raw: String) = Json.parseToJsonElement(raw).jsonObject
 }
