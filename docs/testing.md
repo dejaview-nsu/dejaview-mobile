@@ -39,3 +39,26 @@ python scripts/quality_gate.py --scope android --ui
 ## Внедрение в D1–D3
 
 Dev 1 настраивает варианты, toolchain и проверки D1-01. Dev 2 расширяет coverage и CI на бизнес-логику новых модулей. При добавлении группы проверяйте, что она падает на репрезентативном дефекте и проходит после его устранения. Владельцы модулей добавляют автоматизированные сценарии по своим задачам.
+
+## Артефакты GitHub Actions
+
+В успешном запуске **Repository checks** скачайте `dejaview-demoDebug-<sha>` или
+`dejaview-prodDebug-<sha>`. Артефакт `android-quality-<sha>` содержит отчёт gate и
+JUnit XML. В PR имя артефакта содержит SHA проверенной GitHub версии слияния.
+
+Для локальной сборки тех же вариантов используйте Wrapper из корня репозитория.
+
+```powershell
+.\android\gradlew.bat -p android :app:assembleDemoDebug :app:assembleProdDebug
+```
+
+```bash
+./android/gradlew -p android :app:assembleDemoDebug :app:assembleProdDebug
+```
+
+Для подписанной внутренней сборки владелец репозитория задаёт в окружении
+`internal-release` переменную `DEJAVIEW_API_ORIGIN` и секреты
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`
+и `ANDROID_KEY_PASSWORD`. Затем запустите **Internal Android APK** на ветке
+`main` и скачайте `dejaview-prodRelease-<sha>` с APK и контрольной суммой
+SHA-256.
