@@ -86,3 +86,50 @@ internal class MovieReviewsViewModel(
                     }
             }
     }
+
+    fun bindDemoAccount(scope: String?) {
+        demo.update { if (it.scope == scope) it else DemoReviewState(scope) }
+    }
+
+    fun publish(
+        account: SessionState.Authenticated,
+        draft: ReviewDraft,
+    ) {
+        if (!allowsDemoEditing || !draft.valid) return
+        demo.update { current ->
+            if (current.scope != account.accountScope) return@update current
+            val previous = current.own
+            current.copy(
+                own =
+                    MovieReview(
+                        Long.MAX_VALUE,
+                        account.username,
+                        previous?.createdAt ?: Instant.now(),
+                        edited = previous != null,
+                        draft.verdict,
+                        draft.title.trim().ifEmpty { null },
+                        draft.body.trim(),
+                        0,
+                        0,
+                    ),
+            )
+        }
+    }
+
+    fun removeOwn(scope: String) {
+        if (allowsDemoEditing) demo.update { if (it.scope == scope) it.copy(own = null) else it }
+    }
+
+    fun react(
+        scope: String,
+        reviewId: Long,
+        helpful: Boolean,
+    ) {
+        if (!allowsDemoEditing) return
+        demo.update { current ->
+            if (current.scope != scope) return@update current
+            val reactions = current.reactions
+            current.copy(reactions = if (reactions[reviewId] == helpful) reactions - reviewId else reactions + (reviewId to helpful))
+        }
+    }
+}
