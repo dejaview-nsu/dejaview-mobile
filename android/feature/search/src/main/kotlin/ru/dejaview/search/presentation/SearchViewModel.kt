@@ -28,10 +28,10 @@ class SearchViewModel(
     fun requestLogin(route: SearchRoute): String? =
         if (canOpen(route.mode)) null else pendingActions.expect(PendingAction.OpenMode(route.mode, route.draftId))
 
-    fun finishLogin(actionId: String?): SearchRoute? {
-        val action = pendingActions.consume(actionId) as? PendingAction.OpenMode ?: return null
-        return SearchRoute(action.mode, action.draftId).takeIf { canOpen(it.mode) }
-    }
+    fun requestLogin(action: PendingAction.SetMembership): String = pendingActions.expect(action)
+
+    fun finishLogin(actionId: String?): PendingAction? =
+        pendingActions.consume(actionId).takeIf { session.value is SessionState.Authenticated }
 
     fun cancelLogin(actionId: String?) {
         pendingActions.consume(actionId)

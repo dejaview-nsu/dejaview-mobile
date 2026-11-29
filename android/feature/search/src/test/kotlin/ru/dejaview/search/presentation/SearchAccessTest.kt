@@ -7,7 +7,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import ru.dejaview.contracts.session.SessionState
+import ru.dejaview.model.MovieList
 import ru.dejaview.model.SearchMode
+import ru.dejaview.navigation.PendingAction
 import ru.dejaview.navigation.SearchRoute
 
 class SearchAccessTest {
@@ -32,9 +34,18 @@ class SearchAccessTest {
         val id = vm.requestLogin(route)
         session.state.value = signedIn()
 
-        assertEquals(route, vm.finishLogin(id))
+        assertEquals(PendingAction.OpenMode(route.mode, route.draftId), vm.finishLogin(id))
         assertNull(vm.finishLogin(id))
         assertNull(vm.requestLogin(route))
+    }
+
+    @Test
+    fun pendingLibraryMutationRetainsTheRequestedValueAndRunsOnce() {
+        val action = PendingAction.SetMembership(7, MovieList.WATCHED, true)
+        val id = vm.requestLogin(action)
+        session.state.value = signedIn()
+        assertEquals(action, vm.finishLogin(id))
+        assertNull(vm.finishLogin(id))
     }
 
     @Test
