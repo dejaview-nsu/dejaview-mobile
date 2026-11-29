@@ -1,21 +1,29 @@
 package ru.dejaview.movies.presentation
 
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -31,37 +39,73 @@ import ru.dejaview.core.ui.theme.DejaViewShapes
 import ru.dejaview.core.ui.theme.DejaViewSpacing
 import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.movies.R
+import ru.dejaview.movies.domain.MovieDetails
 import ru.dejaview.movies.domain.RatingSummary
-import ru.dejaview.core.ui.R as UiR
 
 @Composable
-internal fun MovieOverview(
+internal fun MovieHero(
     state: MovieState.Loaded,
     onRetry: () -> Unit,
 ) {
-    val movie = state.movie
-    Column(verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.small)) {
-        Box {
-            MovieBackdrop(movie.posterUrl)
-            Row(
-                Modifier.padding(top = 120.dp).padding(horizontal = DejaViewSpacing.small),
-                horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.large),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                val description = stringResource(R.string.movie_detail_poster, movie.title)
-                MovieImage(movie.posterUrl, Modifier.size(112.dp, 168.dp).semantics { contentDescription = description })
-                MovieAverage(movie.rating, state.refreshingRating, onRetry, Modifier.weight(1f))
-            }
+    Box(Modifier.fillMaxWidth()) {
+        MovieBackdrop()
+        Row(
+            Modifier.fillMaxWidth().padding(top = 190.dp, start = DejaViewSpacing.screen, end = DejaViewSpacing.screen),
+            horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.large),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            val description = stringResource(R.string.movie_detail_poster, state.movie.title)
+            MovieImage(
+                state.movie.posterUrl,
+                Modifier.size(112.dp, 168.dp).semantics { contentDescription = description },
+                RoundedCornerShape(12.dp),
+            )
+            MovieAverage(state.movie.rating, state.refreshingRating, onRetry, Modifier.weight(1f).padding(bottom = 4.dp))
         }
-        Text(movie.title, Modifier.semantics { heading() }, style = DejaViewType.heading)
-        val runtime = movie.runtimeMinutes?.let { stringResource(R.string.movie_detail_runtime, it) }
-        val metadata = listOfNotNull(movie.originalTitle.takeUnless { it == movie.title }, movie.year?.toString(), movie.ageRating, runtime)
-        if (metadata.isNotEmpty()) MovieSupportingText(metadata.joinToString(" · "))
-        if (movie.genres.isNotEmpty()) Text(movie.genres.joinToString(" · "), style = DejaViewType.bodySmall)
-        if (movie.countries.isNotEmpty()) Text(movie.countries.joinToString(), style = DejaViewType.bodySmall)
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun MovieOverview(movie: MovieDetails) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(movie.title, Modifier.semantics { heading() }, style = DejaViewType.headline)
+        val runtime =
+            movie.runtimeMinutes?.let { minutes ->
+                if (minutes < 60) {
+                    stringResource(R.string.movie_detail_runtime, minutes)
+                } else {
+                    stringResource(R.string.movie_detail_runtime_hours, minutes / 60, minutes % 60)
+                }
+            }
+        val metadata = listOfNotNull(movie.originalTitle.takeUnless { it == movie.title }, movie.year?.toString(), movie.ageRating, runtime)
+        if (metadata.isNotEmpty()) Text(metadata.joinToString(" · "), style = DejaViewType.bodyMedium, color = DejaViewColors.secondaryText)
+    }
+    if (movie.genres.isNotEmpty()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (genre in movie.genres) MovieTag(genre, DejaViewColors.text)
+        }
+    }
+    if (movie.countries.isNotEmpty()) MovieTag(movie.countries.joinToString(), DejaViewColors.mutedText)
+}
+
+@Composable
+private fun MovieTag(
+    label: String,
+    color: Color,
+) {
+    Surface(
+        shape = DejaViewShapes.pill,
+        color = DejaViewColors.surface,
+        border = BorderStroke(1.dp, DejaViewColors.border),
+    ) {
+        Box(Modifier.heightIn(min = 32.dp).padding(horizontal = 13.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
+            Text(label, color = color, style = DejaViewType.bodySmall)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MovieAverage(
     summary: RatingSummary,
