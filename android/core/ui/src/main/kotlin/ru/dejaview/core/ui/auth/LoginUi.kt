@@ -12,4 +12,12 @@ interface LoginUi {
 
     @Composable
     fun Registration(onReturnToLogin: () -> Unit)
+
+    @Composable
+    fun EmailLink(
+        token: String,
+        resetPassword: Boolean,
+        requestId: String,
+        onClose: () -> Unit,
+    )
 }

@@ -23,8 +23,8 @@ import ru.dejaview.feature.auth.R
 @Composable
 internal fun RegistrationScreen(
     service: RegistrationService,
+    onDemoMail: (() -> Unit)?,
     onReturnToLogin: () -> Unit,
-    onDemoMail: (() -> Unit)? = null,
 ) {
     val model = viewModel { RegistrationViewModel(service) }
     val state by model.state.collectAsStateWithLifecycle()

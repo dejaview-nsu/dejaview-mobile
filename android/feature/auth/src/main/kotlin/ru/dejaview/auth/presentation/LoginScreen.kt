@@ -38,8 +38,8 @@ internal fun LoginScreen(
     service: LoginService,
     onCancel: () -> Unit,
     onRegister: () -> Unit,
-    onReset: () -> Unit = {},
-    onProvider: (AuthProvider) -> Unit = {},
+    onReset: () -> Unit,
+    onProvider: (AuthProvider) -> Unit,
 ) {
     val model = viewModel<LoginViewModel> { LoginViewModel(service) }
     val state by model.state.collectAsStateWithLifecycle()
