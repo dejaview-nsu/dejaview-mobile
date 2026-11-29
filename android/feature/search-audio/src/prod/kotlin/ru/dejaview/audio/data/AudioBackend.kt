@@ -11,10 +11,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
-import okhttp3.RequestBody
-import okio.BufferedSink
 import ru.dejaview.audio.domain.AudioSearch
 import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
@@ -22,11 +18,14 @@ import ru.dejaview.contracts.session.SessionCookieStore
 import ru.dejaview.media.AudioDraftStore
 import ru.dejaview.model.MovieSummary
 import ru.dejaview.network.BackendClient
+import ru.dejaview.network.searchMediaFile
+import java.io.InputStream
 
 @Module
 @InstallIn(SingletonComponent::class)
 internal object AudioBackend {
-    @Provides fun search(
+    @Provides
+    fun search(
         client: BackendClient,
         cookies: SessionCookieStore,
         store: AudioDraftStore,
@@ -36,41 +35,10 @@ internal object AudioBackend {
 internal fun audioSearch(
     client: BackendClient,
     cookies: SessionCookieStore,
-    open: (String) -> java.io.InputStream,
+    open: (String) -> InputStream,
 ): AudioSearch =
     AudioSearch { media, progress ->
-        val body =
-            object : RequestBody() {
-                override fun contentType() = media.mimeType.toMediaType()
-
-                override fun contentLength() = media.byteCount
-
-                override fun isOneShot() = true
-
-                override fun writeTo(sink: BufferedSink) {
-                    open(media.id).use { input ->
-                        val buffer = ByteArray(16 * 1024)
-                        var sent = 0L
-                        while (true) {
-                            val count = input.read(buffer)
-                            if (count < 0) break
-                            sink.write(buffer, 0, count)
-                            sent += count
-                            progress(sent)
-                        }
-                    }
-                }
-            }
-        val multipart =
-            MultipartBody
-                .Builder()
-                .setType(MultipartBody.FORM)
-                .addFormDataPart("file", media.displayName, body)
-                .build()
-        val reply = client.sendProtected("search/audio", multipart, cookies)
-        reply.error?.let { return@AudioSearch AppResult.Failure(it) }
-        if (reply.status != 200) return@AudioSearch AppResult.Failure(AppError.Unknown())
-        parseResults(reply.body)
+        client.searchMediaFile("search/audio", media, cookies, { open(media.id) }, progress)
     }
 
 internal fun parseResults(body: JsonObject?): AppResult<List<MovieSummary>> {
