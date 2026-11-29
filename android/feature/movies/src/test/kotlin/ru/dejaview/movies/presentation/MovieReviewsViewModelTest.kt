@@ -95,3 +95,33 @@ class MovieReviewsViewModelTest {
             )
             assertFalse(model.state.value.hasMore)
         }
+
+    @Test
+    fun demoDraftsAndVotesAreScopedToOneSession() {
+        val draft = ReviewDraft(ReviewVerdict.POSITIVE, "", "🎬".repeat(300))
+        assertEquals(300, draft.length)
+        model.publish(account, draft)
+        assertNull(model.demoState.value.own)
+        model.bindDemoAccount(account.accountScope)
+        model.publish(account, draft.copy(body = "short"))
+        assertNull(model.demoState.value.own)
+        model.publish(account, draft)
+        assertNull(
+            model.demoState.value.own
+                ?.title,
+        )
+        model.publish(account, draft.copy(title = "Updated"))
+        assertTrue(
+            model.demoState.value.own
+                ?.edited == true,
+        )
+        model.react(account.accountScope, 1, true)
+        assertEquals(true, model.demoState.value.reactions[1])
+        model.react(account.accountScope, 1, true)
+        assertEquals(emptyMap<Long, Boolean>(), model.demoState.value.reactions)
+        model.removeOwn(account.accountScope)
+        assertNull(model.demoState.value.own)
+        model.bindDemoAccount(null)
+        assertEquals(DemoReviewState(), model.demoState.value)
+    }
+}
