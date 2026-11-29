@@ -42,8 +42,20 @@ private val orbitalSignal =
         overview = "Пилот отправляется в космос и ловит незнакомый сигнал.",
         genres = listOf("Фантастика", "Приключения"),
         countries = listOf("Россия"),
-        actors = listOf(MovieActor("Мария Ветрова", "Пилот", null), MovieActor("Алексей Серов", "Инженер", null)),
-        crew = listOf(MovieCrew("Анна Полевая", "director")),
+        actors =
+            listOf(
+                MovieActor("Мария Ветрова", "Пилот", null),
+                MovieActor("Алексей Серов", "Инженер", null),
+                MovieActor("Вера Горская", "Навигатор", null),
+                MovieActor("Роман Северин", "Капитан", null),
+            ),
+        crew =
+            listOf(
+                MovieCrew("Анна Полевая", "director"),
+                MovieCrew("Анна Полевая", "writer"),
+                MovieCrew("Лев Белов", "composer"),
+                MovieCrew("Ирина Озёрная", "producer"),
+            ),
         rating = RatingSummary.Available(8.2, 14),
     )
 

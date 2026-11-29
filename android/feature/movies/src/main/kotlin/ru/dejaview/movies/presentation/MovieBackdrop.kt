@@ -1,35 +1,37 @@
 package ru.dejaview.movies.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import ru.dejaview.core.ui.theme.DejaViewColors
-import ru.dejaview.core.ui.theme.DejaViewShapes
+
+internal val MoviePosterColor = Color(0xFF2B3A40)
 
 @Composable
-internal fun MovieBackdrop(url: String?) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(232.dp)
-            .clip(DejaViewShapes.card)
-            .background(DejaViewColors.elevated),
-    ) {
-        url.httpsArtwork()?.let { poster ->
-            AsyncImage(poster, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+internal fun MovieBackdrop() {
+    Canvas(Modifier.fillMaxWidth().height(300.dp)) {
+        clipRect {
+            drawRect(Color(0xFF1D282C))
+            drawRoundRect(
+                color = Color(0xFF243338),
+                topLeft = Offset(-40.dp.toPx(), 150.dp.toPx()),
+                size = Size(size.width + 88.dp.toPx(), 260.dp.toPx()),
+                cornerRadius = CornerRadius(50.dp.toPx()),
+            )
+            drawCircle(
+                color = Color(0xFFCCA85F),
+                radius = 33.5.dp.toPx(),
+                center = Offset(size.width - 95.dp.toPx(), 95.dp.toPx()),
+                style = Stroke(3.dp.toPx()),
+            )
         }
-        Box(
-            Modifier.matchParentSize().background(
-                Brush.verticalGradient(listOf(DejaViewColors.scrim.copy(alpha = 0.2f), DejaViewColors.background)),
-            ),
-        )
     }
 }
