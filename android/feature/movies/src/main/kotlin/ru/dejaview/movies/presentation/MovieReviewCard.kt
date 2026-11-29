@@ -156,3 +156,41 @@ private fun ReactionButton(
         }
     }
 }
+
+private val reviewDate = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+
+@Composable
+private fun reviewAge(createdAt: Instant): String {
+    val zone = ZoneId.systemDefault()
+    val date = createdAt.atZone(zone).toLocalDate()
+    val today = LocalDate.now(zone)
+    val days = ChronoUnit.DAYS.between(date, today).toInt()
+    return when (days) {
+        0 -> stringResource(R.string.movie_review_today)
+        1 -> stringResource(R.string.movie_review_yesterday)
+        in 2..30 -> pluralStringResource(R.plurals.movie_review_days_ago, days, days)
+        in 31..365 -> {
+            val months =
+                ChronoUnit.MONTHS
+                    .between(date, today)
+                    .toInt()
+                    .coerceAtLeast(1)
+            pluralStringResource(R.plurals.movie_review_months_ago, months, months)
+        }
+        else -> reviewDate.format(date)
+    }
+}
+
+internal val ReviewVerdict.label: Int get() =
+    when (this) {
+        ReviewVerdict.POSITIVE -> R.string.movie_review_positive
+        ReviewVerdict.NEUTRAL -> R.string.movie_review_neutral
+        ReviewVerdict.NEGATIVE -> R.string.movie_review_negative
+    }
+
+internal val ReviewVerdict.tint: Color get() =
+    when (this) {
+        ReviewVerdict.POSITIVE -> DejaViewColors.success
+        ReviewVerdict.NEUTRAL -> DejaViewColors.secondaryText
+        ReviewVerdict.NEGATIVE -> DejaViewColors.error
+    }
