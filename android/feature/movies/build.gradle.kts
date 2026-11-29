@@ -5,6 +5,44 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    jacoco
+}
+
+jacoco {
+    toolVersion = libs.versions.jacoco.get()
+}
+
+for (flavor in listOf("Demo", "Prod")) {
+    tasks.register<JacocoCoverageVerification>("verify${flavor}MoviesCoverage") {
+        val test = "test${flavor}DebugUnitTest"
+        dependsOn(test)
+        val coverage = layout.buildDirectory.file("jacoco/$test.exec")
+        executionData(coverage)
+        val variant = "${flavor.lowercase()}Debug"
+        classDirectories.setFrom(
+            layout.buildDirectory.dir("tmp/kotlin-classes/$variant").map { output ->
+                output.asFileTree.matching {
+                    include("**/DemoMovieDetails.class", "**/HttpMovieDetails*.class", "**/*Dto.class", "**/MovieViewModel*.class")
+                    exclude("**/*\$\$serializer.class")
+                }
+            },
+        )
+        doFirst {
+            check(coverage.get().asFile.isFile && !classDirectories.isEmpty) { "Movie coverage inputs are missing" }
+        }
+        violationRules {
+            rule {
+                limit {
+                    counter = "LINE"
+                    minimum = "0.85".toBigDecimal()
+                }
+                limit {
+                    counter = "BRANCH"
+                    minimum = "0.80".toBigDecimal()
+                }
+            }
+        }
+    }
 }
 
 dependencies {
