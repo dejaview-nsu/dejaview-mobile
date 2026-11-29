@@ -95,3 +95,74 @@ internal fun MovieReviewEditor(
         }
     }
 }
+
+@Composable
+private fun ReviewField(
+    label: Int,
+    value: String,
+    onChange: (String) -> Unit,
+    multiline: Boolean,
+) {
+    val description = stringResource(label)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FieldLabel(label)
+        OutlinedTextField(
+            value,
+            onChange,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(
+                        min = if (multiline) 280.dp else 52.dp,
+                    ).semantics { contentDescription = description },
+            singleLine = !multiline,
+            textStyle = DejaViewType.body,
+            shape = DejaViewShapes.field,
+            colors =
+                OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = DejaViewColors.surface,
+                    unfocusedContainerColor = DejaViewColors.surface,
+                    focusedBorderColor = DejaViewColors.accent,
+                    unfocusedBorderColor = DejaViewColors.border,
+                ),
+        )
+    }
+}
+
+@Composable
+private fun FieldLabel(label: Int) {
+    Text(stringResource(label), color = DejaViewColors.secondaryText, style = DejaViewType.bodySmall)
+}
+
+@Composable
+private fun ReviewLength(length: Int) {
+    val missing = MIN_REVIEW_LENGTH - length
+    Row(
+        Modifier.fillMaxWidth().padding(top = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            stringResource(R.string.movie_review_length),
+            Modifier.weight(1f),
+            style = DejaViewType.caption,
+            color = DejaViewColors.mutedText,
+        )
+        val remaining =
+            when {
+                missing > 0 -> pluralStringResource(R.plurals.movie_review_remaining, missing, missing)
+                else -> stringResource(R.string.movie_review_length_value, length, MAX_REVIEW_LENGTH)
+            }
+        Text(
+            remaining,
+            style = DejaViewType.caption,
+            color =
+                if (length >
+                    MAX_REVIEW_LENGTH
+                ) {
+                    DejaViewColors.error
+                } else {
+                    DejaViewColors.accent
+                },
+        )
+    }
+}
