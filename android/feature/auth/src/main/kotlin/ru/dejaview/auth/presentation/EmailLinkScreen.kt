@@ -36,6 +36,7 @@ internal fun EmailLinkScreen(
     reset: Boolean,
     requestId: String = "demo-mail",
     onClose: () -> Unit,
+    onHome: () -> Unit,
 ) {
     val model = viewModel<EmailLinkModel>(key = requestId) { EmailLinkModel(service) }
     DisposableEffect(model) { onDispose(model::cancel) }
@@ -49,7 +50,10 @@ internal fun EmailLinkScreen(
     BackHandler(onBack = close)
     when {
         state.stage == LinkStage.Expired || state.stage == LinkStage.Sent ->
-            ExpiredLink(state, reset, { model.resend(token) }, close)
+            ExpiredLink(state, reset, { model.resend(token) }, close) {
+                model.cancel()
+                onHome()
+            }
         state.stage == LinkStage.Password ->
             NewPassword(state, close) { model.reset(token, it) }
         else ->
@@ -79,6 +83,7 @@ private fun ExpiredLink(
     reset: Boolean,
     onResend: () -> Unit,
     onClose: () -> Unit,
+    onHome: () -> Unit,
 ) {
     val sent = state.stage == LinkStage.Sent
     AuthMailPage(
@@ -99,7 +104,7 @@ private fun ExpiredLink(
         if (!reset) {
             PrimaryButton(stringResource(R.string.link_resend), onResend, Modifier.fillMaxWidth(), !state.busy && state.retrySeconds == 0L)
         }
-        SecondaryButton(stringResource(R.string.auth_home), onClose, Modifier.fillMaxWidth())
+        SecondaryButton(stringResource(R.string.auth_home), onHome, Modifier.fillMaxWidth())
     }
 }
 

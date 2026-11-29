@@ -47,6 +47,9 @@ class AccountRecoveryTest {
         requestReset("expired")
         await("Срок действия ссылки истёк")
         compose.onNodeWithText("Срок действия ссылки истёк").assertIsDisplayed()
+        click("На главную")
+        await("Описание")
+        compose.onNodeWithText("Описание").assertIsDisplayed()
     }
 
     @Test fun providerDetailsAndExistingAccountCanReturnToLogin() {

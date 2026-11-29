@@ -47,12 +47,13 @@ internal object AuthModule {
             override fun Content(
                 onCancel: () -> Unit,
                 onRegister: () -> Unit,
+                onHome: () -> Unit,
             ) {
                 var reset by remember { mutableStateOf(false) }
                 var provider by remember { mutableStateOf<AuthProvider?>(null) }
                 var showDemoMail by remember { mutableStateOf(false) }
                 if (showDemoMail) {
-                    EmailLinkScreen(links, DemoMail.Reset.token, reset = true) { showDemoMail = false }
+                    EmailLinkScreen(links, DemoMail.Reset.token, reset = true, onClose = { showDemoMail = false }, onHome = onHome)
                     return
                 }
                 val selected = provider
@@ -67,10 +68,13 @@ internal object AuthModule {
             }
 
             @Composable
-            override fun Registration(onReturnToLogin: () -> Unit) {
+            override fun Registration(
+                onReturnToLogin: () -> Unit,
+                onHome: () -> Unit,
+            ) {
                 var showDemoMail by remember { mutableStateOf(false) }
                 if (showDemoMail) {
-                    EmailLinkScreen(links, DemoMail.Confirmation.token, reset = false, onClose = onReturnToLogin)
+                    EmailLinkScreen(links, DemoMail.Confirmation.token, reset = false, onClose = onReturnToLogin, onHome = onHome)
                 } else {
                     val openDemoMail: (() -> Unit)? = if (DEMO_AUTH) ({ showDemoMail = true }) else null
                     RegistrationScreen(registration, openDemoMail, onReturnToLogin)
@@ -83,8 +87,9 @@ internal object AuthModule {
                 resetPassword: Boolean,
                 requestId: String,
                 onClose: () -> Unit,
+                onHome: () -> Unit,
             ) {
-                EmailLinkScreen(links, token, resetPassword, requestId, onClose)
+                EmailLinkScreen(links, token, resetPassword, requestId, onClose, onHome)
             }
         }
 

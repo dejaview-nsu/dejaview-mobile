@@ -163,9 +163,19 @@ internal fun AppNavHost(
                     SearchLoginDestination(navController, entry, entry.toRoute(), vm, searchServices)
                 }
                 composable<RegistrationRoute> { entry ->
-                    searchServices.login?.Registration {
-                        if (navController.isActive(entry)) navController.popBackStack()
-                    }
+                    val vm = searchViewModel(searchServices, navController, entry)
+                    searchServices.login?.Registration(
+                        onReturnToLogin = { if (navController.isActive(entry)) navController.popBackStack() },
+                        onHome = {
+                            if (navController.isActive(entry)) {
+                                val previous = navController.previousBackStackEntry
+                                if (previous?.destination?.hasRoute<LoginRoute>() == true) {
+                                    vm.cancelLogin(previous.toRoute<LoginRoute>().pendingActionId)
+                                }
+                                navController.returnToSearchHome()
+                            }
+                        },
+                    )
                 }
                 composable<AccountLinkRoute> { entry ->
                     val login = searchServices.login
@@ -173,16 +183,25 @@ internal fun AppNavHost(
                         LaunchedEffect(entry) { navController.leaveAccountLink() }
                     } else {
                         key(accountLink) {
-                            login.EmailLink(accountLink.token, accountLink.resetPassword, accountLink.id) {
-                                if (navController.currentBackStackEntry == entry) {
-                                    navController.leaveAccountLink()
-                                    val authenticated = searchServices.session.state.value is SessionState.Authenticated
-                                    if (authenticated && navController.currentDestination?.hasRoute<RegistrationRoute>() == true) {
-                                        navController.popBackStack()
+                            login.EmailLink(
+                                accountLink.token,
+                                accountLink.resetPassword,
+                                accountLink.id,
+                                onClose = {
+                                    if (navController.currentBackStackEntry == entry) {
+                                        navController.leaveAccountLink()
+                                        val authenticated = searchServices.session.state.value is SessionState.Authenticated
+                                        if (authenticated && navController.currentDestination?.hasRoute<RegistrationRoute>() == true) {
+                                            navController.popBackStack()
+                                        }
                                     }
-                                }
-                                onLinkClosed(accountLink)
-                            }
+                                    onLinkClosed(accountLink)
+                                },
+                                onHome = {
+                                    if (navController.currentBackStackEntry == entry) navController.returnToSearchHome()
+                                    onLinkClosed(accountLink)
+                                },
+                            )
                         }
                     }
                 }
@@ -207,4 +226,11 @@ internal fun AppNavHost(
 private fun NavHostController.leaveAccountLink() {
     val popped = popBackStack()
     if (!popped) navigate(SearchHomeRoute)
+}
+
+internal fun NavHostController.returnToSearchHome() {
+    navigate(SearchHomeRoute) {
+        popUpTo(graph.id)
+        launchSingleTop = true
+    }
 }

@@ -54,7 +54,7 @@ internal fun ProviderButtons(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        maxItemsInEachRow = if (labelScale > 1.6f) 2 else 3,
+        maxItemsInEachRow = if (labelScale > 1.6f) 1 else 3,
     ) {
         AuthProvider.entries.forEach { provider ->
             Surface(
