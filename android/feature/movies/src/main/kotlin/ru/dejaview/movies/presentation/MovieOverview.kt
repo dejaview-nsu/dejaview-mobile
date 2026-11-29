@@ -114,25 +114,38 @@ private fun MovieAverage(
     modifier: Modifier,
 ) {
     Column(modifier) {
-        if (refreshing) {
-            Text(stringResource(R.string.movie_detail_rating_loading), style = DejaViewType.bodySmall)
-        } else if (summary is RatingSummary.Available) {
-            val average = summary.average
-            if (average == null) {
-                Text(stringResource(R.string.movie_detail_rating_empty), style = DejaViewType.bodySmall)
-            } else {
-                Text(
-                    stringResource(R.string.movie_detail_rating_value, average),
-                    color = DejaViewColors.accent,
-                    style = DejaViewType.headline,
-                )
-                val quantity = summary.count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-                Text(pluralStringResource(R.plurals.movie_detail_rating_count, quantity, summary.count))
-                Text(stringResource(R.string.movie_detail_rating_average), style = DejaViewType.bodySmall)
+        when {
+            refreshing -> MovieSupportingText(stringResource(R.string.movie_detail_rating_loading))
+            summary is RatingSummary.Available -> {
+                val average = summary.average
+                if (average == null) {
+                    MovieSupportingText(stringResource(R.string.movie_detail_rating_empty))
+                } else {
+                    val quantity = summary.count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.Bottom) {
+                        Text(
+                            stringResource(R.string.movie_detail_rating_value, average),
+                            color = DejaViewColors.accent,
+                            style = DejaViewType.display,
+                        )
+                        Text(
+                            pluralStringResource(R.plurals.movie_detail_rating_count, quantity, summary.count),
+                            Modifier.padding(bottom = 3.dp),
+                            color = DejaViewColors.secondaryText,
+                            style = DejaViewType.bodySmall,
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.movie_detail_rating_average),
+                        color = DejaViewColors.secondaryText,
+                        style = DejaViewType.bodySmall,
+                    )
+                }
             }
-        } else {
-            Text(stringResource(R.string.movie_detail_rating_unavailable), style = DejaViewType.bodySmall)
-            TextButton(onClick = onRetry) { Text(stringResource(R.string.movie_detail_retry)) }
+            else -> {
+                MovieSupportingText(stringResource(R.string.movie_detail_rating_unavailable))
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.movie_detail_retry)) }
+            }
         }
     }
 }
@@ -142,13 +155,14 @@ internal fun MovieImage(
     url: String?,
     modifier: Modifier,
     shape: Shape = DejaViewShapes.poster,
+    avatar: Boolean = false,
 ) {
-    Box(modifier.clip(shape).background(DejaViewColors.elevated), contentAlignment = Alignment.Center) {
-        Icon(painterResource(UiR.drawable.dv_poster_placeholder), null, tint = DejaViewColors.mutedText)
-        val model = url.httpsArtwork()
+    Box(
+        modifier.clip(shape).background(if (avatar) DejaViewColors.elevated else MoviePosterColor),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (avatar) Icon(painterResource(R.drawable.movie_person), null, Modifier.size(26.dp), tint = DejaViewColors.mutedText)
+        val model = url?.takeIf { Uri.parse(it).let { uri -> uri.scheme == "https" && !uri.host.isNullOrBlank() } }
         if (model != null) AsyncImage(model, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
-
-internal fun String?.httpsArtwork(): String? =
-    this?.takeIf { Uri.parse(it).let { uri -> uri.scheme == "https" && !uri.host.isNullOrBlank() } }
