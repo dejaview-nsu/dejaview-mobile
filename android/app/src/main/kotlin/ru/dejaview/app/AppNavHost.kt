@@ -33,6 +33,7 @@ import ru.dejaview.library.LibraryFeature
 import ru.dejaview.library.presentation.LibraryEditFeedback
 import ru.dejaview.model.MovieList
 import ru.dejaview.model.SearchMode
+import ru.dejaview.movies.MovieFeature
 import ru.dejaview.navigation.AccountLinkRoute
 import ru.dejaview.navigation.HistoryRoute
 import ru.dejaview.navigation.LibraryRoute
@@ -60,6 +61,7 @@ internal fun AppNavHost(
     accountLink: AccountLink? = null,
     onLinkClosed: (AccountLink) -> Unit = {},
     library: LibraryFeature? = null,
+    movies: MovieFeature? = null,
 ) {
     val actions = viewModel<SessionActions> { SessionActions(controller) }
     val notice by actions.notice.collectAsStateWithLifecycle()
@@ -199,7 +201,7 @@ internal fun AppNavHost(
                 }
                 composable<MovieRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
-                    Column {
+                    if (movies == null || edits == null) {
                         Text(stringResource(R.string.movie_placeholder))
                         if (library != null && edits != null) {
                             val onLogin: (PendingAction) -> Unit = { action ->
@@ -207,6 +209,8 @@ internal fun AppNavHost(
                             }
                             library.DetailActions(entry.toRoute<MovieRoute>().movieId, edits, onRatingLogin = onLogin, onLogin = onLogin)
                         }
+                    } else {
+                        MovieDetailsDestination(navController, entry, vm, movies, edits, searchServices.login != null)
                     }
                 }
                 composable<LoginRoute> { entry ->
@@ -218,7 +222,14 @@ internal fun AppNavHost(
                         vm,
                         searchServices,
                         onMembership = { edits?.apply(it) },
-                        onRating = { edits?.apply(it) },
+                        onRating = { action ->
+                            val current = navController.currentBackStackEntry
+                            if (movies != null && current?.destination?.hasRoute<MovieRoute>() == true) {
+                                movies.resumeRatingIfCurrent(current, action)
+                            } else {
+                                edits?.apply(action)
+                            }
+                        },
                     )
                 }
                 composable<RegistrationRoute> { entry ->
