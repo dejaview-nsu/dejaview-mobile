@@ -166,3 +166,61 @@ private fun ReviewLength(length: Int) {
         )
     }
 }
+
+@Composable
+private fun VerdictOptions(
+    selected: ReviewVerdict,
+    onSelect: (ReviewVerdict) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth().selectableGroup()) {
+        val width = (maxWidth - 16.dp) / 3
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ReviewVerdict.entries.forEach { verdict ->
+                val active = verdict == selected
+                Surface(
+                    modifier =
+                        Modifier
+                            .width(
+                                width,
+                            ).heightIn(min = 72.dp)
+                            .selectable(active, role = Role.RadioButton) { onSelect(verdict) },
+                    shape = RoundedCornerShape(16.dp),
+                    color =
+                        if (active) {
+                            verdict.tint.copy(alpha = 0.14f).compositeOver(DejaViewColors.navigation)
+                        } else {
+                            DejaViewColors.navigation
+                        },
+                    border = BorderStroke(1.dp, if (active) verdict.tint else DejaViewColors.border),
+                ) {
+                    Column(
+                        Modifier.padding(4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        val tint = if (active) verdict.tint else DejaViewColors.secondaryText
+                        if (verdict == ReviewVerdict.NEUTRAL) {
+                            Icon(painterResource(R.drawable.movie_neutral), null, Modifier.size(22.dp), tint = tint)
+                        } else {
+                            Icon(
+                                painterResource(R.drawable.movie_thumb),
+                                null,
+                                Modifier.size(22.dp).rotate(
+                                    if (verdict ==
+                                        ReviewVerdict.POSITIVE
+                                    ) {
+                                        0f
+                                    } else {
+                                        180f
+                                    },
+                                ),
+                                tint = tint,
+                            )
+                        }
+                        Text(stringResource(verdict.label), color = tint, style = DejaViewType.caption, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
+    }
+}
