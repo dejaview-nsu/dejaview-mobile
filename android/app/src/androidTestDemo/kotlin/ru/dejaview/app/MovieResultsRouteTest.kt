@@ -25,7 +25,10 @@ class MovieResultsRouteTest {
 
     @Before
     fun setup() {
-        runBlocking { compose.activity.sessions.controller.logout() }
+        runBlocking {
+            compose.activity.sessions.controller
+                .logout()
+        }
         compose.runOnUiThread {
             val activity = compose.activity
             activity.setContent {
@@ -69,9 +72,15 @@ class MovieResultsRouteTest {
         compose.onNodeWithText("Фильм из выдачи").assertIsDisplayed()
     }
 
-    private fun showResults(mode: SearchMode, movie: MovieSummary) {
+    private fun showResults(
+        mode: SearchMode,
+        movie: MovieSummary,
+    ) {
         val result = SearchCompletion("movie-route-${mode.name}-${movie.movieId}", mode, listOf(movie), "Демо", Instant.EPOCH)
-        runBlocking { compose.activity.searchServices.history.record(result, null) }
+        runBlocking {
+            compose.activity.searchServices.history
+                .record(result, null)
+        }
         compose.runOnIdle { nav.navigate(ResultsRoute(result.requestId)) }
         await(movie.title)
     }
