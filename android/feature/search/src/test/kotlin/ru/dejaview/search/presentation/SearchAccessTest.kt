@@ -40,12 +40,16 @@ class SearchAccessTest {
     }
 
     @Test
-    fun pendingLibraryMutationRetainsTheRequestedValueAndRunsOnce() {
-        val action = PendingAction.SetMembership(7, MovieList.WATCHED, true)
-        val id = vm.requestLogin(action)
-        session.state.value = signedIn()
-        assertEquals(action, vm.finishLogin(id))
-        assertNull(vm.finishLogin(id))
+    fun pendingFilmMutationsRetainTheRequestedValueAndRunOnce() {
+        val actions =
+            listOf(PendingAction.SetMembership(7, MovieList.WATCHED, true), PendingAction.SetRating(7, 9), PendingAction.SetRating(7, null))
+        for (action in actions) {
+            session.state.value = SessionState.Guest
+            val id = vm.requestLogin(action)
+            session.state.value = signedIn()
+            assertEquals(action, vm.finishLogin(id))
+            assertNull(vm.finishLogin(id))
+        }
     }
 
     @Test
