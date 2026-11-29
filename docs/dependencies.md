@@ -25,3 +25,15 @@
 ## Постеры в поиске
 
 - Coil Compose и Coil Network OkHttp 3.3.0 (Apache-2.0) обеспечивают загрузку, декодирование по размеру компонента и кеширование постеров. Встроенный BitmapFactory потребовал бы отдельно поддерживать отмену, кеш и управление памятью. Артефакты опубликованы в Maven Central. Сетевой модуль использует OkHttp 4.12.0, совместимый с версией проекта. Загрузка ограничена HTTPS и использует отдельный клиент без сессионных cookie. Владелец — Dev 1. [Coil](https://coil-kt.github.io/coil/getting_started/) · [Релиз](https://github.com/coil-kt/coil/releases/tag/3.3.0)
+
+
+## Dev 3 Android adapters
+
+- D3-03 uses Media3 ExoPlayer and UI 1.8.0 for local preview with explicit release.
+  Platform VideoView was considered; Media3 gives the preview an explicit player
+  lifecycle and matches the planned video pipeline. Both artifacts use Google Maven
+  and the AndroidX Apache 2.0 license. See [Media3 releases](https://developer.android.com/jetpack/androidx/releases/media3).
+- D3-04 uses Room runtime/compiler 2.7.2 through the existing KSP toolchain for
+  scoped history and observable SQLite queries. Raw SQLite would require manual
+  invalidation and schema handling. Room uses Google Maven and the AndroidX
+  Apache 2.0 license. See [Room releases](https://developer.android.com/jetpack/androidx/releases/room#2.7.2).

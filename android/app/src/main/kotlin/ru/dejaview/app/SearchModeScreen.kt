@@ -30,6 +30,7 @@ import ru.dejaview.model.SearchCompletion
 import ru.dejaview.model.SearchMode
 import ru.dejaview.navigation.SearchRoute
 import ru.dejaview.search.api.SearchModalityUi
+import ru.dejaview.search.api.TextDraftUi
 
 @Composable
 internal fun SearchHome(
@@ -99,6 +100,7 @@ internal fun SearchHome(
 internal fun SearchModeScreen(
     route: SearchRoute,
     entrypoint: SearchModalityUi?,
+    initialText: String = "",
     canOpen: Boolean,
     initializing: Boolean,
     onLogin: () -> Unit,
@@ -106,6 +108,7 @@ internal fun SearchModeScreen(
 ) {
     when {
         canOpen && entrypoint == null -> SearchFallback(route, onCompleted, Modifier.fillMaxSize())
+        canOpen && entrypoint is TextDraftUi -> entrypoint.DraftContent(initialText, onCompleted, Modifier.fillMaxSize())
         canOpen -> entrypoint?.Content(route.draftId, onCompleted, Modifier.fillMaxSize())
         initializing -> Text(stringResource(R.string.search_session_loading))
         else -> PrimaryButton(stringResource(R.string.search_login_required), onLogin)

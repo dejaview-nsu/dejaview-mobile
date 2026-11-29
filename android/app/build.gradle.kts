@@ -51,6 +51,7 @@ hilt {
 dependencies {
     implementation(project(":core:contracts"))
     implementation(project(":core:media"))
+    implementation(project(":core:storage"))
     implementation(project(":core:model"))
     implementation(project(":core:navigation"))
     implementation(project(":core:ui"))

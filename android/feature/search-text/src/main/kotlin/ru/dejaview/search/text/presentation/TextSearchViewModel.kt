@@ -62,8 +62,9 @@ internal sealed interface TextSearchAction {
 internal class TextSearchViewModel(
     private val search: TextSearch,
     private val savedState: SavedStateHandle,
+    initialQuery: String = "",
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(TextSearchState(query = savedState.get<String>(DRAFT_KEY).orEmpty().boundedDraft()))
+    private val mutableState = MutableStateFlow(TextSearchState(query = (savedState.get<String>(DRAFT_KEY) ?: initialQuery).boundedDraft()))
     val state = mutableState.asStateFlow()
     private var request: Job? = null
 
