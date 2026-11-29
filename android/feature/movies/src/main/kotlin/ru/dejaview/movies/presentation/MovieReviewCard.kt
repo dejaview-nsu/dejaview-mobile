@@ -70,3 +70,89 @@ internal data class OwnReviewActions(
     val onEdit: () -> Unit,
     val onDelete: () -> Unit,
 )
+
+@Composable
+private fun ReviewAuthor(
+    review: MovieReview,
+    own: Boolean,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Surface(
+            color = if (own) DejaViewColors.accent else DejaViewColors.accentTint,
+            shape = DejaViewShapes.pill,
+        ) {
+            Icon(
+                painterResource(R.drawable.movie_person),
+                null,
+                Modifier.size(32.dp).padding(7.dp),
+                tint = if (own) DejaViewColors.onAccent else DejaViewColors.accent,
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            val author =
+                if (own) {
+                    stringResource(R.string.movie_review_own)
+                } else {
+                    review.author
+                        ?: stringResource(R.string.movie_review_deleted_author)
+                }
+            Text(author, style = DejaViewType.bodySmallMedium)
+            val date = reviewAge(review.createdAt)
+            Text(
+                if (review.edited) stringResource(R.string.movie_review_edited, date) else date,
+                style = DejaViewType.caption,
+                color = DejaViewColors.mutedText,
+            )
+        }
+        Surface(shape = DejaViewShapes.pill, color = Color.Transparent, border = BorderStroke(1.dp, review.verdict.tint)) {
+            Text(
+                stringResource(review.verdict.label),
+                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                color = review.verdict.tint,
+                style = DejaViewType.caption,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReviewReactions(
+    review: MovieReview,
+    reaction: Boolean?,
+    onReact: ((Boolean) -> Unit)?,
+) {
+    val score =
+        review.likes - review.dislikes +
+            when (reaction) {
+                true -> 1
+                false -> -1
+                null -> 0
+            }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        ReactionButton(true, reaction == true, onReact)
+        Text(if (score > 0) "+$score" else score.toString(), style = DejaViewType.bodySmallMedium)
+        ReactionButton(false, reaction == false, onReact)
+    }
+}
+
+@Composable
+private fun ReactionButton(
+    helpful: Boolean,
+    selected: Boolean,
+    onReact: ((Boolean) -> Unit)?,
+) {
+    val tint = if (selected) DejaViewColors.accent else DejaViewColors.mutedText
+    val label = stringResource(if (helpful) R.string.movie_review_helpful else R.string.movie_review_unhelpful)
+    if (onReact == null) {
+        Icon(
+            painterResource(R.drawable.movie_thumb),
+            label,
+            Modifier.padding(10.dp).size(20.dp).rotate(if (helpful) 0f else 180f),
+            tint = tint,
+        )
+    } else {
+        androidx.compose.material3.IconButton(onClick = { onReact(helpful) }) {
+            Icon(painterResource(R.drawable.movie_thumb), label, Modifier.rotate(if (helpful) 0f else 180f), tint = tint)
+        }
+    }
+}
