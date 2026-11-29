@@ -68,10 +68,29 @@ internal class LibraryRepository
             list: MovieList,
             present: Boolean,
         ): AppResult<Boolean> =
-            AppResult.Failure(AppError.ServiceUnavailable())
+            updatePersonal(scope) { account ->
+                val previous =
+                    cache.ready(account, movieId) ?: when (val response = readPersonal(account, movieId)) {
+                        is AppResult.Success -> response.value
+                        is AppResult.Failure -> return@updatePersonal response
+                    }
+                if (cache.activeScope() != account) return@updatePersonal unauthenticated
+                val result = source.setMembership(account, movieId, list, present)
+                if (cache.activeScope() != account) return@updatePersonal unauthenticated
+                if (result is AppResult.Failure) return@updatePersonal result
+                val (old, changed) =
+                    when (list) {
+                        MovieList.WATCHLIST -> previous.inWatchlist to previous.copy(inWatchlist = present)
+                        MovieList.WATCHED -> previous.isWatched to previous.copy(isWatched = present)
+                    }
+                cache.put(account, movieId, changed, list)
+                AppResult.Success(old)
+            }
 
-        override suspend fun setRating(movieId: Long, rating: Int?) =
-            AppResult.Failure(AppError.ServiceUnavailable("RATING_UNAVAILABLE"))
+        override suspend fun setRating(
+            movieId: Long,
+            rating: Int?,
+        ) = AppResult.Failure(AppError.ServiceUnavailable("RATING_UNAVAILABLE"))
 
         private suspend fun <T> updatePersonal(
             expected: String? = cache.activeScope(),
