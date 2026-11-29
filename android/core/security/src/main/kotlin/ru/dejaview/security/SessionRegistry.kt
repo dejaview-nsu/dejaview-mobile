@@ -39,6 +39,9 @@ class SessionRegistry(
     }
 
     @Synchronized
+    fun beginReplacement(expectedGeneration: Long): Long? = if (generation == expectedGeneration) beginLogin() else null
+
+    @Synchronized
     fun beginRestore(): Pair<Long, StoredSession?> {
         val saved = vault.read()
         generation++
