@@ -155,3 +155,8 @@ Fake-сценарии используют одинаковые movieId, null-п
 | SessionReader/CookieStore | Dev 4 | Все, Dev 2 | D1 | D2–D3 |
 
 Stub должен собираться, а Fake должен выполнять семантику. Реализация может отставать, интерфейс — нет. Потребитель проверяет общий контракт на Fake владельца и возвращает замечания до работы над деталями UI.
+
+## Test doubles D3-01
+
+Media/history Fake, usage examples and synthetic fixtures: [contract testing](d3-contract-testing.md).
+No signature changes; existing consumers and prod bindings are unchanged.
