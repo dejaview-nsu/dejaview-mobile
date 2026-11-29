@@ -111,9 +111,13 @@ internal fun MoviePersonalActions(
                         watchedButton(Modifier.weight(1f))
                         ratingButton()
                     }
-            )
-            TextButton(onClick = onRate, enabled = state.canEdit && state.rating?.busy != true) {
-                Text(stringResource(R.string.movie_detail_rate))
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    watchButton(Modifier.weight(1f))
+                    watchedButton(Modifier.weight(1f))
+                    ratingButton()
+                }
             }
         }
         if (state.state is PersonalMovieState.Error) {
@@ -122,6 +126,37 @@ internal fun MoviePersonalActions(
         }
         if (state.rating?.error != null) {
             Text(stringResource(R.string.movie_detail_rating_error), color = DejaViewColors.error, style = DejaViewType.bodySmall)
+        }
+        if (state.rating?.membershipError != null) {
+            Text(stringResource(R.string.movie_detail_rating_watched_error), color = DejaViewColors.error, style = DejaViewType.bodySmall)
+        }
+    }
+}
+
+@Composable
+internal fun MoviePill(
+    label: String,
+    @DrawableRes icon: Int,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    primary: Boolean,
+    enabled: Boolean = true,
+) {
+    Button(
+        onClick,
+        modifier.heightIn(min = 52.dp),
+        enabled = enabled,
+        shape = DejaViewShapes.pill,
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = if (primary) DejaViewColors.accent else DejaViewColors.elevated,
+                contentColor = if (primary) DejaViewColors.onAccent else DejaViewColors.text,
+            ),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(icon), null, Modifier.size(20.dp))
+            Text(label, style = DejaViewType.label)
         }
     }
 }
@@ -133,19 +168,35 @@ internal fun MovieMyRating(
     enabled: Boolean,
 ) {
     if (state == null) return
-    MovieSection(R.string.movie_detail_my_rating) {
-        val rating = state.myRating
-        MovieSupportingText(
-            if (rating ==
-                null
-            ) {
-                stringResource(R.string.movie_detail_no_rating)
-            } else {
-                stringResource(R.string.movie_detail_my_rating_value, rating)
-            },
-        )
-        if (rating != null) {
-            TextButton(onClick = onRate, enabled = enabled) { Text(stringResource(R.string.movie_detail_change_rating)) }
+    Surface(color = DejaViewColors.surface, shape = RoundedCornerShape(16.dp)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val rating = state.myRating
+            if (rating != null) {
+                val description = stringResource(R.string.movie_detail_my_rating_value, rating)
+                Surface(color = DejaViewColors.accent, shape = RoundedCornerShape(12.dp)) {
+                    Box(
+                        Modifier
+                            .widthIn(min = 44.dp)
+                            .heightIn(min = 44.dp)
+                            .padding(horizontal = 6.dp)
+                            .semantics { contentDescription = description },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(rating.toString(), color = DejaViewColors.onAccent, style = DejaViewType.subheading)
+                    }
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.movie_detail_my_rating), style = DejaViewType.label)
+                if (rating == null) MovieSupportingText(stringResource(R.string.movie_detail_no_rating))
+            }
+            TextButton(onClick = onRate, enabled = enabled, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                Text(stringResource(if (rating == null) R.string.movie_detail_rate else R.string.movie_detail_change_rating))
+            }
         }
     }
 }
