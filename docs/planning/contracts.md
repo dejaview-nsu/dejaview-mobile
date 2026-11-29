@@ -143,6 +143,17 @@ interface PersonalMoviesRepository {
 
 Карточка отображает кнопки сама, используя интерфейс: `movies` не импортирует UI `library`. Редактор отзывов во втором этапе открывается отдельным route, результат закрытия инвалидирует данные карточки. Пагинация списков — 24; `sort` меняет запрос и сбрасывает страницу, старые ответы не приклеиваются к новой сортировке.
 
+В D2-04 `feature/library` регистрирует один `PersonalMoviesRepository` для всех
+потребителей. `prod` использует контракт backend `89f4d37` с GET
+`/users/me/movies/{movie_id}` и `/users/me/lists/{list_type}`, а также PUT/DELETE
+`/users/me/lists/{list_type}/{movie_id}`. Сервер возвращает `movies,total` для
+страницы и `user_rating` для персонального состояния. `demo` выбирает память
+с синтетическими фильмами и очищает её при смене сессии.
+
+Dev 1 может инъектировать `PersonalMoviesRepository` в карточку. Пока карточка
+в разработке, оболочка вызывает `LibraryFeature.DetailActions` на `MovieRoute`
+и в выдаче. Контрактные тесты входят в `:feature:library:testProdDebugUnitTest`.
+
 ## История и профиль
 
 **Владелец Dev 3.** `HistoryRepository` в `core/contracts/history`: `record(completion, accountScope)`, `observe(scope)`, `clear(scope)`. `core/storage` реализует Room. `feature/history` показывает экран, профиль только открывает маршрут. `null` в `accountScope` обозначает гостевую историю. `observe` отдаёт завершения поиска в пределах указанного scope, поэтому оболочка восстанавливает выдачу по `requestId`. История хранит режим, дату, текст или безопасное имя/метаданные файла, результат и requestId; оригинальные медиа не сохраняет. Успех/пусто записываются, сетевые ошибки и отмена — нет, пока не введена отдельная спецификация ошибок истории.
