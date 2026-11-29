@@ -26,13 +26,20 @@ class MovieDetailsFlowTest {
     }
 
     @Test
-    fun guestCanOpenFromResultsAndHistoryAndReturnToThePreviousScreen() {
+    fun guestCanOpenFromResultsAndReturnToTheSameResults() {
         search()
         click(TITLE)
         await("Signal from a Distant Orbit · 2024 · 12+ · 112 мин")
         compose.onNodeWithText("О фильме").performScrollTo().assertIsDisplayed()
         back()
         compose.onNodeWithText(TITLE).assertIsDisplayed()
+    }
+
+    @Test
+    fun opensTheFilmFromAccountHistoryAndReturnsToHistory() {
+        click("Войти")
+        login()
+        search()
         back()
         back()
         click("Профиль")
@@ -57,18 +64,22 @@ class MovieDetailsFlowTest {
         compose.onNodeWithContentDescription("9 из 10").performClick()
         click("Сохранить оценку")
         click("Войти")
-        compose.onNodeWithContentDescription("Имя пользователя или email").performTextInput("viewer")
-        compose.onNodeWithContentDescription("Пароль").performTextInput("x")
-        click("Войти")
+        login()
         await("Ваша оценка 9 из 10")
         compose.onNodeWithText("Просмотрено").assertIsNotSelected()
         compose.onNodeWithText("Ваша оценка 9 из 10").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Изменить").performScrollTo().performClick()
-        click("Удалить оценку")
+        compose.onNodeWithText("Удалить оценку").performScrollTo().performClick()
         await("Вы ещё не оценили фильм")
         compose.onNodeWithText("Вы ещё не оценили фильм").assertIsDisplayed()
         back()
         compose.onNodeWithText(TITLE).assertIsDisplayed()
+    }
+
+    private fun login() {
+        compose.onNodeWithContentDescription("Имя пользователя или email").performTextInput("viewer")
+        compose.onNodeWithContentDescription("Пароль").performTextInput("x")
+        click("Войти")
     }
 
     private fun search() {
