@@ -11,3 +11,5 @@ internal fun CaptchaStep(
     onCancel: () -> Unit,
     onToken: (String) -> Unit,
 ) = Unit
+
+internal const val DEMO_AUTH = false

@@ -11,6 +11,8 @@ import kotlinx.coroutines.delay
 import ru.dejaview.auth.data.Identity
 import ru.dejaview.auth.data.LoginReply
 import ru.dejaview.auth.data.SessionGateway
+import ru.dejaview.auth.data.SessionRepository
+import ru.dejaview.auth.domain.AccountLinks
 import ru.dejaview.auth.domain.LoginResult
 import ru.dejaview.auth.domain.RegistrationService
 import ru.dejaview.auth.presentation.DemoChallenge
@@ -29,20 +31,19 @@ internal val backendOrigin: String get() = "https://demo.invalid"
 @InstallIn(SingletonComponent::class)
 internal object BackendModule {
     @Provides @Singleton
-    fun gateway(): SessionGateway = DemoGateway()
+    fun demoGateway() = DemoGateway()
 
-    @Provides
-    fun registration(): RegistrationService =
-        object : RegistrationService {
-            override suspend fun register(
-                username: String,
-                email: String,
-                birthYear: Int,
-                password: String,
-            ): AppResult<Int> = AppResult.Success(60)
+    @Provides fun gateway(demo: DemoGateway): SessionGateway = demo
 
-            override suspend fun resend(email: String): AppResult<Int> = AppResult.Success(60)
-        }
+    @Provides @Singleton
+    fun demoMail(
+        gateway: DemoGateway,
+        sessions: SessionRepository,
+    ) = DemoAccountLinks(gateway, sessions)
+
+    @Provides fun accountLinks(demo: DemoAccountLinks): AccountLinks = demo
+
+    @Provides fun registration(demo: DemoAccountLinks): RegistrationService = demo
 
     @Provides @Singleton
     fun sessions(): SessionRegistry {
@@ -90,6 +91,10 @@ internal class DemoGateway : SessionGateway {
                 else -> null
             }
         if (error != null) return LoginReply.Failure(LoginResult.Rejected(error, login == "captcha"))
+        return issue(login)
+    }
+
+    fun issue(login: String): LoginReply.Accepted {
         val cookie = "dv_session=" + UUID.randomUUID()
         val identity = Identity(login, null, true, Instant.now().plusSeconds(3600))
         users[cookie] = identity
