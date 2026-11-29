@@ -37,10 +37,11 @@ class ImageBackendTest {
     @Test
     fun postsOneFileAndMapsZeroOrOneMovie() =
         runBlocking {
-            val movie = """{"movie_id":12,"title":"Train","year":null,"poster_url":null,"overview":null}"""
+            val movieId = 4_294_967_297L
+            val movie = """{"movie_id":$movieId,"title":"Train","year":null,"poster_url":null,"overview":null}"""
             val sent = mutableListOf<Long>()
             fixture.server.enqueue(MockResponse().setBody("""{"results":[$movie]}"""))
-            assertEquals(AppResult.Success(listOf(MovieSummary(12, "Train"))), search.search(image, sent::add))
+            assertEquals(AppResult.Success(listOf(MovieSummary(movieId, "Train"))), search.search(image, sent::add))
             val request = fixture.server.takeRequest()
             assertEquals("POST", request.method)
             assertEquals("/api/v1/search/image", request.path)
@@ -56,6 +57,18 @@ class ImageBackendTest {
         }
 
     @Test
+    fun returnsASchemaFailureForMissingNullableFieldsOrStringIds() =
+        runBlocking {
+            val valid = """{"movie_id":5,"title":"Train","year":null,"poster_url":null,"overview":null}"""
+            val absentYear = valid.replace(""","year":null""", "")
+            val stringId = valid.replace(""""movie_id":5""", """"movie_id":"5"""")
+            for (movie in listOf(absentYear, stringId)) {
+                fixture.server.enqueue(MockResponse().setBody("""{"results":[$movie]}"""))
+                assertEquals(AppResult.Failure(AppError.Unknown("INVALID_RESPONSE")), search.search(image) {})
+            }
+        }
+
+    @Test
     fun mapsBackendErrorsAndInvalidatesOnlyUnauthorized() =
         runBlocking {
             val cases =
@@ -64,10 +77,12 @@ class ImageBackendTest {
                     415 to AppError.InvalidFile("UNSUPPORTED_FORMAT"),
                     422 to AppError.Validation("file", "FILE_CORRUPTED"),
                     503 to AppError.ServiceUnavailable("SEARCH_UNAVAILABLE"),
-                    401 to AppError.Unauthenticated("AUTH_REQUIRED"),
+                    401 to AppError.Unauthenticated("SESSION_REQUIRED"),
                 )
             for ((status, error) in cases) {
-                fixture.server.enqueue(MockResponse().setResponseCode(status).setBody("""{"code":"${error.code}","field":"file"}"""))
+                val field = if (status in listOf(413, 415, 422)) "\"file\"" else "null"
+                val body = """{"code":"${error.code}","message":"Synthetic response","field":$field}"""
+                fixture.server.enqueue(MockResponse().setResponseCode(status).setBody(body))
                 assertEquals(AppResult.Failure(error), search.search(image) {})
                 assertEquals(if (status == 401) 2L else 1L, sessionGeneration)
             }
