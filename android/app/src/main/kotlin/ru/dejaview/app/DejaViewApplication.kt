@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import ru.dejaview.contracts.session.SessionController
 import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.image.data.ImageDraftCache
+import ru.dejaview.library.LibraryFeature
 import ru.dejaview.media.AudioDraftStore
 import javax.inject.Inject
 
@@ -23,11 +24,14 @@ class DejaViewApplication : Application() {
 
     @Inject lateinit var search: SearchServices
 
+    @Inject lateinit var library: LibraryFeature
+
     override fun onCreate() {
         super.onCreate()
         val startup = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         startup.launch { audioDrafts.prepareCache() }
         startup.launch { imageDrafts.prepare() }
+        startup.launch { library.clearOnSessionChange() }
         startup.launch {
             var previousScope: String? = null
             search.session.state.filter { it != SessionState.Initializing }.collect { state ->

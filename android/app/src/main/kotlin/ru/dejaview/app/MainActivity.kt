@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.saveable.rememberSaveable
 import dagger.hilt.android.AndroidEntryPoint
 import ru.dejaview.core.ui.theme.DejaViewTheme
+import ru.dejaview.library.LibraryFeature
 import ru.dejaview.model.SearchMode
 import ru.dejaview.search.api.SearchModalityUi
 import javax.inject.Inject
@@ -22,6 +23,8 @@ class MainActivity : ComponentActivity() {
     lateinit var searchServices: SearchServices
 
     @Inject lateinit var sessions: SessionServices
+
+    @Inject lateinit var library: LibraryFeature
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,6 +43,7 @@ class MainActivity : ComponentActivity() {
                     searchServices = searchServices,
                     controller = sessions.controller,
                     showIntroduction = showIntroduction,
+                    library = library,
                 )
             }
         }
