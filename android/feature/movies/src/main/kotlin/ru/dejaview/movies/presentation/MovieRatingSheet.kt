@@ -14,6 +14,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +41,11 @@ internal fun MovieRatingSheet(
     onSave: (Int?) -> Unit,
 ) {
     var selected by rememberSaveable(current) { mutableStateOf(current) }
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = DejaViewColors.surface) {
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = DejaViewColors.surface,
+    ) {
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
@@ -59,7 +64,7 @@ internal fun MovieRatingSheet(
                         selected == rating,
                         onClick = { selected = rating },
                         label = { Text(rating.toString()) },
-                        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = description },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics { contentDescription = description },
                     )
                 }
             }
