@@ -80,4 +80,46 @@ class LibraryEditsTest {
             edits.dismiss()
             assertEquals(LibraryEditState(), edits.state.value)
         }
+
+    @Test
+    fun rateAndRemoveShowTheirOwnFeedbackAndIgnoreDuplicateTaps() =
+        runTest {
+            val edits = LibraryEdits(LibraryRepository(source, sessions), sessions)
+            val rating = PendingAction.SetRating(7, 10)
+            edits.apply(rating)
+            edits.apply(rating)
+            runCurrent()
+            assertEquals(listOf(10), source.scores)
+            assertEquals(LibraryEditState(saved = true, kind = LibraryEditKind.Rating), edits.state.value)
+            source.rate = { AppResult.Failure(AppError.Offline()) }
+            edits.apply(rating.copy(rating = null))
+            runCurrent()
+            assertEquals(LibraryEditState(error = AppError.Offline(), kind = LibraryEditKind.RatingRemoval), edits.state.value)
+            assertEquals(10, source.membership.myRating)
+            source.rate = { AppResult.Success(Unit) }
+            edits.apply(rating.copy(rating = null))
+            runCurrent()
+            assertEquals(LibraryEditState(saved = true, kind = LibraryEditKind.RatingRemoval), edits.state.value)
+            assertNull(source.membership.myRating)
+        }
+
+    @Test
+    fun sessionExpiryDuringRatingShowsTheSignInErrorUntilAuthentication() =
+        runTest {
+            val edits = LibraryEdits(LibraryRepository(source, sessions), sessions)
+            source.rate = {
+                sessions.expire()
+                AppResult.Failure(AppError.Unauthenticated())
+            }
+            val rating = PendingAction.SetRating(7, 5)
+            edits.apply(rating)
+            runCurrent()
+            assertEquals(LibraryEditState(error = AppError.Unauthenticated(), kind = LibraryEditKind.Rating), edits.state.value)
+            edits.apply(rating)
+            runCurrent()
+            assertEquals(listOf(5), source.scores)
+            sessions.setState(SessionState.Authenticated("another-viewer", Instant.MAX, "another-scope"))
+            runCurrent()
+            assertEquals(LibraryEditState(), edits.state.value)
+        }
 }
