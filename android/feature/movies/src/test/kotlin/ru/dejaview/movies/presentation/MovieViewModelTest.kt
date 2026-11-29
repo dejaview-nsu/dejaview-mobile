@@ -115,6 +115,20 @@ class MovieViewModelTest {
         }
 
     @Test
+    fun ratingMarksWatchedOnlyWhenSelectedAndRemovalLeavesMembershipAlone() =
+        runTest(dispatcher) {
+            session.setState(SessionState.Authenticated("viewer", Instant.MAX, "synthetic"))
+            openMovie()
+            runCurrent()
+            model.setRating(8, markWatched = true)
+            runCurrent()
+            assertEquals(PersonalMovieState.Ready(false, true, 8), model.personalState.value.state)
+            model.setRating(null)
+            runCurrent()
+            assertEquals(PersonalMovieState.Ready(false, true, null), model.personalState.value.state)
+        }
+
+    @Test
     fun retriesPrivateStateAndKeepsThePublicCardWhenRatingFailsOrTheSessionChanges() =
         runTest(dispatcher) {
             val account = SessionState.Authenticated("viewer", Instant.MAX, "synthetic")

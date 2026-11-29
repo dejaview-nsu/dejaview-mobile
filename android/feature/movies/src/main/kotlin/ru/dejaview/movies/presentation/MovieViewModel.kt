@@ -21,6 +21,7 @@ import ru.dejaview.contracts.personal.PersonalMovieState
 import ru.dejaview.contracts.personal.PersonalMoviesRepository
 import ru.dejaview.contracts.session.SessionReader
 import ru.dejaview.contracts.session.SessionState
+import ru.dejaview.model.MovieList
 import ru.dejaview.movies.domain.MovieDetails
 import ru.dejaview.movies.domain.MovieDetailsRepository
 import ru.dejaview.movies.domain.RatingSummary
@@ -42,6 +43,7 @@ internal data class RatingEdit(
     val scope: String,
     val busy: Boolean = false,
     val error: AppError? = null,
+    val membershipError: AppError? = null,
 )
 
 internal data class ScopedMovieState(
@@ -93,15 +95,25 @@ internal class MovieViewModel(
         personalRetry = viewModelScope.launch { personal.refresh(movieId) }
     }
 
-    fun setRating(rating: Int?) {
+    fun setRating(
+        rating: Int?,
+        markWatched: Boolean = false,
+    ) {
         val scope = session.value.movieAccountScope ?: return
         if (edit.value?.let { it.scope == scope && it.busy } == true) return
         edit.value = RatingEdit(scope, busy = true)
         viewModelScope.launch {
             val result = personal.setRating(movieId, rating)
             if (session.value.movieAccountScope != scope) return@launch
-            edit.value = RatingEdit(scope, error = (result as? AppResult.Failure)?.error)
-            if (result is AppResult.Success) reload()
+            if (result is AppResult.Failure) {
+                edit.value = RatingEdit(scope, error = result.error)
+                return@launch
+            }
+            reload()
+            val membership = if (markWatched && rating != null) personal.setMembership(movieId, MovieList.WATCHED, true) else null
+            if (session.value.movieAccountScope == scope) {
+                edit.value = RatingEdit(scope, membershipError = (membership as? AppResult.Failure)?.error)
+            }
         }
     }
 
