@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.DejaView.Base" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/launcher_background</item>
+    </style>
+    <style name="Theme.DejaView.Starting" parent="Theme.DejaView.Base" />
+</resources>
