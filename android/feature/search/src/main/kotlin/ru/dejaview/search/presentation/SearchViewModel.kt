@@ -28,7 +28,7 @@ class SearchViewModel(
     fun requestLogin(route: SearchRoute): String? =
         if (canOpen(route.mode)) null else pendingActions.expect(PendingAction.OpenMode(route.mode, route.draftId))
 
-    fun requestLogin(action: PendingAction.SetMembership): String = pendingActions.expect(action)
+    fun requestLogin(action: PendingAction): String = pendingActions.expect(action)
 
     fun finishLogin(actionId: String?): PendingAction? =
         pendingActions.consume(actionId).takeIf { session.value is SessionState.Authenticated }

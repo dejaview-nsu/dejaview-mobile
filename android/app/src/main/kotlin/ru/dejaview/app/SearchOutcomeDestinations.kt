@@ -31,6 +31,7 @@ internal fun SearchLoginDestination(
     vm: SearchViewModel,
     services: SearchServices,
     onMembership: (PendingAction.SetMembership) -> Unit = {},
+    onRating: (PendingAction.SetRating) -> Unit = {},
 ) {
     val session by vm.session.collectAsStateWithLifecycle()
     LaunchedEffect(session, route.pendingActionId) {
@@ -40,7 +41,8 @@ internal fun SearchLoginDestination(
             when (target) {
                 is PendingAction.OpenMode -> nav.openSearch(SearchRoute(target.mode, target.draftId), vm)
                 is PendingAction.SetMembership -> onMembership(target)
-                else -> Unit
+                is PendingAction.SetRating -> onRating(target)
+                null -> Unit
             }
         }
     }

@@ -49,6 +49,18 @@ class SearchAccessTest {
     }
 
     @Test
+    fun pendingRatingIsAppliedOnceAfterLoginAndClearedOnCancel() {
+        val cancelled = vm.requestLogin(PendingAction.SetRating(7, 5))
+        vm.cancelLogin(cancelled)
+        val action = PendingAction.SetRating(7, 10)
+        val id = vm.requestLogin(action)
+        session.state.value = signedIn()
+        assertNull(vm.finishLogin(cancelled))
+        assertEquals(action, vm.finishLogin(id))
+        assertNull(vm.finishLogin(id))
+    }
+
+    @Test
     fun cancellingOrFailingLoginDoesNotOpenThePendingMediaMode() {
         val route = SearchRoute(SearchMode.AUDIO, "draft-2")
         val cancelled = vm.requestLogin(route)

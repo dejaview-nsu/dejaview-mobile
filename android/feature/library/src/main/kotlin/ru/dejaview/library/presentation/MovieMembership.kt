@@ -24,6 +24,7 @@ internal fun MovieMembership(
     sessions: SessionReader,
     edits: LibraryEdits,
     onLogin: (PendingAction.SetMembership) -> Unit,
+    onRatingLogin: ((PendingAction.SetRating) -> Unit)?,
 ) {
     val session by sessions.state.collectAsStateWithLifecycle()
     val scope = session.accountScope
@@ -31,15 +32,27 @@ internal fun MovieMembership(
         val state by remember(movieId) { repository.observe(movieId) }.collectAsStateWithLifecycle(PersonalMovieState.Unknown)
         val editsState by edits.state.collectAsStateWithLifecycle()
         val actions = rememberCoroutineScope()
+        val ready = state.lastReady()
+        val canEdit = !editsState.busy && session != SessionState.Initializing && (scope == null || ready != null)
         LaunchedEffect(movieId, scope) { if (scope != null) repository.refresh(movieId) }
         Column {
             MembershipControls(
                 state,
                 movieId,
-                enabled = !editsState.busy && session != SessionState.Initializing && (scope == null || state.lastReady() != null),
+                enabled = canEdit,
                 onAction = if (scope == null) onLogin else edits::apply,
                 onRetry = { actions.launch { repository.refresh(movieId) } },
             )
+            if (onRatingLogin != null) {
+                RatingControls(
+                    rating = ready?.myRating,
+                    enabled = canEdit,
+                    onRating = { value ->
+                        val action = PendingAction.SetRating(movieId, value)
+                        if (scope == null) onRatingLogin(action) else edits.apply(action)
+                    },
+                )
+            }
         }
     }
 }

@@ -30,6 +30,7 @@ import ru.dejaview.navigation.LoginRoute
 import ru.dejaview.navigation.MovieRoute
 import ru.dejaview.navigation.OnboardingRoute
 import ru.dejaview.navigation.OpeningRoute
+import ru.dejaview.navigation.PendingAction
 import ru.dejaview.navigation.ProfileRoute
 import ru.dejaview.navigation.RegistrationRoute
 import ru.dejaview.navigation.ResultsRoute
@@ -152,15 +153,24 @@ internal fun AppNavHost(
                     Column {
                         Text(stringResource(R.string.movie_placeholder))
                         if (library != null && edits != null) {
-                            library.DetailActions(entry.toRoute<MovieRoute>().movieId, edits) { action ->
+                            val onLogin: (PendingAction) -> Unit = { action ->
                                 if (navController.isActive(entry)) navController.navigate(LoginRoute(vm.requestLogin(action)))
                             }
+                            library.DetailActions(entry.toRoute<MovieRoute>().movieId, edits, onRatingLogin = onLogin, onLogin = onLogin)
                         }
                     }
                 }
                 composable<LoginRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
-                    SearchLoginDestination(navController, entry, entry.toRoute(), vm, searchServices) { edits?.apply(it) }
+                    SearchLoginDestination(
+                        navController,
+                        entry,
+                        entry.toRoute(),
+                        vm,
+                        searchServices,
+                        onMembership = { edits?.apply(it) },
+                        onRating = { edits?.apply(it) },
+                    )
                 }
                 composable<RegistrationRoute> { entry ->
                     searchServices.login?.Registration {

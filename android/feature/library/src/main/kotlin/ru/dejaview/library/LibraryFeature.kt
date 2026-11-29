@@ -38,9 +38,10 @@ class LibraryFeature
         fun DetailActions(
             movieId: Long,
             edits: LibraryEdits,
+            onRatingLogin: ((PendingAction.SetRating) -> Unit)? = null,
             onLogin: (PendingAction.SetMembership) -> Unit,
         ) {
-            MovieMembership(movieId, repository, sessions, edits, onLogin)
+            MovieMembership(movieId, repository, sessions, edits, onLogin, onRatingLogin)
         }
 
         @Composable

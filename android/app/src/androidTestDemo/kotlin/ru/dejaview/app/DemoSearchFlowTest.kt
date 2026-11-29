@@ -96,6 +96,32 @@ class DemoSearchFlowTest {
     }
 
     @Test
+    fun guestRatingCompletesAfterLoginAndCanBeChangedAndRemoved() {
+        compose.onNodeWithText("Описание").performClick()
+        compose.onNodeWithContentDescription("Описание фильма").performTextInput("космос")
+        compose.onNodeWithText("Найти фильм").performClick()
+        waitForText("Сигнал с далёкой орбиты")
+        compose.onNodeWithText("Сигнал с далёкой орбиты").performClick()
+        compose.onNodeWithText("Оценить фильм").performClick()
+        compose.onNodeWithText("1").performClick()
+        compose.onNodeWithText("Сохранить").performClick()
+        compose.onNodeWithContentDescription("Имя пользователя или email").performTextInput("viewer")
+        compose.onNodeWithContentDescription("Пароль").performTextInput("x")
+        compose.onNodeWithText("Войти").performClick()
+        waitForText("Моя оценка: 1 из 10")
+
+        compose.onNodeWithText("Моя оценка: 1 из 10").performClick()
+        compose.onNodeWithText("10").performClick()
+        compose.onNodeWithText("Сохранить").performClick()
+        waitForText("Моя оценка: 10 из 10")
+
+        compose.onNodeWithText("Моя оценка: 10 из 10").performClick()
+        compose.onNodeWithText("Удалить оценку").performClick()
+        waitForText("Оценка удалена")
+        compose.onNodeWithText("Оценить фильм").assertIsDisplayed()
+    }
+
+    @Test
     fun demoLoginReturnsToProtectedModeAndEmptyResultReturnsToTheSameMode() {
         compose.onNodeWithText("Видео").performClick()
         compose.onNodeWithText("Войти").performClick()
