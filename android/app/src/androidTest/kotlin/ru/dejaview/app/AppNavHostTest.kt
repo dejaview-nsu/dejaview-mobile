@@ -76,10 +76,10 @@ class AppNavHostTest {
         navigateTo(MovieRoute(Long.MAX_VALUE), R.string.movie_placeholder)
         navigateTo(LoginRoute("action/?#Ю"), ru.dejaview.feature.auth.R.string.auth_title)
         navigateTo(LibraryRoute(MovieList.WATCHED), R.string.library_placeholder)
-        navigateTo(ProfileRoute, R.string.profile_placeholder)
-        navigateTo(HistoryRoute, R.string.history_placeholder)
+        navigateTo(ProfileRoute, ru.dejaview.feature.profile.R.string.profile_title)
+        navigateTo(HistoryRoute, ru.dejaview.feature.history.R.string.history_title)
         compose.runOnIdle { assertTrue(navController.popBackStack()) }
-        assertDestination(ProfileRoute, R.string.profile_placeholder)
+        assertDestination(ProfileRoute, ru.dejaview.feature.profile.R.string.profile_title)
     }
 
     private inline fun <reified T : Any> navigateTo(
