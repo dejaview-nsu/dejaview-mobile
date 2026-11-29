@@ -68,7 +68,7 @@ class MovieResultsRouteTest {
         compose.captureMovieDesign("error")
         compose.onNodeWithText("Повторить").performClick()
         await("Не удалось открыть фильм")
-        compose.onNodeWithText("Назад").performClick()
+        compose.onNodeWithText("Назад к результатам").performClick()
         compose.onNodeWithText("Фильм из выдачи").assertIsDisplayed()
     }
 

@@ -41,7 +41,7 @@ class LibraryNavigationTest {
         await("Мои фильмы")
         compose.onNodeWithText("Сигнал с далёкой орбиты").assertIsDisplayed()
         click("Сигнал с далёкой орбиты")
-        await("Signal from a Distant Orbit · 2024 · 12+ · 112 мин")
+        await("Signal from a Distant Orbit · 2024 · 12+ · 1 ч 52 мин")
         back()
         compose.onNodeWithText("Сигнал с далёкой орбиты").assertIsDisplayed()
         click("Отменить")
