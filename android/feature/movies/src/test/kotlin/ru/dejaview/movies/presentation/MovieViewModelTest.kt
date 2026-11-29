@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -39,6 +40,9 @@ class MovieViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
+    }
+
+    private fun openMovie() {
         val personal =
             object : PersonalMoviesRepository by fake {
                 override suspend fun refresh(movieId: Long): AppResult<Unit> {
@@ -57,6 +61,7 @@ class MovieViewModelTest {
         model =
             MovieViewModel(7, {
                 loads++
+                yield()
                 reply
             }, personal, session)
     }
@@ -72,6 +77,7 @@ class MovieViewModelTest {
         runTest(dispatcher) {
             val missing = AppError.NotFound()
             reply = AppResult.Failure(missing)
+            openMovie()
             runCurrent()
             assertEquals(MovieState.Failed(missing), model.state.value)
             reply = AppResult.Success(movie)
@@ -90,6 +96,7 @@ class MovieViewModelTest {
     fun confirmedRatingRefreshesPublicDetailsAndLogoutClearsPrivateState() =
         runTest(dispatcher) {
             session.setState(SessionState.Authenticated("viewer", Instant.MAX, "synthetic"))
+            openMovie()
             runCurrent()
             assertEquals(PersonalMovieState.Ready(false, false, null), model.personalState.value.state)
             reply = AppResult.Failure(AppError.Offline())

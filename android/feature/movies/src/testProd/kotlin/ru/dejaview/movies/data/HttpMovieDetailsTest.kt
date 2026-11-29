@@ -48,8 +48,14 @@ class HttpMovieDetailsTest {
     @Test
     fun distinguishesNoRatingsFromAnUnavailableSummaryAndRetainsTheCard() =
         runBlocking {
-            val summaries = listOf(null, """"average_rating":null,"ratings_count":0""", """"average_rating":0,"ratings_count":3""",
-                """"average_rating":null,"ratings_count":"0"""", """"average_rating":8,"ratings_count":0""")
+            val summaries =
+                listOf(
+                    null,
+                    """"average_rating":null,"ratings_count":0""",
+                    """"average_rating":0,"ratings_count":3""",
+                    """"average_rating":null,"ratings_count":"0"""",
+                    """"average_rating":8,"ratings_count":0""",
+                )
             for ((index, summary) in summaries.withIndex()) {
                 respond(200, MINIMAL + (summary?.let { ",$it" } ?: "") + "}")
                 val card = (repository.load(7) as AppResult.Success).value
@@ -63,11 +69,17 @@ class HttpMovieDetailsTest {
     fun rejectsBrokenRequiredFieldsAndPreservesTransportErrors() =
         runBlocking {
             val invalid = AppResult.Failure(AppError.Unknown("INVALID_MOVIE_RESPONSE"))
-            for (body in listOf("{}", "[]", MINIMAL.replace("\"movie_id\":7", "\"movie_id\":\"7\"") + "}",
-                MINIMAL.replace("\"movie_id\":7", "\"movie_id\":8") + "}", MINIMAL.replace("\"year\":null,", "") + "}")) {
+            for (body in listOf(
+                "{}",
+                MINIMAL.replace("\"movie_id\":7", "\"movie_id\":\"7\"") + "}",
+                MINIMAL.replace("\"movie_id\":7", "\"movie_id\":8") + "}",
+                MINIMAL.replace("\"year\":null,", "") + "}",
+            )) {
                 respond(200, body)
                 assertEquals(invalid, repository.load(7))
             }
+            respond(200, "[]")
+            assertEquals(AppResult.Failure(AppError.Unknown("INVALID_RESPONSE")), repository.load(7))
             respond(204, "")
             assertEquals(invalid, repository.load(7))
             respond(404, """{"code":"MOVIE_NOT_FOUND"}""")
@@ -76,7 +88,10 @@ class HttpMovieDetailsTest {
             assertEquals(AppResult.Failure(AppError.ServiceUnavailable("MOVIE_UNAVAILABLE")), repository.load(7))
         }
 
-    private fun respond(status: Int, body: String) {
+    private fun respond(
+        status: Int,
+        body: String,
+    ) {
         fixture.server.enqueue(MockResponse().setResponseCode(status).setBody(body))
     }
 
