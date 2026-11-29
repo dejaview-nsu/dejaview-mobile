@@ -60,17 +60,19 @@ internal class HttpSessionGateway(
         return if (reply.status in setOf(204, 401)) AppResult.Success(Unit) else AppResult.Failure(reply.error ?: AppError.Unknown())
     }
 
-    private fun identity(body: JsonObject?): Identity? {
-        val user = body?.get("user") as? JsonObject ?: return null
-        val name = (user["username"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull ?: return null
-        val avatar = user["avatar_url"] as? JsonPrimitive ?: return null
-        if (avatar != JsonNull && !avatar.isString) return null
-        val password = (user["has_password"] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull ?: return null
-        val expires = (body["expires_at"] as? JsonPrimitive)?.contentOrNull ?: return null
-        return try {
-            Identity(name, avatar.contentOrNull, password, Instant.parse(expires))
-        } catch (_: DateTimeParseException) {
-            null
+    companion object {
+        internal fun identity(body: JsonObject?): Identity? {
+            val user = body?.get("user") as? JsonObject ?: return null
+            val name = (user["username"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull ?: return null
+            val avatar = user["avatar_url"] as? JsonPrimitive ?: return null
+            if (avatar != JsonNull && !avatar.isString) return null
+            val password = (user["has_password"] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull ?: return null
+            val expires = (body["expires_at"] as? JsonPrimitive)?.contentOrNull ?: return null
+            return try {
+                Identity(name, avatar.contentOrNull, password, Instant.parse(expires))
+            } catch (_: DateTimeParseException) {
+                null
+            }
         }
     }
 }
