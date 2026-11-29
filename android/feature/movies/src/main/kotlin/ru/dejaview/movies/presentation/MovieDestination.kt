@@ -114,12 +114,43 @@ internal fun MovieDestination(
                         }
                     },
                 )
-        rating = { MovieMyRating(personal.current, { ratingOpen = true }, personal.rating?.busy != true) },
-    )
-    if (ratingOpen && state is MovieState.Loaded) {
-        MovieRatingSheet(state.movie, personal.current?.myRating, { ratingOpen = false }) { score ->
+            }
+        else ->
+            MovieScreen(
+                state,
+                scroll,
+                onBack,
+                model::retry,
+                watchlist,
+                onShowCast = { page = MoviePage.CAST },
+                actions = { MoviePersonalActions(personal, watchlist, membership, { ratingOpen = true }, model::retryPersonal) },
+                rating = { MovieMyRating(personal.current, { ratingOpen = true }, personal.rating?.busy != true) },
+                reviews = {
+                    MovieReviewPreview(
+                        reviews,
+                        demo.own,
+                        write,
+                        { page = MoviePage.REVIEWS },
+                        reviewModel::loadNext,
+                        reaction = { demo.reactions[it] },
+                        onReact = onReact,
+                    )
+                },
+            )
+    }
+    if (ratingOpen && movie != null) {
+        MovieRatingSheet(
+            movie,
+            personal.current?.myRating,
+            personal.current?.isWatched == true,
+            onClose = { ratingOpen = false },
+            onWriteReview = {
+                ratingOpen = false
+                write()
+            },
+        ) { score, markWatched ->
             ratingOpen = false
-            if (scope == null) pending = PendingAction.SetRating(movieId, score) else model.setRating(score)
+            if (scope == null) pending = PendingAction.SetRating(movieId, score, markWatched) else model.setRating(score, markWatched)
         }
     }
     pending?.let { action ->
