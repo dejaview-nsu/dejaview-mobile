@@ -46,12 +46,19 @@ class MovieViewModelTest {
                     return fake.refresh(movieId)
                 }
 
-                override suspend fun setRating(movieId: Long, rating: Int?): AppResult<Unit> {
+                override suspend fun setRating(
+                    movieId: Long,
+                    rating: Int?,
+                ): AppResult<Unit> {
                     writes += rating
                     return fake.setRating(movieId, rating)
                 }
             }
-        model = MovieViewModel(7, { loads++; reply }, personal, session)
+        model =
+            MovieViewModel(7, {
+                loads++
+                reply
+            }, personal, session)
     }
 
     @After

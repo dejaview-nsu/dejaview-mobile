@@ -51,7 +51,7 @@ class HttpMovieDetailsTest {
             val summaries = listOf(null, """"average_rating":null,"ratings_count":0""", """"average_rating":0,"ratings_count":3""",
                 """"average_rating":null,"ratings_count":"0"""", """"average_rating":8,"ratings_count":0""")
             for ((index, summary) in summaries.withIndex()) {
-                respond(200, minimal + (summary?.let { ",$it" } ?: "") + "}")
+                respond(200, MINIMAL + (summary?.let { ",$it" } ?: "") + "}")
                 val card = (repository.load(7) as AppResult.Success).value
                 assertNull(card.year)
                 assertEquals(emptyList<MovieActor>(), card.actors)
@@ -63,8 +63,8 @@ class HttpMovieDetailsTest {
     fun rejectsBrokenRequiredFieldsAndPreservesTransportErrors() =
         runBlocking {
             val invalid = AppResult.Failure(AppError.Unknown("INVALID_MOVIE_RESPONSE"))
-            for (body in listOf("{}", "[]", minimal.replace("\"movie_id\":7", "\"movie_id\":\"7\"") + "}",
-                minimal.replace("\"movie_id\":7", "\"movie_id\":8") + "}", minimal.replace("\"year\":null,", "") + "}")) {
+            for (body in listOf("{}", "[]", MINIMAL.replace("\"movie_id\":7", "\"movie_id\":\"7\"") + "}",
+                MINIMAL.replace("\"movie_id\":7", "\"movie_id\":8") + "}", MINIMAL.replace("\"year\":null,", "") + "}")) {
                 respond(200, body)
                 assertEquals(invalid, repository.load(7))
             }
@@ -81,7 +81,7 @@ class HttpMovieDetailsTest {
     }
 
     private companion object {
-        const val minimal =
+        const val MINIMAL =
             """{"movie_id":7,"title":"Пример","original_title":"Sample","year":null,"age_rating":null,"poster_url":null,
                 "runtime_min":null,"overview":null,"genres":[],"countries":[],"crew":[],"actors":[]"""
     }

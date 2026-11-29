@@ -24,17 +24,32 @@ internal data class MovieCardDto(
 ) {
     fun toDetails(rating: RatingSummary) =
         MovieDetails(
-            id, title, originalTitle, year, ageRating, posterUrl, runtimeMinutes, overview,
-            genres.map(Genre::name), countries.map(Country::name),
+            id,
+            title,
+            originalTitle,
+            year,
+            ageRating,
+            posterUrl,
+            runtimeMinutes,
+            overview,
+            genres.map(Genre::name),
+            countries.map(Country::name),
             actors.map { MovieActor(it.name, it.character, it.photoUrl) },
-            crew.map { MovieCrew(it.name, it.role) }, rating,
+            crew.map { MovieCrew(it.name, it.role) },
+            rating,
         )
 
     @Serializable
-    data class Genre(val id: Int, val name: String)
+    data class Genre(
+        val id: Int,
+        val name: String,
+    )
 
     @Serializable
-    data class Country(val code: String, val name: String)
+    data class Country(
+        val code: String,
+        val name: String,
+    )
 
     @Serializable
     data class Actor(
@@ -45,7 +60,11 @@ internal data class MovieCardDto(
     )
 
     @Serializable
-    data class Crew(@SerialName("person_id") val id: Long, val name: String, val role: String)
+    data class Crew(
+        @SerialName("person_id") val id: Long,
+        val name: String,
+        val role: String,
+    )
 }
 
 @Serializable

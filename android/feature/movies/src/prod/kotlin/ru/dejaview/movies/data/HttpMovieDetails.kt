@@ -33,11 +33,15 @@ internal class HttpMovieDetails
             reply.error?.let { return AppResult.Failure(it) }
             val body = reply.body ?: return invalidResponse
             if (reply.status != 200) return invalidResponse
-            val card = body.takeUnless { it.hasQuotedNumbers("movie_id", "year", "runtime_min") }
-                ?.let { decode<MovieCardDto>(it) } ?: return invalidResponse
+            val card =
+                body
+                    .takeUnless { it.hasQuotedNumbers("movie_id", "year", "runtime_min") }
+                    ?.let { decode<MovieCardDto>(it) } ?: return invalidResponse
             if (card.id != movieId || card.title.isBlank()) return invalidResponse
-            val summary = body.takeUnless { it.hasQuotedNumbers("average_rating", "ratings_count") }
-                ?.let { decode<RatingSummaryDto>(it)?.toSummary() } ?: RatingSummary.Unavailable
+            val summary =
+                body
+                    .takeUnless { it.hasQuotedNumbers("average_rating", "ratings_count") }
+                    ?.let { decode<RatingSummaryDto>(it)?.toSummary() } ?: RatingSummary.Unavailable
             return AppResult.Success(card.toDetails(summary))
         }
     }
