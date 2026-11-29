@@ -111,11 +111,29 @@ private fun ActorTile(actor: MovieActor) {
         actor.character?.let { Text(it, style = DejaViewType.caption, color = DejaViewColors.mutedText, textAlign = TextAlign.Center) }
     }
 }
-        movie.crew.groupBy { it.role }.forEach { (role, people) ->
-            MovieSupportingText(crewRole(role))
-            Text(people.joinToString { it.name }, style = DejaViewType.bodyMedium)
+
+@Composable
+private fun CrewRow(
+    role: String,
+    names: String,
+) {
+    val stacked = LocalDensity.current.fontScale > 1.35f
+    if (stacked) {
+        Column {
+            MovieSupportingText(role)
+            Text(names, style = DejaViewType.bodyMedium)
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            BoxWithCrewRole(role)
+            Text(names, Modifier.weight(1f), style = DejaViewType.bodyMedium)
         }
     }
+}
+
+@Composable
+private fun BoxWithCrewRole(role: String) {
+    Text(role, Modifier.width(110.dp), color = DejaViewColors.mutedText, style = DejaViewType.bodyMedium)
 }
 
 @Composable
@@ -123,18 +141,20 @@ internal fun MovieSection(
     title: Int,
     content: @Composable () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.small)) {
-        Text(stringResource(title), Modifier.semantics { heading() }, style = DejaViewType.subheading)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeading(stringResource(title))
         content()
     }
 }
 
 @Composable
-internal fun MovieSupportingText(
-    text: String,
-    alignment: TextAlign = TextAlign.Start,
-) {
-    Text(text, style = DejaViewType.bodyMedium, color = DejaViewColors.secondaryText, textAlign = alignment)
+internal fun SectionHeading(title: String) {
+    Text(title, Modifier.semantics { heading() }, style = DejaViewType.subheading)
+}
+
+@Composable
+internal fun MovieSupportingText(text: String) {
+    Text(text, style = DejaViewType.body, color = DejaViewColors.secondaryText)
 }
 
 @Composable
