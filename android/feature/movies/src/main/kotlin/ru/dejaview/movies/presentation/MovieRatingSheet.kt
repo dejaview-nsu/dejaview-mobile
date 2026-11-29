@@ -1,75 +1,96 @@
 package ru.dejaview.movies.presentation
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ru.dejaview.core.ui.components.PrimaryButton
 import ru.dejaview.core.ui.theme.DejaViewColors
-import ru.dejaview.core.ui.theme.DejaViewSpacing
+import ru.dejaview.core.ui.theme.DejaViewShapes
+import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.movies.R
 import ru.dejaview.movies.domain.MovieDetails
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun MovieRatingSheet(
     movie: MovieDetails,
     current: Int?,
+    watched: Boolean,
     onClose: () -> Unit,
-    onSave: (Int?) -> Unit,
+    onWriteReview: (() -> Unit)?,
+    onSave: (Int?, Boolean) -> Unit,
 ) {
     var selected by rememberSaveable(current) { mutableStateOf(current) }
-    ModalBottomSheet(
-        onDismissRequest = onClose,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = DejaViewColors.surface,
-    ) {
-        Column(
-            Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = DejaViewSpacing.screen)
-                .padding(bottom = DejaViewSpacing.large),
-            verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.medium),
-        ) {
-            MovieSection(R.string.movie_detail_rating_title) { MovieSupportingText(movie.title) }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.small),
-                maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.3f) 3 else 5,
-            ) {
-                for (rating in 1..10) {
-                    val description = stringResource(R.string.movie_detail_rating_choice, rating)
-                    FilterChip(
-                        selected == rating,
-                        onClick = { selected = rating },
-                        label = { Text(rating.toString()) },
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics { contentDescription = description },
+    var markWatched by rememberSaveable(watched) { mutableStateOf(false) }
+    MovieSheet(onClose) {
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                MovieImage(movie.posterUrl, Modifier.size(48.dp, 72.dp))
+                Column {
+                    Text(
+                        stringResource(R.string.movie_detail_rating_title),
+                        style = DejaViewType.heading.copy(fontSize = 19.sp, lineHeight = 24.sp),
                     )
+                    MovieSupportingText(listOfNotNull(movie.title, movie.year?.toString()).joinToString(" · "))
                 }
             }
-            val choice = selected
-            if (choice != null) MovieSupportingText(stringResource(R.string.movie_detail_rating_choice, choice))
+            ScoreGrid(selected) { selected = it }
+            val score = selected
+            if (score != null) {
+                Text(
+                    stringResource(R.string.movie_detail_rating_selection, score, stringResource(scoreDescription(score))),
+                    Modifier.align(Alignment.CenterHorizontally),
+                    color = DejaViewColors.accent,
+                    style = DejaViewType.bodySmallMedium,
+                )
+            }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .background(DejaViewColors.navigation, DejaViewShapes.field)
+                    .toggleable(watched || markWatched, enabled = !watched, role = Role.Checkbox, onValueChange = { markWatched = it })
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = watched || markWatched,
+                    onCheckedChange = null,
+                    colors = CheckboxDefaults.colors(checkedColor = DejaViewColors.accent, checkmarkColor = DejaViewColors.onAccent),
+                )
+                Text(stringResource(R.string.movie_detail_mark_watched), style = DejaViewType.bodyMedium)
+            }
             PrimaryButton(
                 stringResource(R.string.movie_detail_rating_save),
                 onClick = { choice?.let(onSave) },
