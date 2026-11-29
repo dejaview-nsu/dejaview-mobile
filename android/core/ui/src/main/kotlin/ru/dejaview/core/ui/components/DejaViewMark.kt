@@ -31,7 +31,7 @@ fun DejaViewMark(
             topLeft = Offset(unit * .0625f, unit * .25f),
             size = Size(unit * .625f * outlineReveal, unit * .625f),
             cornerRadius = CornerRadius(unit * .1875f),
-            style = Stroke(unit * .05f),
+            style = Stroke(unit * .0546875f),
             alpha = outlineReveal,
         )
         drawRoundRect(

@@ -71,14 +71,13 @@ internal fun AppNavHost(
                     }
                 }
                 composable<OnboardingRoute> { entry ->
-                    val continueToAccount: (Boolean) -> Unit = { register ->
+                    val continueFromIntroduction: (Boolean) -> Unit = { login ->
                         if (navController.isActive(entry)) {
                             navController.navigate(SearchHomeRoute) { popUpTo<OnboardingRoute> { inclusive = true } }
-                            navController.navigate(LoginRoute())
-                            if (register && searchServices.login != null) navController.navigate(RegistrationRoute)
+                            if (login) navController.navigate(LoginRoute())
                         }
                     }
-                    OnboardingScreen(onLogin = { continueToAccount(false) }, onRegister = { continueToAccount(true) })
+                    OnboardingScreen(onLogin = { continueFromIntroduction(true) }, onSearch = { continueFromIntroduction(false) })
                 }
                 composable<SearchHomeRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
