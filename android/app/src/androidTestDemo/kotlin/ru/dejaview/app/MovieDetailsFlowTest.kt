@@ -1,6 +1,7 @@
 package ru.dejaview.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -60,11 +61,14 @@ class MovieDetailsFlowTest {
         compose.onNodeWithContentDescription("Пароль").performTextInput("x")
         click("Войти")
         await("Ваша оценка 9 из 10")
+        compose.onNodeWithText("Просмотрено").assertIsNotSelected()
         compose.onNodeWithText("Ваша оценка 9 из 10").performScrollTo().assertIsDisplayed()
-        click("Изменить")
+        compose.onNodeWithText("Изменить").performScrollTo().performClick()
         click("Удалить оценку")
         await("Вы ещё не оценили фильм")
         compose.onNodeWithText("Вы ещё не оценили фильм").assertIsDisplayed()
+        back()
+        compose.onNodeWithText(TITLE).assertIsDisplayed()
     }
 
     private fun search() {
