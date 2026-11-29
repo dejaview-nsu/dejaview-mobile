@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ru.dejaview.core.ui.theme.DejaViewColors
+import ru.dejaview.core.ui.theme.DejaViewShapes
 import ru.dejaview.core.ui.theme.DejaViewSpacing
 import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.movies.R
@@ -34,7 +35,7 @@ internal fun MovieCredits(movie: MovieDetails) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.extraSmall),
                     ) {
-                        MovieImage(actor.photoUrl, Modifier.size(72.dp))
+                        MovieImage(actor.photoUrl, Modifier.size(72.dp), DejaViewShapes.pill)
                         Text(actor.name, style = DejaViewType.label, textAlign = TextAlign.Center)
                         actor.character?.let { MovieSupportingText(it, TextAlign.Center) }
                     }
