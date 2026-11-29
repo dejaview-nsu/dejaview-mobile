@@ -12,8 +12,10 @@ import ru.dejaview.contracts.personal.PersonalMovieState
 import ru.dejaview.contracts.personal.PersonalMoviesRepository
 import ru.dejaview.contracts.session.SessionReader
 import ru.dejaview.movies.domain.MovieDetailsRepository
+import ru.dejaview.movies.domain.MovieReviewsRepository
 import ru.dejaview.movies.presentation.MovieDestination
 import ru.dejaview.movies.presentation.MoviePersonalUi
+import ru.dejaview.movies.presentation.MovieReviewsViewModel
 import ru.dejaview.movies.presentation.MovieViewModel
 import ru.dejaview.movies.presentation.movieAccountScope
 import ru.dejaview.navigation.PendingAction
@@ -25,6 +27,7 @@ class MovieFeature
         private val movies: MovieDetailsRepository,
         private val personal: PersonalMoviesRepository,
         private val sessions: SessionReader,
+        private val reviews: MovieReviewsRepository,
     ) {
         @Composable
         fun Screen(
@@ -32,10 +35,12 @@ class MovieFeature
             membershipBusy: Boolean,
             onMembership: (PendingAction.SetMembership) -> Unit,
             onLogin: (PendingAction) -> Unit,
+            onSignIn: () -> Unit,
             onRegister: ((PendingAction) -> Unit)?,
             onBack: () -> Unit,
         ) {
             val model = viewModel<MovieViewModel>(factory = factory(movieId))
+            val reviewModel = viewModel<MovieReviewsViewModel> { MovieReviewsViewModel(movieId, reviews) }
             val state by model.state.collectAsStateWithLifecycle()
             val session by model.session.collectAsStateWithLifecycle()
             val observed by model.personalState.collectAsStateWithLifecycle()
@@ -48,14 +53,14 @@ class MovieFeature
                     edit?.takeIf { scope == it.scope },
                     membershipBusy,
                 )
-            MovieDestination(movieId, state, personalUi, model, onMembership, onLogin, onRegister, onBack)
+            MovieDestination(movieId, state, personalUi, model, reviewModel, onMembership, onLogin, onSignIn, onRegister, onBack)
         }
 
         fun resumeRating(
             owner: ViewModelStoreOwner,
             action: PendingAction.SetRating,
         ) {
-            ViewModelProvider.create(owner, factory(action.movieId))[MovieViewModel::class].setRating(action.rating)
+            ViewModelProvider.create(owner, factory(action.movieId))[MovieViewModel::class].setRating(action.rating, action.markWatched)
         }
 
         private fun factory(movieId: Long) = viewModelFactory { initializer { MovieViewModel(movieId, movies, personal, sessions) } }

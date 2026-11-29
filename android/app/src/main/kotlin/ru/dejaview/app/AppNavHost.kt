@@ -67,6 +67,7 @@ internal fun AppNavHost(
     val notice by actions.notice.collectAsStateWithLifecycle()
     val edits = library?.let { viewModel { it.createEdits() } }
     val destination = navController.currentBackStackEntryAsState().value?.destination
+    val fullBleedMovie = movies != null && edits != null && destination?.hasRoute<MovieRoute>() == true
     val accessScreen = destination?.hasRoute<SearchAccessRoute>() == true
     val accountScreen =
         destination?.let {
@@ -93,20 +94,24 @@ internal fun AppNavHost(
         },
     ) { insets ->
         Column(
-            Modifier
-                .fillMaxSize()
-                .padding(insets)
-                .consumeWindowInsets(insets)
-                .padding(horizontal = if (accessScreen || destination?.hasRoute<OpeningRoute>() != false) 0.dp else DejaViewSpacing.screen),
+            if (fullBleedMovie) {
+                Modifier.fillMaxSize()
+            } else {
+                Modifier
+                    .fillMaxSize()
+                    .padding(insets)
+                    .consumeWindowInsets(insets)
+                    .padding(horizontal = if (accessScreen || destination?.hasRoute<OpeningRoute>() != false) 0.dp else DejaViewSpacing.screen)
+            },
         ) {
             val badge = stringResource(R.string.demo_badge)
-            if (!accountScreen && badge.isNotEmpty()) Text(badge)
+            if (!accountScreen && !fullBleedMovie && badge.isNotEmpty()) Text(badge)
 
             notice?.let {
                 Text(stringResource(it))
                 TextButton(onClick = actions::dismiss) { Text(stringResource(R.string.notice_close)) }
             }
-            if (edits != null) LibraryEditFeedback(edits)
+            if (!fullBleedMovie && edits != null) LibraryEditFeedback(edits)
             NavHost(navController = navController, startDestination = OpeningRoute) {
                 composable<OpeningRoute> { entry ->
                     OpeningSplash {
