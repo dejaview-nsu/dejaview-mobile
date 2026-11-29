@@ -35,6 +35,7 @@ class MovieViewModelTest {
     private var loads = 0
     private var reads = 0
     private val writes = mutableListOf<Int?>()
+    private var beforeWrite: suspend () -> Unit = {}
     private lateinit var model: MovieViewModel
 
     @Before
@@ -47,6 +48,7 @@ class MovieViewModelTest {
             object : PersonalMoviesRepository by fake {
                 override suspend fun refresh(movieId: Long): AppResult<Unit> {
                     reads++
+                    yield()
                     return fake.refresh(movieId)
                 }
 
@@ -55,6 +57,7 @@ class MovieViewModelTest {
                     rating: Int?,
                 ): AppResult<Unit> {
                     writes += rating
+                    beforeWrite()
                     return fake.setRating(movieId, rating)
                 }
             }
@@ -109,5 +112,40 @@ class MovieViewModelTest {
             session.logout()
             runCurrent()
             assertEquals(PersonalMovieState.Unknown, model.personalState.value.state)
+        }
+
+    @Test
+    fun retriesPrivateStateAndKeepsThePublicCardWhenRatingFailsOrTheSessionChanges() =
+        runTest(dispatcher) {
+            val account = SessionState.Authenticated("viewer", Instant.MAX, "synthetic")
+            session.setState(account)
+            openMovie()
+            runCurrent()
+            model.retryPersonal()
+            model.retryPersonal()
+            runCurrent()
+            assertEquals(2, reads)
+            model.retryPersonal()
+            runCurrent()
+            assertEquals(3, reads)
+
+            model.setRating(11)
+            runCurrent()
+            assertEquals(AppError.Validation("rating"), model.ratingEdit.value?.error)
+            assertEquals(MovieState.Loaded(movie), model.state.value)
+            assertEquals(1, loads)
+
+            beforeWrite = { session.logout() }
+            model.setRating(9)
+            runCurrent()
+            assertEquals(PersonalMovieState.Unknown, model.personalState.value.state)
+            assertEquals(1, loads)
+
+            session.setState(account.copy(accountScope = "second-scope"))
+            beforeWrite = {}
+            model.setRating(null)
+            runCurrent()
+            assertEquals(RatingEdit("second-scope"), model.ratingEdit.value)
+            assertEquals(2, loads)
         }
 }
