@@ -51,7 +51,10 @@ class MovieFeature
             MovieDestination(movieId, state, personalUi, model, onMembership, onLogin, onRegister, onBack)
         }
 
-        fun resumeRating(owner: ViewModelStoreOwner, action: PendingAction.SetRating) {
+        fun resumeRating(
+            owner: ViewModelStoreOwner,
+            action: PendingAction.SetRating,
+        ) {
             ViewModelProvider.create(owner, factory(action.movieId))[MovieViewModel::class].setRating(action.rating)
         }
 

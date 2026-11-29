@@ -33,7 +33,12 @@ import ru.dejaview.movies.domain.MovieDetails
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun MovieRatingSheet(movie: MovieDetails, current: Int?, onClose: () -> Unit, onSave: (Int?) -> Unit) {
+internal fun MovieRatingSheet(
+    movie: MovieDetails,
+    current: Int?,
+    onClose: () -> Unit,
+    onSave: (Int?) -> Unit,
+) {
     var selected by rememberSaveable(current) { mutableStateOf(current) }
     ModalBottomSheet(onDismissRequest = onClose, containerColor = DejaViewColors.surface) {
         Column(

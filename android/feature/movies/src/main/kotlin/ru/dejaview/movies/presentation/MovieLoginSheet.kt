@@ -19,7 +19,11 @@ import ru.dejaview.feature.movies.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun MovieLoginSheet(onClose: () -> Unit, onLogin: () -> Unit, onRegister: (() -> Unit)?) {
+internal fun MovieLoginSheet(
+    onClose: () -> Unit,
+    onLogin: () -> Unit,
+    onRegister: (() -> Unit)?,
+) {
     ModalBottomSheet(onDismissRequest = onClose, containerColor = DejaViewColors.surface) {
         Column(
             Modifier.padding(DejaViewSpacing.screen),

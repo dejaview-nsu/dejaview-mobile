@@ -28,9 +28,14 @@ import ru.dejaview.movies.domain.RatingSummary
 internal sealed interface MovieState {
     data object Loading : MovieState
 
-    data class Failed(val error: AppError) : MovieState
+    data class Failed(
+        val error: AppError,
+    ) : MovieState
 
-    data class Loaded(val movie: MovieDetails, val refreshingRating: Boolean = false) : MovieState
+    data class Loaded(
+        val movie: MovieDetails,
+        val refreshingRating: Boolean = false,
+    ) : MovieState
 }
 
 internal data class RatingEdit(

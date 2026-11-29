@@ -33,7 +33,10 @@ import ru.dejaview.movies.domain.RatingSummary
 import ru.dejaview.core.ui.R as UiR
 
 @Composable
-internal fun MovieOverview(state: MovieState.Loaded, onRetry: () -> Unit) {
+internal fun MovieOverview(
+    state: MovieState.Loaded,
+    onRetry: () -> Unit,
+) {
     val movie = state.movie
     Column(verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.small)) {
         Row(horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.large), verticalAlignment = Alignment.Bottom) {
@@ -55,7 +58,11 @@ internal fun MovieOverview(state: MovieState.Loaded, onRetry: () -> Unit) {
 }
 
 @Composable
-private fun MovieAverage(summary: RatingSummary, refreshing: Boolean, onRetry: () -> Unit) {
+private fun MovieAverage(
+    summary: RatingSummary,
+    refreshing: Boolean,
+    onRetry: () -> Unit,
+) {
     Column {
         if (refreshing) {
             Text(stringResource(R.string.movie_detail_rating_loading), style = DejaViewType.bodySmall)
@@ -64,7 +71,11 @@ private fun MovieAverage(summary: RatingSummary, refreshing: Boolean, onRetry: (
             if (average == null) {
                 Text(stringResource(R.string.movie_detail_rating_empty), style = DejaViewType.bodySmall)
             } else {
-                Text(stringResource(R.string.movie_detail_rating_value, average), color = DejaViewColors.accent, style = DejaViewType.headline)
+                Text(
+                    stringResource(R.string.movie_detail_rating_value, average),
+                    color = DejaViewColors.accent,
+                    style = DejaViewType.headline,
+                )
                 Text(pluralStringResource(R.plurals.movie_detail_rating_count, summary.count.toInt(), summary.count))
                 Text(stringResource(R.string.movie_detail_rating_average), style = DejaViewType.bodySmall)
             }
@@ -76,7 +87,11 @@ private fun MovieAverage(summary: RatingSummary, refreshing: Boolean, onRetry: (
 }
 
 @Composable
-internal fun MovieImage(url: String?, modifier: Modifier, placeholder: Int = UiR.drawable.dv_poster_placeholder) {
+internal fun MovieImage(
+    url: String?,
+    modifier: Modifier,
+    placeholder: Int = UiR.drawable.dv_poster_placeholder,
+) {
     Box(modifier.clip(DejaViewShapes.poster).background(DejaViewColors.elevated), contentAlignment = Alignment.Center) {
         Icon(painterResource(placeholder), null, tint = DejaViewColors.mutedText)
         val model = url?.takeIf { Uri.parse(it).let { uri -> uri.scheme == "https" && !uri.host.isNullOrBlank() } }

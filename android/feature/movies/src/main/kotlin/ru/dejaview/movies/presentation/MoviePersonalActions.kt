@@ -74,12 +74,22 @@ internal fun MoviePersonalActions(
 }
 
 @Composable
-internal fun MovieMyRating(state: PersonalMovieState.Ready?, onRate: () -> Unit, enabled: Boolean) {
+internal fun MovieMyRating(
+    state: PersonalMovieState.Ready?,
+    onRate: () -> Unit,
+    enabled: Boolean,
+) {
     if (state == null) return
     MovieSection(R.string.movie_detail_my_rating) {
         val rating = state.myRating
         MovieSupportingText(
-            if (rating == null) stringResource(R.string.movie_detail_no_rating) else stringResource(R.string.movie_detail_my_rating_value, rating),
+            if (rating ==
+                null
+            ) {
+                stringResource(R.string.movie_detail_no_rating)
+            } else {
+                stringResource(R.string.movie_detail_my_rating_value, rating)
+            },
         )
         if (rating != null) {
             TextButton(onClick = onRate, enabled = enabled) { Text(stringResource(R.string.movie_detail_change_rating)) }

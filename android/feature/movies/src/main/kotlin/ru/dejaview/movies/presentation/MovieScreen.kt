@@ -57,7 +57,11 @@ internal fun MovieScreen(
 }
 
 @Composable
-private fun MovieError(error: AppError, onRetry: () -> Unit, onBack: () -> Unit) {
+private fun MovieError(
+    error: AppError,
+    onRetry: () -> Unit,
+    onBack: () -> Unit,
+) {
     val message =
         when (error) {
             is AppError.NotFound -> R.string.movie_detail_missing

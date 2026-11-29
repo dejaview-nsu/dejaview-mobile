@@ -48,12 +48,13 @@ internal fun MovieDestination(
                 pending = null
                 onLogin(action)
             },
-            onRegister = onRegister?.let { register ->
-                {
-                    pending = null
-                    register(action)
-                }
-            },
+            onRegister =
+                onRegister?.let { register ->
+                    {
+                        pending = null
+                        register(action)
+                    }
+                },
         )
     }
 }

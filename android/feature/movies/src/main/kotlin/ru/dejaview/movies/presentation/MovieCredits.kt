@@ -53,7 +53,10 @@ internal fun MovieCredits(movie: MovieDetails) {
 }
 
 @Composable
-internal fun MovieSection(title: Int, content: @Composable () -> Unit) {
+internal fun MovieSection(
+    title: Int,
+    content: @Composable () -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.small)) {
         Text(stringResource(title), Modifier.semantics { heading() }, style = DejaViewType.subheading)
         content()
@@ -61,7 +64,10 @@ internal fun MovieSection(title: Int, content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun MovieSupportingText(text: String, alignment: TextAlign = TextAlign.Start) {
+internal fun MovieSupportingText(
+    text: String,
+    alignment: TextAlign = TextAlign.Start,
+) {
     Text(text, style = DejaViewType.bodyMedium, color = DejaViewColors.secondaryText, textAlign = alignment)
 }
 
