@@ -19,7 +19,7 @@ import ru.dejaview.contracts.session.SessionCookieStore
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.URI
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeUnit.MILLISECONDS
 import kotlin.coroutines.resume
 
 class BackendResponse internal constructor(
@@ -40,9 +40,10 @@ class BackendClient(
             .followRedirects(false)
             .followSslRedirects(false)
             .retryOnConnectionFailure(false)
-            .writeTimeout(90, TimeUnit.SECONDS)
-            .readTimeout(90, TimeUnit.SECONDS)
-            .callTimeout(180, TimeUnit.SECONDS)
+            .connectTimeout(0, MILLISECONDS)
+            .writeTimeout(0, MILLISECONDS)
+            .readTimeout(0, MILLISECONDS)
+            .callTimeout(0, MILLISECONDS)
             .build()
 
     fun uri(path: String): URI = URI.create(origin + "/api/v1/" + path)
@@ -72,15 +73,22 @@ class BackendClient(
         method: HttpMethod = if (body == null) HttpMethod.GET else HttpMethod.POST,
     ): BackendResponse {
         val url = endpoint(path) ?: return failed(AppError.ServiceUnavailable("API_NOT_CONFIGURED"))
-        val request =
-            Request
-                .Builder()
-                .url(url)
-                .method(method.name, method.requestBody(body))
-                .apply {
-                    if (cookie != null) header("Cookie", cookie)
-                }.build()
-        return suspendCancellableCoroutine { continuation ->
+        val timeouts = requestTimeouts(method, url.encodedPath)
+        return timeouts.execute { uploaded ->
+            val request =
+                Request
+                    .Builder()
+                    .url(url)
+                    .method(method.name, method.requestBody(body, uploaded.takeIf { timeouts.uploadMillis != null }))
+                    .apply {
+                        if (cookie != null) header("Cookie", cookie)
+                    }.build()
+            exchange(request)
+        } ?: failed(AppError.Timeout())
+    }
+
+    private suspend fun exchange(request: Request): BackendResponse =
+        suspendCancellableCoroutine { continuation ->
             val call = http.newCall(request)
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(
@@ -122,7 +130,6 @@ class BackendClient(
                 },
             )
         }
-    }
 
     private fun failed(error: AppError) = BackendResponse(0, null, emptyList(), error)
 
@@ -160,18 +167,21 @@ class BackendClient(
 
 enum class HttpMethod { GET, POST, PUT, DELETE }
 
-private fun HttpMethod.requestBody(body: RequestBody?) =
-    when (this) {
-        HttpMethod.POST -> OneShotBody(requireNotNull(body))
-        HttpMethod.PUT -> body ?: byteArrayOf().toRequestBody()
-        else -> body
-    }
+private fun HttpMethod.requestBody(
+    body: RequestBody?,
+    onUploaded: (() -> Unit)?,
+) = when (this) {
+    HttpMethod.POST -> OneShotBody(requireNotNull(body), onUploaded)
+    HttpMethod.PUT -> body ?: byteArrayOf().toRequestBody()
+    else -> body
+}
 
 private fun IOException.transportError() = if (this is InterruptedIOException) AppError.Timeout() else AppError.Offline()
 
 // OkHttp may follow a 503 with Retry-After: 0 even when connection retries are disabled.
 private class OneShotBody(
     private val delegate: RequestBody,
+    private val onUploaded: (() -> Unit)?,
 ) : RequestBody() {
     override fun isOneShot() = true
 
@@ -179,5 +189,11 @@ private class OneShotBody(
 
     override fun contentLength() = delegate.contentLength()
 
-    override fun writeTo(sink: BufferedSink) = delegate.writeTo(sink)
+    override fun writeTo(sink: BufferedSink) {
+        delegate.writeTo(sink)
+        if (onUploaded != null) {
+            sink.flush()
+            onUploaded()
+        }
+    }
 }
