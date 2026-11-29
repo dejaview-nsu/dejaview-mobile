@@ -73,6 +73,8 @@ CODEOWNERS и branch protection — возможные настройки вла
 
 **Приёмка:** собственные image/library/rating adapters проверены; Dev 1/3/4 предоставили проверки своих; CI не зависит от постоянной доступности live backend. Отдельный ручной/live smoke доказывает совместимость, локальные fixtures — воспроизводимость.
 
+[Зафиксированный контракт D8, результаты и повторный smoke](d8-api-contract.md).
+
 ## Передачи и релиз
 
 D1: PersonalMoviesRepository + Fake для Dev 1, HTTP stub для всех. D2: реальный транспорт и формат ошибок. D6: список и изменения состояния для карточки. D7: rating. От Dev 3 получить MediaStore; от Dev 4 — cookie store с семантикой logout; не делать свои копии.
