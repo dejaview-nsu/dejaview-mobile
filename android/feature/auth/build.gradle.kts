@@ -18,6 +18,11 @@ android {
         "dejaviewApiOrigin must be an HTTPS origin without a path, credentials or query"
     }
     defaultConfig.buildConfigField("String", "API_ORIGIN", "\"" + origin + "\"")
+    val terms = providers.gradleProperty("dejaviewTermsUrl").getOrElse(local.getProperty("dejaviewTermsUrl", ""))
+    require(terms.isEmpty() || Regex("https://[A-Za-z0-9.-]+(?::[0-9]+)?/[A-Za-z0-9/_.%-]*").matches(terms)) {
+        "dejaviewTermsUrl must be an HTTPS URL"
+    }
+    defaultConfig.buildConfigField("String", "TERMS_URL", "\"" + terms + "\"")
 }
 
 dependencies {
