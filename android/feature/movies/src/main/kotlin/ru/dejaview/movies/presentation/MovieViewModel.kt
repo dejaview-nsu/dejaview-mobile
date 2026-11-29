@@ -2,13 +2,25 @@ package ru.dejaview.movies.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
+import ru.dejaview.contracts.personal.PersonalMovieState
+import ru.dejaview.contracts.personal.PersonalMoviesRepository
+import ru.dejaview.contracts.session.SessionReader
+import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.movies.domain.MovieDetails
 import ru.dejaview.movies.domain.MovieDetailsRepository
 import ru.dejaview.movies.domain.RatingSummary
@@ -21,13 +33,40 @@ internal sealed interface MovieState {
     data class Loaded(val movie: MovieDetails, val refreshingRating: Boolean = false) : MovieState
 }
 
+internal data class RatingEdit(
+    val scope: String,
+    val busy: Boolean = false,
+    val error: AppError? = null,
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
 internal class MovieViewModel(
     private val movieId: Long,
     private val movies: MovieDetailsRepository,
+    private val personal: PersonalMoviesRepository,
+    sessions: SessionReader,
 ) : ViewModel() {
     private val mutable = MutableStateFlow<MovieState>(MovieState.Loading)
     val state = mutable.asStateFlow()
     private var loading: Job? = null
+    private var personalRetry: Job? = null
+    private val edit = MutableStateFlow<RatingEdit?>(null)
+    val ratingEdit = edit.asStateFlow()
+    val session = sessions.state
+    val personalState =
+        session
+            .map { it.movieAccountScope }
+            .distinctUntilChanged()
+            .flatMapLatest { scope ->
+                if (scope == null) {
+                    flowOf(PersonalMovieState.Unknown)
+                } else {
+                    personal.observe(movieId).onStart {
+                        emit(PersonalMovieState.Loading)
+                        personal.refresh(movieId)
+                    }
+                }
+            }.stateIn(viewModelScope, SharingStarted.Eagerly, PersonalMovieState.Unknown)
 
     init {
         reload()
@@ -35,6 +74,23 @@ internal class MovieViewModel(
 
     fun retry() {
         if (loading?.isActive != true) reload()
+    }
+
+    fun retryPersonal() {
+        if (session.value.movieAccountScope == null || personalRetry?.isActive == true) return
+        personalRetry = viewModelScope.launch { personal.refresh(movieId) }
+    }
+
+    fun setRating(rating: Int?) {
+        val scope = session.value.movieAccountScope ?: return
+        if (edit.value?.let { it.scope == scope && it.busy } == true) return
+        edit.value = RatingEdit(scope, busy = true)
+        viewModelScope.launch {
+            val result = personal.setRating(movieId, rating)
+            if (session.value.movieAccountScope != scope) return@launch
+            edit.value = RatingEdit(scope, error = (result as? AppResult.Failure)?.error)
+            if (result is AppResult.Success) reload()
+        }
     }
 
     private fun reload() {
@@ -55,3 +111,6 @@ internal class MovieViewModel(
             }
     }
 }
+
+internal val SessionState.movieAccountScope: String?
+    get() = (this as? SessionState.Authenticated)?.accountScope
