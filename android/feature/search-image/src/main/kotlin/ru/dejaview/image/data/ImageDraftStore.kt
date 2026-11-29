@@ -22,7 +22,7 @@ import javax.inject.Singleton
 internal class ImageDraftStore
     @Inject
     constructor(
-        @ApplicationContext private val context: Context,
+        @param:ApplicationContext private val context: Context,
         private val cache: ImageDraftCache,
     ) : ImageDrafts {
         private val drafts = ConcurrentHashMap<String, Pair<PreparedMedia, File>>()
