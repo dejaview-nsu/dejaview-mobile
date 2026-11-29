@@ -131,6 +131,7 @@ Android-адаптер `core/media` принимает content URI, читает
 ```kotlin
 interface PersonalMoviesRepository {
     fun observe(movieId: Long): Flow<PersonalMovieState>
+    fun ratingRevision(movieId: Long): Flow<Long>
     suspend fun refresh(movieId: Long): AppResult<Unit>
     suspend fun setMembership(movieId: Long, list: MovieList, present: Boolean): AppResult<Unit>
     suspend fun setRating(movieId: Long, rating: Int?): AppResult<Unit>
@@ -153,6 +154,17 @@ interface PersonalMoviesRepository {
 Dev 1 может инъектировать `PersonalMoviesRepository` в карточку. Пока карточка
 в разработке, оболочка вызывает `LibraryFeature.DetailActions` на `MovieRoute`
 и в выдаче. Контрактные тесты входят в `:feature:library:testProdDebugUnitTest`.
+
+В D2-05 `prod` отправляет `PUT /movies/{movie_id}/rating` с телом
+`{"score": 1}` или `DELETE /movies/{movie_id}/rating` без тела. После
+`204` репозиторий обновляет персональную оценку и инвалидирует оба списка.
+При ошибке репозиторий сохраняет прежнюю оценку и ревизии. [Контракт backend](backend-evidence.md#контракт-оценок-в-d2-05).
+
+Для сводки карточка подписывается на `ratingRevision(movieId)` и при первом
+значении и изменениях перечитывает `GET /movies/{movie_id}` через API Dev 1.
+`average_rating` и `ratings_count` берутся из ответа. Ревизия относится
+к одному фильму и сбрасывается при смене сессии. `demo` меняет личную оценку
+в памяти сессии.
 
 ## История и профиль
 
