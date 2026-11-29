@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
@@ -17,6 +18,5 @@ dependencies {
     add("prodImplementation", libs.serialization.json)
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
-    add("testProdImplementation", libs.mockwebserver)
-    add("testProdImplementation", libs.okhttp.tls)
+    testImplementation(project(":core:testing"))
 }
