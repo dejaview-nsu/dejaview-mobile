@@ -23,7 +23,10 @@ internal fun MovieDetailsDestination(
     edits: LibraryEdits,
     canRegister: Boolean,
 ) {
-    fun authenticate(action: PendingAction, register: Boolean) {
+    fun authenticate(
+        action: PendingAction,
+        register: Boolean,
+    ) {
         if (!nav.isActive(entry)) return
         nav.navigate(LoginRoute(search.requestLogin(action)))
         if (register) nav.navigate(RegistrationRoute)
@@ -39,7 +42,10 @@ internal fun MovieDetailsDestination(
     )
 }
 
-internal fun MovieFeature.resumeRatingIfCurrent(entry: NavBackStackEntry, action: PendingAction.SetRating) {
+internal fun MovieFeature.resumeRatingIfCurrent(
+    entry: NavBackStackEntry,
+    action: PendingAction.SetRating,
+) {
     if (entry.destination.hasRoute<MovieRoute>() && entry.toRoute<MovieRoute>().movieId == action.movieId) {
         resumeRating(entry, action)
     }

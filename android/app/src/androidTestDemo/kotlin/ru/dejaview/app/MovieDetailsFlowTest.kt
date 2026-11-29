@@ -18,7 +18,10 @@ class MovieDetailsFlowTest {
 
     @Before
     fun startAsGuest() {
-        runBlocking { compose.activity.sessions.controller.logout() }
+        runBlocking {
+            compose.activity.sessions.controller
+                .logout()
+        }
     }
 
     @Test
