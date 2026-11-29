@@ -43,7 +43,7 @@ internal class SearchDefaults
                 if (previous.any { it.requestId == completion.requestId }) {
                     current
                 } else {
-                    current + (accountScope to (listOf(completion) + previous))
+                    current + (accountScope to (listOf(completion) + previous).sortedByDescending { it.completedAt })
                 }
             }
             return AppResult.Success(Unit)
