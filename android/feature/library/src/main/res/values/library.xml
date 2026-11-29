@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_title">Мои фильмы</string>
+    <string name="library_want">Хочу посмотреть</string>
+    <string name="library_watched">Просмотрено</string>
+    <string name="library_sort_current">Сортировка · %1$s</string>
+    <string name="library_newest">Сначала новые</string>
+    <string name="library_oldest">Сначала старые</string>
+    <string name="library_title_asc">Название от А до Я</string>
+    <string name="library_title_desc">Название от Я до А</string>
+    <string name="library_best">Сначала с высокой оценкой</string>
+    <string name="library_worst">Сначала с низкой оценкой</string>
+    <string name="library_empty">Список пока пуст</string>
+    <string name="library_empty_message">Добавьте фильмы из результатов поиска или карточки</string>
+    <string name="library_failed">Не удалось загрузить список. Попробуйте ещё раз</string>
+    <string name="library_retry">Повторить</string>
+    <string name="library_more">Показать ещё</string>
+    <string name="library_average">Средняя оценка %1$.1f</string>
+    <string name="library_user_rating">Ваша оценка %1$d</string>
+    <string name="library_actions">Действия</string>
+    <string name="library_open">Открыть карточку</string>
+    <string name="library_remove">Убрать из списка</string>
+    <string name="library_mark_watched">Отметить как просмотренный</string>
+    <string name="library_login">Войдите, чтобы открыть списки</string>
+    <string name="library_sign_in">Войти</string>
+    <string name="library_saved">Список обновлён</string>
+    <string name="library_save_failed">Не удалось подтвердить изменение списка</string>
+    <string name="library_membership_failed">Не удалось загрузить отметки фильма</string>
+    <string name="library_undo">Отменить</string>
+    <string name="library_dismiss">Закрыть</string>
+</resources>
