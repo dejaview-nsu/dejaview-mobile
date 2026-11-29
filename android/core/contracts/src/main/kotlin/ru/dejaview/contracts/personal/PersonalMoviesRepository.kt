@@ -25,6 +25,9 @@ sealed interface PersonalMovieState {
 interface PersonalMoviesRepository {
     fun observe(movieId: Long): Flow<PersonalMovieState>
 
+    /** Observe for the initial summary load and after a confirmed rating write for this movie. */
+    fun ratingRevision(movieId: Long): Flow<Long>
+
     suspend fun refresh(movieId: Long): AppResult<Unit>
 
     suspend fun setMembership(

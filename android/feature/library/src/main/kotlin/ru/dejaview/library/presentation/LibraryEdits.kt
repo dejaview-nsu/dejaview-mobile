@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
 import ru.dejaview.contracts.session.SessionReader
-import ru.dejaview.library.domain.MembershipWriter
+import ru.dejaview.library.domain.LibraryWriter
 import ru.dejaview.library.domain.accountScope
 import ru.dejaview.navigation.PendingAction
 
@@ -23,7 +23,7 @@ internal data class LibraryEditState(
 )
 
 class LibraryEdits internal constructor(
-    private val writer: MembershipWriter,
+    private val writer: LibraryWriter,
     private val sessions: SessionReader,
 ) : ViewModel() {
     private val mutable = MutableStateFlow(LibraryEditState())

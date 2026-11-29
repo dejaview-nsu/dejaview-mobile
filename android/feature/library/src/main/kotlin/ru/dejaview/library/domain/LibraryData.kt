@@ -37,7 +37,7 @@ internal interface LibraryData {
     ): AppResult<LibraryPage>
 }
 
-internal fun interface MembershipWriter {
+internal interface LibraryWriter {
     /** Confirms the requested value and returns the previous membership in the same write. */
     suspend fun change(
         scope: String?,
@@ -45,4 +45,10 @@ internal fun interface MembershipWriter {
         list: MovieList,
         present: Boolean,
     ): AppResult<Boolean>
+
+    suspend fun rate(
+        scope: String?,
+        movieId: Long,
+        rating: Int?,
+    ): AppResult<Unit>
 }

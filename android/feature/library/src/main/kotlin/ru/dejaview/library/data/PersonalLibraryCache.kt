@@ -18,6 +18,7 @@ internal class PersonalLibraryCache(
         val scope: String? = null,
         val movies: Map<Long, PersonalMovieState> = emptyMap(),
         val revisions: Map<MovieList, Long> = emptyMap(),
+        val ratingRevisions: Map<Long, Long> = emptyMap(),
     )
 
     private val cache = MutableStateFlow(Snapshot())
@@ -33,6 +34,11 @@ internal class PersonalLibraryCache(
         combine(sessions.state, cache) { session, snapshot ->
             val scope = session.accountScope
             LibraryRevision(scope, snapshot.revisions.takeIf { scope == snapshot.scope }.orEmpty())
+        }.distinctUntilChanged()
+
+    fun ratingRevision(movieId: Long) =
+        combine(sessions.state, cache) { session, snapshot ->
+            snapshot.ratingRevisions[movieId].takeIf { session.accountScope == snapshot.scope } ?: 0L
         }.distinctUntilChanged()
 
     suspend fun clearOnSessionChange(onChange: (String?) -> Unit) {
@@ -58,14 +64,22 @@ internal class PersonalLibraryCache(
         movieId: Long,
         state: PersonalMovieState,
         changed: MovieList? = null,
+        ratingChanged: Boolean = false,
     ) {
         cache.update { old ->
             if (scope != activeScope()) return
             val current = old.takeIf { it.scope == scope } ?: Snapshot(scope)
             val versions = current.revisions
+            val ratings = current.ratingRevisions
             current.copy(
                 movies = current.movies + (movieId to state),
-                revisions = if (changed == null) versions else versions + (changed to ((versions[changed] ?: 0L) + 1)),
+                revisions =
+                    when {
+                        ratingChanged -> MovieList.entries.associateWith { (versions[it] ?: 0L) + 1 }
+                        changed != null -> versions + (changed to ((versions[changed] ?: 0L) + 1))
+                        else -> versions
+                    },
+                ratingRevisions = if (ratingChanged) ratings + (movieId to ((ratings[movieId] ?: 0L) + 1)) else ratings,
             )
         }
     }

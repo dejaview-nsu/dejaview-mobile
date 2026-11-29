@@ -20,7 +20,9 @@ class FakePersonalMoviesTest {
     fun independentMembershipAndRatingSurviveRepeatsAndInvalidWrites() =
         runBlocking {
             val card = movies.observe(4)
+            val revision = movies.ratingRevision(4)
             assertEquals(PersonalMovieState.Unknown, card.first())
+            assertEquals(0L, revision.first())
             movies.refresh(4)
             assertEquals(PersonalMovieState.Ready(false, false, null), card.first())
             for (rating in listOf(1, 10)) {
@@ -33,9 +35,12 @@ class FakePersonalMoviesTest {
             repeat(2) { movies.setMembership(4, MovieList.WATCHLIST, true) }
             movies.setMembership(4, MovieList.WATCHED, true)
             assertEquals(PersonalMovieState.Ready(true, true, 10), movies.observe(4).first())
+            assertEquals(2L, revision.first())
             movies.setMembership(4, MovieList.WATCHLIST, false)
             movies.setRating(4, null)
             assertEquals(PersonalMovieState.Ready(false, true, null), card.first())
+            assertEquals(3L, revision.first())
+            assertEquals(0L, movies.ratingRevision(5).first())
             assertEquals(PersonalMovieState.Unknown, movies.observe(5).first())
         }
 
@@ -46,6 +51,7 @@ class FakePersonalMoviesTest {
             movies.setRating(4, 8)
             sessions.logout()
             assertEquals(PersonalMovieState.Unknown, card.first())
+            assertEquals(0L, movies.ratingRevision(4).first())
             assertEquals(AppResult.Failure(AppError.Unauthenticated()), movies.refresh(4))
             assertEquals(AppResult.Failure(AppError.Unauthenticated()), movies.setMembership(4, MovieList.WATCHED, true))
             sessions.setState(account.copy(accountScope = "second-login"))
