@@ -85,32 +85,78 @@ internal fun MovieScreen(
                             )
                         }
                     }
-                    MovieCredits(state.movie)
-                    rating()
+                    MovieCredits(state.movie, onShowCast)
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = DejaViewSpacing.screen).padding(top = 24.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(24.dp),
+                    ) {
+                        rating()
+                        reviews()
+                    }
                 }
+                MovieTopBar(
+                    onBack,
+                    title = state.movie.title.takeIf { compact },
+                    watchlist = watchlist.takeIf { compact },
+                    onShare = share.takeUnless { compact },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun MovieError(
-    error: AppError,
-    onRetry: () -> Unit,
+internal fun MovieTopBar(
     onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    watchlist: MovieWatchlist? = null,
+    onShare: (() -> Unit)? = null,
+    close: Boolean = false,
 ) {
-    val message =
-        when (error) {
-            is AppError.NotFound -> R.string.movie_detail_missing
-            is AppError.Offline -> R.string.movie_detail_offline
-            else -> R.string.movie_detail_unavailable
+    Column(modifier.background(if (title == null) Color.Transparent else DejaViewColors.background).statusBarsPadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = if (onShare == null) 8.dp else 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MovieIconButton(
+                icon = if (close) UiR.drawable.dv_close else UiR.drawable.dv_back,
+                label = stringResource(if (close) UiR.string.dv_close else UiR.string.dv_back),
+                onClick = onBack,
+                background = if (onShare == null) Color.Transparent else DejaViewColors.background,
+            )
+            Box(Modifier.weight(1f).padding(start = 4.dp)) {
+                if (title != null) Text(title, style = DejaViewType.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (onShare != null) {
+                MovieIconButton(R.drawable.movie_share, stringResource(R.string.movie_detail_share), onShare, DejaViewColors.background)
+            }
+            if (watchlist != null) {
+                MovieIconButton(
+                    if (watchlist.listed) R.drawable.movie_bookmark_filled else R.drawable.movie_bookmark,
+                    stringResource(if (watchlist.listed) R.string.movie_detail_remove_watchlist else R.string.movie_detail_watchlist),
+                    watchlist.onClick,
+                    tint = if (watchlist.listed) DejaViewColors.accent else DejaViewColors.text,
+                    enabled = watchlist.enabled,
+                )
+            }
         }
-    ContentFeedback(
-        kind = if (error is AppError.Offline) FeedbackKind.Offline else FeedbackKind.Error,
-        modifier = Modifier.padding(top = DejaViewSpacing.section),
-        title = stringResource(R.string.movie_detail_error),
-        message = stringResource(message),
-        onAction = onRetry,
-        secondaryAction = { SecondaryButton(stringResource(R.string.movie_detail_back), onBack, Modifier.fillMaxWidth()) },
-    )
+        if (title != null) HorizontalDivider(color = DejaViewColors.surface)
+    }
+}
+
+@Composable
+internal fun MovieIconButton(
+    @DrawableRes icon: Int,
+    label: String,
+    onClick: () -> Unit,
+    background: Color = Color.Transparent,
+    tint: Color = DejaViewColors.text,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+    diameter: Dp = 48.dp,
+) {
+    IconButton(onClick, modifier.size(diameter).background(background, DejaViewShapes.pill), enabled = enabled) {
+        Icon(painterResource(icon), label, tint = if (enabled) tint else DejaViewColors.mutedText)
+    }
 }
