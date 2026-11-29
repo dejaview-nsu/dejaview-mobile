@@ -166,7 +166,11 @@ class VisualDraftStore(
         drafts[id]?.metadata?.let { AppResult.Success(it) } ?: invalid("FILE_REQUIRED")
 
     override suspend fun release(id: String) {
-        withContext(Dispatchers.IO) { drafts.remove(id)?.file?.delete() }
+        withContext(Dispatchers.IO) { discard(id) }
+    }
+
+    fun discard(id: String) {
+        drafts.remove(id)?.file?.delete()
     }
 
     private fun invalid(code: String) = AppResult.Failure(AppError.InvalidFile(code))

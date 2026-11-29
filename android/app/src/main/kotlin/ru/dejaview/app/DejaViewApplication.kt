@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import ru.dejaview.contracts.session.SessionController
 import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.media.AudioDraftStore
+import ru.dejaview.media.VisualDraftStore
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -18,12 +19,15 @@ class DejaViewApplication : Application() {
 
     @Inject lateinit var audioDrafts: AudioDraftStore
 
+    @Inject lateinit var visualDrafts: VisualDraftStore
+
     @Inject lateinit var search: SearchServices
 
     override fun onCreate() {
         super.onCreate()
         val startup = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         startup.launch { audioDrafts.prepareCache() }
+        startup.launch { visualDrafts.prepareCache() }
         startup.launch {
             var previousScope: String? = null
             search.session.state.filter { it != SessionState.Initializing }.collect { state ->
