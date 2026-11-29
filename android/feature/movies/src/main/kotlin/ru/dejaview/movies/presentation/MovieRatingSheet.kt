@@ -93,13 +93,70 @@ internal fun MovieRatingSheet(
             }
             PrimaryButton(
                 stringResource(R.string.movie_detail_rating_save),
-                onClick = { choice?.let(onSave) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = choice != null,
+                { score?.let { onSave(it, markWatched) } },
+                Modifier.fillMaxWidth(),
+                enabled = score != null,
             )
-            if (current != null) {
-                TextButton(onClick = { onSave(null) }) { Text(stringResource(R.string.movie_detail_rating_remove)) }
+        }
+        if (current != null || onWriteReview != null) {
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                if (onWriteReview != null) {
+                    TextButton(onClick = onWriteReview, modifier = Modifier.weight(1f, fill = false)) {
+                        Text(stringResource(R.string.movie_review_write_from_rating))
+                    }
+                }
+                if (current != null) {
+                    TextButton(onClick = { onSave(null, false) }, modifier = Modifier.weight(1f, fill = false)) {
+                        Text(stringResource(R.string.movie_detail_rating_remove), color = DejaViewColors.error)
+                    }
+                }
             }
+        }
+    }
+}
+
+private fun scoreDescription(score: Int): Int =
+    when (score) {
+        in 9..10 -> R.string.movie_detail_rating_excellent
+        in 7..8 -> R.string.movie_detail_rating_good
+        in 5..6 -> R.string.movie_detail_rating_average_quality
+        else -> R.string.movie_detail_rating_poor
+    }
+
+@Composable
+private fun ScoreGrid(
+    selected: Int?,
+    onSelect: (Int) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth().selectableGroup()) {
+        val columns = if (maxWidth < 300.dp || LocalDensity.current.fontScale > 1.35f) 3 else 5
+        val cellWidth = (maxWidth - 8.dp * (columns - 1)) / columns
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            (1..10).chunked(columns).forEach { scores ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (score in scores) ScoreCell(score, selected == score, Modifier.size(cellWidth, 56.dp)) { onSelect(score) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScoreCell(
+    score: Int,
+    selected: Boolean,
+    modifier: Modifier,
+    onSelect: () -> Unit,
+) {
+    val label = stringResource(R.string.movie_detail_rating_choice, score)
+    Surface(
+        modifier = modifier.selectable(selected, role = Role.RadioButton, onClick = onSelect).semantics { contentDescription = label },
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) DejaViewColors.accent else DejaViewColors.navigation,
+        border = if (selected) null else BorderStroke(1.dp, DejaViewColors.strongBorder),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(score.toString(), style = DejaViewType.subheading, color = if (selected) DejaViewColors.onAccent else DejaViewColors.text)
         }
     }
 }
