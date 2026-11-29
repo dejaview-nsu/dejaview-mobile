@@ -15,6 +15,8 @@ internal class LibraryTestSource : LibrarySource {
     var change: suspend (Boolean) -> AppResult<Unit> = { AppResult.Success(Unit) }
     var read: suspend () -> AppResult<PersonalMovieState.Ready> = { AppResult.Success(membership) }
     val mutations = mutableListOf<Pair<MovieList, Boolean>>()
+    val scores = mutableListOf<Int?>()
+    var rate: suspend (Int?) -> AppResult<Unit> = { AppResult.Success(Unit) }
     private val entry = ListedMovie(MovieSummary(7, "Synthetic film"), 8.2, 8)
 
     override suspend fun page(
@@ -28,7 +30,9 @@ internal class LibraryTestSource : LibrarySource {
                 MovieList.WATCHLIST -> membership.inWatchlist
                 MovieList.WATCHED -> membership.isWatched
             }
-        return AppResult.Success(if (present) LibraryPage(listOf(entry), 1) else LibraryPage(emptyList(), 0))
+        return AppResult.Success(
+            if (present) LibraryPage(listOf(entry.copy(userRating = membership.myRating)), 1) else LibraryPage(emptyList(), 0),
+        )
     }
 
     override suspend fun state(
@@ -51,6 +55,17 @@ internal class LibraryTestSource : LibrarySource {
                     MovieList.WATCHED -> membership.copy(isWatched = present)
                 }
         }
+        return result
+    }
+
+    override suspend fun setRating(
+        scope: String,
+        movieId: Long,
+        rating: Int?,
+    ): AppResult<Unit> {
+        scores += rating
+        val result = rate(rating)
+        if (result is AppResult.Success) membership = membership.copy(myRating = rating)
         return result
     }
 }

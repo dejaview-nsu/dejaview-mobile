@@ -6,7 +6,10 @@ import ru.dejaview.model.MovieSummary
 import java.text.Collator
 import java.util.Locale
 
-internal fun demoMovie(id: Long): ListedMovie {
+internal fun demoMovie(
+    id: Long,
+    userRating: Int?,
+): ListedMovie {
     val title =
         when (id) {
             1L -> "Сигнал с далёкой орбиты"
@@ -14,7 +17,7 @@ internal fun demoMovie(id: Long): ListedMovie {
             else -> "Демо-фильм $id"
         }
     val average = if (id % 5 == 0L) null else 5.0 + id % 5
-    return ListedMovie(MovieSummary(id, title), average, if (id == 2L) 8 else null)
+    return ListedMovie(MovieSummary(id, title), average, userRating)
 }
 
 internal fun sortDemoMovies(

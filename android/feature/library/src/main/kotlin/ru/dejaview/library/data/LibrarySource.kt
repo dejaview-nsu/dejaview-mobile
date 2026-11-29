@@ -26,5 +26,11 @@ internal interface LibrarySource {
         present: Boolean,
     ): AppResult<Unit>
 
+    suspend fun setRating(
+        scope: String,
+        movieId: Long,
+        rating: Int?,
+    ): AppResult<Unit>
+
     fun sessionChanged(scope: String?) = Unit
 }

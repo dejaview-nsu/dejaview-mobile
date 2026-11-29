@@ -30,11 +30,14 @@ internal class DemoLibrarySource
     ) : LibrarySource {
         private var active: String? = null
         private var lists = emptyMap<MovieList, MutableSet<Long>>()
+        private val ratings = mutableMapOf<Long, Int>()
 
         @Synchronized
         override fun sessionChanged(scope: String?) {
             if (active == scope || sessions.state.value.accountScope != scope) return
             active = scope
+            ratings.clear()
+            if (scope != null) ratings[2L] = 8
             lists =
                 if (scope == null) {
                     emptyMap()
@@ -52,7 +55,7 @@ internal class DemoLibrarySource
             sort: LibrarySort,
             page: Int,
         ) = inAccount(scope) {
-            val movies = sortDemoMovies(lists.getValue(list).reversed().map(::demoMovie), sort)
+            val movies = sortDemoMovies(lists.getValue(list).reversed().map { demoMovie(it, ratings[it]) }, sort)
             val offset = ((page - 1L) * PAGE_SIZE).coerceAtMost(movies.size.toLong()).toInt()
             LibraryPage(movies.drop(offset).take(PAGE_SIZE), movies.size.toLong())
         }
@@ -64,7 +67,7 @@ internal class DemoLibrarySource
             PersonalMovieState.Ready(
                 movieId in lists.getValue(MovieList.WATCHLIST),
                 movieId in lists.getValue(MovieList.WATCHED),
-                demoMovie(movieId).userRating,
+                ratings[movieId],
             )
         }
 
@@ -76,6 +79,15 @@ internal class DemoLibrarySource
         ) = inAccount(scope) {
             val current = lists.getValue(list)
             if (present) current.add(movieId) else current.remove(movieId)
+            Unit
+        }
+
+        override suspend fun setRating(
+            scope: String,
+            movieId: Long,
+            rating: Int?,
+        ) = inAccount(scope) {
+            if (rating == null) ratings.remove(movieId) else ratings[movieId] = rating
             Unit
         }
 
