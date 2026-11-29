@@ -71,3 +71,95 @@ internal fun MovieReviewPreview(
         }
     }
 }
+
+@Composable
+internal fun MovieReviewsScreen(
+    title: String,
+    state: MovieReviewsState,
+    demo: DemoReviewState,
+    ownActions: OwnReviewActions,
+    model: MovieReviewsViewModel,
+    onBack: () -> Unit,
+    onReact: ((Long, Boolean) -> Unit)?,
+) {
+    BackHandler(onBack = onBack)
+    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+        MovieTopBar(onBack, title = stringResource(R.string.movie_review_list_title, title))
+        ReviewSortBar(state.sort, model::sort)
+        LazyColumn(
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            demo.own?.let { own -> item(key = own.id) { MovieReviewCard(own, lines = 2, ownActions = ownActions) } }
+            items(state.items, key = { it.id }) { review ->
+                MovieReviewCard(
+                    review,
+                    lines = 2,
+                    reaction = demo.reactions[review.id],
+                    onReact = onReact?.let { reviewAction -> { value -> reviewAction(review.id, value) } },
+                )
+            }
+            item {
+                ReviewPageFeedback(state, model::loadNext, showEmpty = demo.own == null)
+                if (!state.loading && !state.failed && state.hasMore) {
+                    TextButton(onClick = model::loadNext, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.movie_review_more))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewSortBar(
+    sort: ReviewSort,
+    onSort: (ReviewSort) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(sort.label), Modifier.weight(1f), color = DejaViewColors.mutedText, style = DejaViewType.bodySmall)
+        Box {
+            TextButton(onClick = { expanded = true }) {
+                Text(stringResource(R.string.movie_review_sort))
+                Icon(painterResource(R.drawable.movie_sort_arrow), null, Modifier.padding(start = 6.dp).size(16.dp))
+            }
+            DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+                ReviewSort.entries.forEach { option ->
+                    DropdownMenuItem(text = { Text(stringResource(option.label)) }, onClick = {
+                        expanded = false
+                        onSort(option)
+                    })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewPageFeedback(
+    state: MovieReviewsState,
+    onRetry: () -> Unit,
+    showEmpty: Boolean = true,
+) {
+    when {
+        state.loading -> CircularProgressIndicator()
+        state.failed -> {
+            MovieSupportingText(stringResource(R.string.movie_review_load_error))
+            TextButton(onClick = onRetry) { Text(stringResource(R.string.movie_detail_retry)) }
+        }
+        showEmpty && state.page > 0 && state.items.isEmpty() -> MovieSupportingText(stringResource(R.string.movie_review_empty))
+    }
+}
+
+private val ReviewSort.label: Int get() =
+    when (this) {
+        ReviewSort.BEST -> R.string.movie_review_best
+        ReviewSort.WORST -> R.string.movie_review_worst
+        ReviewSort.NEWEST -> R.string.movie_review_newest
+        ReviewSort.OLDEST -> R.string.movie_review_oldest
+    }
