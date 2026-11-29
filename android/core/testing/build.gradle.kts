@@ -5,4 +5,6 @@ plugins {
 
 dependencies {
     api(project(":core:contracts"))
+    testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
 }
