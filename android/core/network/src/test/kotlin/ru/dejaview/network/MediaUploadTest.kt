@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
@@ -27,6 +28,30 @@ class MediaUploadTest {
 
     @After
     fun stop() = fixture.close()
+
+    @Test
+    fun sendsVideoThroughTheSameProtectedMultipartTransport() =
+        runBlocking {
+            val clip = PreparedMedia("synthetic", "video/mp4", 3, 1000, "clip.mp4")
+            val id = 4_294_967_297L
+            fixture.server.enqueue(
+                MockResponse().setBody(
+                    """{"results":[{"movie_id":$id,"title":"Train","year":null,"poster_url":null,"overview":null}]}""",
+                ),
+            )
+            assertEquals(
+                AppResult.Success(listOf(MovieSummary(id, "Train"))),
+                client.searchMediaFile("search/video", clip, sessions, { byteArrayOf(1, 2, 3).inputStream() }) {},
+            )
+            val request = fixture.server.takeRequest()
+            assertEquals("POST", request.method)
+            assertEquals("/api/v1/search/video", request.path)
+            assertEquals("dv_session=sample", request.getHeader("Cookie"))
+            val body = request.body.readUtf8()
+            assertEquals(1, Regex("name=\"file\"").findAll(body).count())
+            assertTrue(body.contains("filename=\"clip.mp4\""))
+            assertTrue(body.contains("Content-Type: video/mp4"))
+        }
 
     @Test
     fun streamsBytesAndDistinguishesUnexpectedSuccessStatus() =
