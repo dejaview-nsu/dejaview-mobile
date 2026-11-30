@@ -3,11 +3,14 @@ package ru.dejaview.search.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -40,7 +43,11 @@ internal fun EmptySearchResults(
         message = stringResource(R.string.search_empty_description),
         primary = stringResource(R.string.search_refine_description),
         secondary = stringResource(R.string.search_other_mode),
-        intro = { QuerySummary(completion.inputSummary, onEdit) },
+        contentAlignment = Alignment.TopCenter,
+        intro = {
+            QuerySummary(completion.inputSummary, onEdit)
+            Spacer(Modifier.height(24.dp))
+        },
         details = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(R.string.search_prompt_place, R.string.search_prompt_person, R.string.search_prompt_scene).forEach { prompt ->

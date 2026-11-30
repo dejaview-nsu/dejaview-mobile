@@ -61,7 +61,7 @@ class MovieResultsRouteTest {
                 compose.onNodeWithText("Выбранный результат").performClick()
             } else {
                 compose.onNodeWithContentDescription("Поделиться").assertIsDisplayed()
-                val poster = compose.onNodeWithTag("media-result-poster").fetchSemanticsNode()
+                val poster = compose.onNodeWithTag("media-result-poster", useUnmergedTree = true).fetchSemanticsNode()
                 assertTrue(poster.size.width >= with(compose.density) { 64.dp.roundToPx() })
                 compose.onNodeWithText("Хочу посмотреть").assertIsDisplayed()
                 compose.captureMovieDesign("media-result")

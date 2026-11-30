@@ -28,7 +28,6 @@ import ru.dejaview.core.ui.components.LocalSearchHomeAction
 import ru.dejaview.core.ui.components.PrimaryButton
 import ru.dejaview.core.ui.components.ScreenHeader
 import ru.dejaview.core.ui.components.ScreenLayout
-import ru.dejaview.core.ui.components.SecondaryButton
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewShapes
 import ru.dejaview.core.ui.theme.DejaViewType
@@ -50,7 +49,7 @@ internal fun ImageFileError(
         contentAlignment = Alignment.TopCenter,
         actions = {
             PrimaryButton(stringResource(CoreR.string.dv_choose_file), onPick, Modifier.fillMaxWidth())
-            SecondaryButton(stringResource(R.string.image_submit), {}, Modifier.fillMaxWidth(), enabled = false)
+            PrimaryButton(stringResource(R.string.image_submit), {}, Modifier.fillMaxWidth(), enabled = false)
         },
     ) {
         Box(
