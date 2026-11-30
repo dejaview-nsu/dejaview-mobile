@@ -10,12 +10,19 @@ import ru.dejaview.auth.domain.AccountLinks
 import ru.dejaview.auth.domain.LoginResult
 import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
+import ru.dejaview.contracts.session.SessionCookieStore
+import ru.dejaview.contracts.session.SessionRequest
+import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.network.BackendClient
 import ru.dejaview.network.BackendResponse
+import ru.dejaview.network.HttpMethod
+import ru.dejaview.security.SessionRegistry
+import java.net.URI
 
 internal class HttpAccountLinks(
     private val client: BackendClient,
     private val sessions: SessionRepository,
+    private val registry: SessionRegistry,
 ) : AccountLinks {
     override suspend fun requestReset(login: String) = send("password-reset/request", "login" to login).expect(202)
 
@@ -25,6 +32,30 @@ internal class HttpAccountLinks(
         token: String,
         password: String,
     ) = sessions.acceptLink { send("password-reset/complete", "token" to token, "new_password" to password).session() }
+
+    override suspend fun changePassword(
+        scope: String,
+        current: String,
+        replacement: String,
+    ): AppResult<Unit> {
+        val scopedCookies =
+            object : SessionCookieStore by registry {
+                override fun request(uri: URI): SessionRequest {
+                    val request = registry.request(uri)
+                    val session = registry.state.value as? SessionState.Authenticated
+                    return if (session?.accountScope == scope) request else SessionRequest(-1, null)
+                }
+            }
+        val payload =
+            buildJsonObject {
+                put("current_password", current)
+                put("new_password", replacement)
+            }.toString().toRequestBody("application/json".toMediaType())
+        val reply = client.sendProtected("users/me/password", payload, scopedCookies, HttpMethod.PUT)
+        if (reply.status != 204) return AppResult.Failure(reply.error ?: AppError.Unknown("INVALID_RESPONSE"))
+        registry.markPasswordSet(scope)
+        return AppResult.Success(Unit)
+    }
 
     override suspend fun confirm(token: String) = sessions.acceptLink { send("confirm-email", "token" to token).session() }
 

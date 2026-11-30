@@ -1,11 +1,20 @@
 <resources>
     <string name="history_title">История поиска</string>
+    <string name="history_today">Сегодня</string>
+    <string name="history_yesterday">Вчера</string>
+    <string name="history_local">История хранится только на этом телефоне</string>
     <string name="history_clear">Очистить</string>
     <string name="history_loading">Загружаем историю…</string>
     <string name="history_failed">Не удалось загрузить историю.</string>
     <string name="history_empty">История пока пуста.</string>
     <string name="history_clear_failed">Не удалось очистить историю.</string>
-    <string name="history_no_matches">Фильм не найден</string>
+    <string name="history_no_matches">Не найдено</string>
+    <string name="history_matches">%1$d вариантов · первый: %2$s</string>
+    <string name="history_found">Найден: %1$s</string>
+    <string name="history_repeat">Ещё раз</string>
+    <string name="history_image_title">Поиск по кадру</string>
+    <string name="history_video_title">Поиск по видео</string>
+    <string name="history_audio_title">Поиск по звуку</string>
     <string name="history_repeat_text">Подставить запрос</string>
     <string name="history_repeat_media">Выбрать файл снова</string>
 </resources>

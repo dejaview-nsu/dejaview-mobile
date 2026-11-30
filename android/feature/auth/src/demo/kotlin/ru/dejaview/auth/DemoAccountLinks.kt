@@ -3,6 +3,7 @@ package ru.dejaview.auth
 import ru.dejaview.auth.data.SessionRepository
 import ru.dejaview.auth.domain.AccountLinks
 import ru.dejaview.auth.domain.RegistrationService
+import ru.dejaview.auth.domain.passwordChecks
 import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
 import java.util.concurrent.atomic.AtomicReference
@@ -44,6 +45,17 @@ internal class DemoAccountLinks(
         token: String,
         password: String,
     ) = consume(token, DemoMail.Reset, resetLogin)
+
+    override suspend fun changePassword(
+        scope: String,
+        current: String,
+        replacement: String,
+    ): AppResult<Unit> =
+        when {
+            current == "wrong" -> AppResult.Failure(AppError.Validation("current_password", "AUTH_CURRENT_PASSWORD_INVALID"))
+            !passwordChecks(replacement).complete -> AppResult.Failure(AppError.Validation("new_password"))
+            else -> AppResult.Success(Unit)
+        }
 
     override suspend fun confirm(token: String) = consume(token, DemoMail.Confirmation, registeredName)
 

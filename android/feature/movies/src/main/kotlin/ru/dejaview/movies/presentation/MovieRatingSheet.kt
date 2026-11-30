@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.dejaview.core.ui.components.DejaViewSheet
 import ru.dejaview.core.ui.components.PrimaryButton
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewShapes
@@ -53,7 +54,7 @@ internal fun MovieRatingSheet(
 ) {
     var selected by rememberSaveable(current) { mutableStateOf(current) }
     var markWatched by rememberSaveable(watched) { mutableStateOf(false) }
-    MovieSheet(onClose) {
+    DejaViewSheet(onClose) {
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 MovieImage(movie.posterUrl, Modifier.size(48.dp, 72.dp))

@@ -1,0 +1,9 @@
+<resources>
+    <string name="profile_account_group">АККАУНТ</string>
+    <string name="profile_username">Имя пользователя</string>
+    <string name="profile_birth_year">Год рождения</string>
+    <string name="profile_registration_date">Дата регистрации</string>
+    <string name="profile_change_password">Сменить пароль</string>
+    <string name="profile_app_group">О ПРИЛОЖЕНИИ</string>
+    <string name="profile_movie_data">Данные о фильмах</string>
+</resources>

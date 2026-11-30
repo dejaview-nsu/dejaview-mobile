@@ -24,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import ru.dejaview.auth.PasswordChangeFeature
 import ru.dejaview.contracts.session.SessionController
 import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.core.ui.theme.DejaViewColors
@@ -48,6 +49,8 @@ import ru.dejaview.navigation.ResultsRoute
 import ru.dejaview.navigation.SearchAccessRoute
 import ru.dejaview.navigation.SearchHomeRoute
 import ru.dejaview.navigation.SearchRoute
+import ru.dejaview.profile.ProfileFeature
+import ru.dejaview.profile.ProfilePage
 import ru.dejaview.profile.ProfileScreen
 import ru.dejaview.search.api.SearchModalityUi
 
@@ -62,6 +65,8 @@ internal fun AppNavHost(
     onLinkClosed: (AccountLink) -> Unit = {},
     library: LibraryFeature? = null,
     movies: MovieFeature? = null,
+    profile: ProfileFeature? = null,
+    passwordChange: PasswordChangeFeature? = null,
 ) {
     val actions = viewModel<SessionActions> { SessionActions(controller) }
     val notice by actions.notice.collectAsStateWithLifecycle()
@@ -85,10 +90,33 @@ internal fun AppNavHost(
     Scaffold(
         containerColor = if (accessScreen) DejaViewColors.scrim else DejaViewColors.background,
         bottomBar = {
-            if (destination?.hasRoute<SearchHomeRoute>() == true) {
+            val tab =
+                when {
+                    destination?.hasRoute<SearchHomeRoute>() == true -> HomeTab.SEARCH
+                    destination?.hasRoute<LibraryRoute>() == true -> HomeTab.LIBRARY
+                    destination?.hasRoute<ProfileRoute>() == true -> HomeTab.PROFILE
+                    else -> null
+                }
+            if (tab != null) {
                 SearchHomeBar(
-                    onLibrary = { navController.navigate(LibraryRoute(MovieList.WATCHLIST)) { launchSingleTop = true } },
-                    onProfile = { navController.navigate(ProfileRoute) { launchSingleTop = true } },
+                    selectedTab = tab,
+                    onSearch = { if (tab != HomeTab.SEARCH) navController.popBackStack<SearchHomeRoute>(inclusive = false) },
+                    onLibrary = {
+                        if (tab != HomeTab.LIBRARY) {
+                            navController.navigate(LibraryRoute(MovieList.WATCHLIST)) {
+                                popUpTo<SearchHomeRoute>()
+                                launchSingleTop = true
+                            }
+                        }
+                    },
+                    onProfile = {
+                        if (tab != HomeTab.PROFILE) {
+                            navController.navigate(ProfileRoute) {
+                                popUpTo<SearchHomeRoute>()
+                                launchSingleTop = true
+                            }
+                        }
+                    },
                 )
             }
         },
@@ -114,7 +142,11 @@ internal fun AppNavHost(
             },
         ) {
             val badge = stringResource(R.string.demo_badge)
-            if (!accountScreen && !fullBleedMovie && destination?.hasRoute<ResultsRoute>() != true && badge.isNotEmpty()) {
+            if (!accountScreen && !fullBleedMovie && badge.isNotEmpty() &&
+                destination?.hasRoute<ResultsRoute>() != true && destination?.hasRoute<LibraryRoute>() != true &&
+                destination?.hasRoute<ProfileRoute>() != true && destination?.hasRoute<HistoryRoute>() != true &&
+                ProfilePage.entries.none { it.route == destination?.route }
+            ) {
                 Text(badge)
             }
 
@@ -309,7 +341,6 @@ internal fun AppNavHost(
                             edits = edits,
                             onOpen = { if (navController.isActive(entry)) navController.navigate(MovieRoute(it)) },
                             onLogin = { if (navController.isActive(entry)) navController.navigate(LoginRoute()) },
-                            onBack = { if (navController.isActive(entry)) navController.popBackStack() },
                         )
                     } else {
                         Text(stringResource(R.string.library_placeholder))
@@ -317,17 +348,63 @@ internal fun AppNavHost(
                 }
                 composable<ProfileRoute> { entry ->
                     val session by searchServices.session.state.collectAsStateWithLifecycle()
-                    ProfileScreen(
-                        session,
-                        onBack = { navController.popBackStack() },
-                        onLogin = { if (navController.isActive(entry)) navController.navigate(LoginRoute()) },
-                        onLibrary = { if (navController.isActive(entry)) navController.navigate(LibraryRoute(MovieList.WATCHLIST)) },
-                        onHistory = { if (navController.isActive(entry)) navController.navigate(HistoryRoute) },
-                        onLogout = {
-                            actions.logout()
-                            navController.popBackStack<SearchHomeRoute>(inclusive = false)
-                        },
-                    )
+                    val login: () -> Unit = { if (navController.isActive(entry)) navController.navigate(LoginRoute()) }
+                    val history: () -> Unit = { if (navController.isActive(entry)) navController.navigate(HistoryRoute) }
+                    if (profile != null) {
+                        profile.Screen(
+                            session,
+                            onLogin = login,
+                            onLibrary = {
+                                if (navController.isActive(entry)) navController.navigate(LibraryRoute(it))
+                            },
+                            onHistory = history,
+                            onPage = { if (navController.isActive(entry)) navController.navigate(it.route) },
+                        )
+                    } else {
+                        ProfileScreen(
+                            session,
+                            onBack = { navController.popBackStack() },
+                            onLogin = login,
+                            onLibrary = { navController.navigate(LibraryRoute(MovieList.WATCHLIST)) },
+                            onHistory = history,
+                            onLogout = actions::logout,
+                        )
+                    }
+                }
+                for (page in ProfilePage.entries) {
+                    composable(page.route) { entry ->
+                        val session by searchServices.session.state.collectAsStateWithLifecycle()
+                        val back: () -> Unit = { if (navController.isActive(entry)) navController.popBackStack() }
+                        when (val account = session) {
+                            is SessionState.Authenticated ->
+                                key(account.accountScope) {
+                                    if (page == ProfilePage.PASSWORD) {
+                                        passwordChange?.Screen(account, back)
+                                    } else {
+                                        profile?.Page(
+                                            page,
+                                            account,
+                                            onPassword = {
+                                                if (navController.isActive(
+                                                        entry,
+                                                    )
+                                                ) {
+                                                    navController.navigate(ProfilePage.PASSWORD.route)
+                                                }
+                                            },
+                                            onLogout = {
+                                                actions.logout()
+                                                navController.popBackStack<SearchHomeRoute>(inclusive = false)
+                                            },
+                                            onFilm = { if (navController.isActive(entry)) navController.navigate(MovieRoute(it)) },
+                                            onBack = back,
+                                        )
+                                    }
+                                }
+                            SessionState.Initializing -> Unit
+                            else -> LaunchedEffect(entry) { back() }
+                        }
+                    }
                 }
                 composable<HistoryRoute> { entry ->
                     val session by searchServices.session.state.collectAsStateWithLifecycle()
@@ -340,6 +417,9 @@ internal fun AppNavHost(
                                 scope,
                                 onBack = { navController.popBackStack() },
                                 onMovie = { if (navController.isActive(entry)) navController.navigate(MovieRoute(it)) },
+                                onResults = {
+                                    if (navController.isActive(entry)) navController.navigate(ResultsRoute(it.requestId))
+                                },
                                 onRepeat = { completion ->
                                     if (navController.isActive(entry)) {
                                         val id = completion.requestId.takeIf { completion.mode == SearchMode.TEXT }
@@ -366,3 +446,5 @@ internal fun NavHostController.returnToSearchHome() {
         launchSingleTop = true
     }
 }
+
+private val ProfilePage.route: String get() = "account/${name.lowercase()}"

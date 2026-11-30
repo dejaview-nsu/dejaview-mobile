@@ -19,16 +19,16 @@ internal class FakeLibraryPager(
     private val late: CompletableDeferred<Unit>? = null,
 ) : LibraryData {
     override val revisions = MutableStateFlow(LibraryRevision(TEST_SCOPE, emptyMap()))
-    val requests = mutableListOf<Int>()
+    val requests = mutableListOf<Pair<MovieList, Int>>()
 
     override suspend fun page(
         list: MovieList,
         sort: LibrarySort,
         page: Int,
     ): AppResult<LibraryPage> {
-        requests += page
+        requests += list to page
         if (late != null && sort == LibrarySort.NEWEST) withContext(NonCancellable) { late.await() }
-        if (page == 2 && requests.count { it == 2 } == 1) return AppResult.Failure(AppError.Timeout())
+        if (page == 2 && requests.count { it == (list to 2) } == 1) return AppResult.Failure(AppError.Timeout())
         val ids =
             when {
                 list == MovieList.WATCHED -> 1L..1L

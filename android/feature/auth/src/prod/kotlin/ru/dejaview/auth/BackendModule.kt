@@ -37,7 +37,8 @@ internal object BackendModule {
     @Provides fun accountLinks(
         client: BackendClient,
         sessions: SessionRepository,
-    ): AccountLinks = HttpAccountLinks(client, sessions)
+        registry: SessionRegistry,
+    ): AccountLinks = HttpAccountLinks(client, sessions, registry)
 
     @Provides @Singleton
     fun sessions(

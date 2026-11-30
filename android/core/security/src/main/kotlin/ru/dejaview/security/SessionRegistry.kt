@@ -111,6 +111,12 @@ class SessionRegistry(
     }
 
     @Synchronized
+    fun markPasswordSet(accountScope: String) {
+        val session = mutable.value as? SessionState.Authenticated ?: return
+        if (session.accountScope == accountScope) mutable.value = session.copy(hasPassword = true)
+    }
+
+    @Synchronized
     fun restoreFailed(token: Long) {
         if (token == generation && mutable.value == SessionState.Initializing) mutable.value = SessionState.Guest
     }

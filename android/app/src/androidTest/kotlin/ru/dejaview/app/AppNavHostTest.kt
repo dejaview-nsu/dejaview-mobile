@@ -3,6 +3,7 @@ package ru.dejaview.app
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -115,6 +116,6 @@ class AppNavHostTest {
     }
 
     private fun assertScreen(title: Int) {
-        compose.onNodeWithText(compose.activity.getString(title)).assertIsDisplayed()
+        compose.onAllNodesWithText(compose.activity.getString(title))[0].assertIsDisplayed()
     }
 }
