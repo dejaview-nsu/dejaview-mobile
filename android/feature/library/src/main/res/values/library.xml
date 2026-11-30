@@ -22,7 +22,8 @@
     <string name="library_user_rating">Ваша оценка %1$d</string>
     <string name="library_actions">Действия</string>
     <string name="library_open">Открыть карточку</string>
-    <string name="library_remove">Убрать из списка</string>
+    <string name="library_remove_wanted">Убрать из «Хочу посмотреть»</string>
+    <string name="library_remove_watched">Убрать из «Просмотрено»</string>
     <string name="library_mark_watched">Отметить как просмотренный</string>
     <string name="library_login">Войдите, чтобы открыть списки</string>
     <string name="library_sign_in">Войти</string>

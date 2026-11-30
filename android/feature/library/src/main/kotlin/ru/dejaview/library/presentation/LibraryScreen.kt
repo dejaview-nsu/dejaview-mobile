@@ -48,6 +48,7 @@ internal fun LibraryScreen(
                 val id = entry.movie.movieId
                 LibraryRow(
                     entry,
+                    state.list,
                     enabled = !busy,
                     onFilm = { onFilm(id) },
                     onRemove = { onRemove(id) },

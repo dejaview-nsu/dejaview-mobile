@@ -9,13 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,17 +26,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import ru.dejaview.core.ui.components.DejaViewSheet
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewShapes
 import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.library.R
 import ru.dejaview.library.domain.ListedMovie
+import ru.dejaview.model.MovieList
 
 @Composable
 internal fun LibraryRow(
     entry: ListedMovie,
+    list: MovieList,
     enabled: Boolean,
     onFilm: () -> Unit,
     onRemove: () -> Unit,
@@ -71,28 +75,40 @@ internal fun LibraryRow(
                     if (metadata.isNotEmpty()) Text(metadata, color = DejaViewColors.secondaryText, style = DejaViewType.bodySmall)
                 }
             }
-            Box {
-                TextButton(onClick = { expanded = true }, enabled = enabled) {
-                    Text(stringResource(R.string.library_actions))
-                }
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    DropdownMenuItem(text = { Text(stringResource(R.string.library_open)) }, onClick = {
-                        expanded = false
-                        onFilm()
-                    })
-                    DropdownMenuItem(text = { Text(stringResource(R.string.library_remove)) }, onClick = {
-                        expanded = false
-                        onRemove()
-                    })
-                    if (onMarkWatched != null) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.library_mark_watched)) }, onClick = {
-                            expanded = false
-                            onMarkWatched()
-                        })
-                    }
-                }
+            val actions = stringResource(R.string.library_actions)
+            IconButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.semantics { contentDescription = actions }) {
+                Text("⋮", color = DejaViewColors.mutedText, style = DejaViewType.title)
             }
         }
         HorizontalDivider(color = DejaViewColors.elevated)
+    }
+    if (expanded) {
+        DejaViewSheet(onClose = { expanded = false }) {
+            Text(entry.movie.title, Modifier.padding(bottom = 12.dp), style = DejaViewType.subheading)
+            LibraryAction(stringResource(R.string.library_open)) {
+                expanded = false
+                onFilm()
+            }
+            if (onMarkWatched != null) LibraryAction(stringResource(R.string.library_mark_watched)) {
+                expanded = false
+                onMarkWatched()
+            }
+            val remove = if (list == MovieList.WATCHLIST) R.string.library_remove_wanted else R.string.library_remove_watched
+            LibraryAction(stringResource(remove), destructive = true) {
+                expanded = false
+                onRemove()
+            }
+        }
+    }
+}
+
+@Composable
+private fun LibraryAction(label: String, destructive: Boolean = false, onClick: () -> Unit) {
+    HorizontalDivider(color = DejaViewColors.elevated)
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(vertical = 8.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(label, color = if (destructive) DejaViewColors.error else DejaViewColors.text, style = DejaViewType.body)
     }
 }
