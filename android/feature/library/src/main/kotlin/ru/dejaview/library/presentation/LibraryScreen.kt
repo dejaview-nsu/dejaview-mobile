@@ -58,7 +58,11 @@ internal fun LibraryScreen(
                 )
             }
             item {
-                ListTail(state, onNext)
+                if (!state.loading && state.error == null && state.movies.isEmpty()) {
+                    LibraryEmpty(state.list, onSelect, Modifier.fillParentMaxHeight())
+                } else {
+                    ListTail(state, onNext)
+                }
             }
         }
     }
@@ -80,12 +84,6 @@ private fun ListTail(
                 ContentFeedback(feedback, message = stringResource(R.string.library_failed))
                 SecondaryButton(stringResource(R.string.library_retry), onNext, Modifier.fillMaxWidth())
             }
-            state.movies.isEmpty() ->
-                ContentFeedback(
-                    FeedbackKind.Empty,
-                    title = stringResource(R.string.library_empty),
-                    message = stringResource(R.string.library_empty_message),
-                )
             state.nextPage != null -> SecondaryButton(stringResource(R.string.library_more), onNext, Modifier.fillMaxWidth())
         }
     }

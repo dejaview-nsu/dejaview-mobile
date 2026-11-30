@@ -14,6 +14,9 @@
     <string name="library_best">По оценке: сначала лучшие</string>
     <string name="library_worst">По оценке: сначала худшие</string>
     <string name="library_empty">Список пока пуст</string>
+    <string name="library_empty_watched">Пока ничего не просмотрено</string>
+    <string name="library_empty_watched_message">Отметьте фильм как просмотренный — он появится здесь.</string>
+    <string name="library_open_wanted">Открыть «Хочу посмотреть»</string>
     <string name="library_empty_message">Добавьте фильмы из результатов поиска или карточки</string>
     <string name="library_failed">Не удалось загрузить список. Попробуйте ещё раз</string>
     <string name="library_retry">Повторить</string>
