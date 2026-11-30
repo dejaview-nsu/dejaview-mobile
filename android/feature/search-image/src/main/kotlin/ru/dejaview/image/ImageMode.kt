@@ -81,7 +81,7 @@ internal class ImageMode
             BackHandler(enabled = state.searching || state.phase == ImagePhase.Importing, onBack = model::cancel)
             ImageScreen(
                 state = state,
-                preview = state.draft?.id?.let(drafts::file),
+                preview = state.draft?.id?.let(drafts::previewUri),
                 onPick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 onSearch = model::submit,
                 onCancel = model::cancel,

@@ -1,5 +1,6 @@
 package ru.dejaview.image.presentation
 
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,13 +17,12 @@ import ru.dejaview.core.ui.components.ScreenLayout
 import ru.dejaview.core.ui.components.SecondaryButton
 import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.searchimage.R
-import java.io.File
 import ru.dejaview.core.ui.R as CoreR
 
 @Composable
 internal fun ImageScreen(
     state: ImageState,
-    preview: File?,
+    preview: Uri?,
     onPick: () -> Unit,
     onSearch: () -> Unit,
     onCancel: () -> Unit,

@@ -8,7 +8,6 @@ import ru.dejaview.contracts.session.SessionCookieStore
 import ru.dejaview.image.domain.ImageSearch
 import ru.dejaview.network.BackendClient
 import ru.dejaview.network.searchMediaFile
-import java.io.IOException
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -18,7 +17,7 @@ internal object ImageBackend {
         client: BackendClient,
         cookies: SessionCookieStore,
         drafts: ImageDraftStore,
-    ): ImageSearch = imageSearch(client, cookies) { id -> (drafts.file(id) ?: throw IOException("Image draft expired")).inputStream() }
+    ): ImageSearch = imageSearch(client, cookies, drafts::open)
 }
 
 internal fun imageSearch(

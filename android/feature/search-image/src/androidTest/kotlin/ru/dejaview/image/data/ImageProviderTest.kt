@@ -16,14 +16,16 @@ import org.junit.runner.RunWith
 import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
 import ru.dejaview.image.domain.IMAGE_LIMIT
+import ru.dejaview.media.VisualDraftStore
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = 29)
 class ImageProviderTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val resolver = context.contentResolver
-    private val drafts = ImageDraftStore(context, ImageDraftCache(context))
+    private val drafts = ImageDraftStore(VisualDraftStore(context))
 
     @Test
     fun acceptsTheExactLimitAndReleasesItsPrivateCopy() =
@@ -31,7 +33,7 @@ class ImageProviderTest {
             val draft = (importPng(IMAGE_LIMIT) as AppResult.Success).value
             assertEquals(IMAGE_LIMIT, draft.byteCount)
             assertEquals("image/png", draft.mimeType)
-            val file = drafts.file(draft.id)
+            val file = drafts.previewUri(draft.id)?.path?.let(::File)
             assertNotNull(file)
             drafts.release(draft.id)
             assertEquals(AppResult.Failure(AppError.InvalidFile("FILE_REQUIRED")), drafts.metadata(draft.id))

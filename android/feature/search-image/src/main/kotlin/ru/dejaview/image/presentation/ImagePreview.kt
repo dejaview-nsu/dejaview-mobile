@@ -1,5 +1,6 @@
 package ru.dejaview.image.presentation
 
+import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -13,16 +14,15 @@ import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import ru.dejaview.feature.searchimage.R
-import java.io.File
 
 @Composable
-internal fun ImagePreview(file: File) {
+internal fun ImagePreview(uri: Uri) {
     val context = LocalContext.current
     val request =
-        remember(context, file) {
+        remember(context, uri) {
             ImageRequest
                 .Builder(context)
-                .data(file)
+                .data(uri)
                 .diskCachePolicy(CachePolicy.DISABLED)
                 .memoryCachePolicy(CachePolicy.DISABLED)
                 .build()
