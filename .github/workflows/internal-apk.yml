@@ -1,0 +1,53 @@
+name: Internal Android APK
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: internal-release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: ./.github/actions/setup-android
+      - name: Build production APK
+        shell: bash
+        env:
+          API_ORIGIN: ${{ vars.DEJAVIEW_API_ORIGIN }}
+        run: |
+          : "${API_ORIGIN:?Set DEJAVIEW_API_ORIGIN in the internal-release environment}"
+          ./android/gradlew -p android checkArchitecture :app:assembleProdRelease "-PdejaviewApiOrigin=$API_ORIGIN"
+      - name: Sign and verify APK
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          : "${KEYSTORE_BASE64:?Configure the internal-release signing key}"
+          : "${KEYSTORE_PASSWORD:?Configure the keystore password}"
+          : "${KEY_ALIAS:?Configure the key alias}"
+          : "${KEY_PASSWORD:?Configure the key password}"
+          umask 077
+          keystore="$(mktemp)"
+          aligned="$(mktemp)"
+          trap 'rm -f -- "$keystore" "$aligned"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          apk="dejaview-prodRelease-$GITHUB_SHA.apk"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -f -P 16 4 android/app/build/outputs/apk/prod/release/app-prod-release-unsigned.apk "$aligned"
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --out "$apk" "$aligned"
+          "$tools/apksigner" verify --verbose "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dejaview-prodRelease-${{ github.sha }}
+          path: |
+            dejaview-prodRelease-${{ github.sha }}.apk
+            dejaview-prodRelease-${{ github.sha }}.apk.sha256
+          if-no-files-found: error

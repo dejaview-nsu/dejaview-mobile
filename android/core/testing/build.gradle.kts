@@ -6,6 +6,8 @@ plugins {
 
 dependencies {
     api(project(":core:contracts"))
+    api(libs.mockwebserver)
+    implementation(libs.okhttp.tls)
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
 }

@@ -46,7 +46,7 @@ class MediaCopyTest {
                             written += len
                         }
                     }
-                assertEquals(if (size > limit) null else size, copyWithinLimit(source, sink, limit))
+                assertEquals(if (size > limit) null else size, source.copyWithinLimit(sink, limit))
                 assertEquals(minOf(size, limit), written)
             }
         }
@@ -63,7 +63,7 @@ class MediaCopyTest {
                             }
                         }
                     try {
-                        copyWithinLimit(ByteArrayInputStream(byteArrayOf(1)), sink, 10)
+                        ByteArrayInputStream(byteArrayOf(1)).copyWithinLimit(sink, 10)
                     } catch (_: CancellationException) {
                         cancelled = true
                     }

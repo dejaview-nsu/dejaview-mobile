@@ -31,6 +31,7 @@ fun SearchResultsScreen(
     onReturn: () -> Unit,
     onMovie: (MovieId) -> Unit,
     onChooseMode: () -> Unit,
+    movieActions: (@Composable (MovieId) -> Unit)? = null,
 ) {
     if (restoring) {
         SearchLoadingScreen(onCancel = onReturn)
@@ -73,6 +74,7 @@ fun SearchResultsScreen(
                     overviewMaxLines = if (completion.mode == SearchMode.TEXT) 2 else 3,
                     poster = poster,
                 )
+                movieActions?.invoke(movie.movieId)
             }
         }
         item {

@@ -1,6 +1,21 @@
 # Что действительно реализовано в backend
 
-Проверено чтением исходников public main 21 ноября 2026 года, commit `3285bdff6a1c1fe1d7525ee4d12735e72bd762d9`. Это аудит кода и наличия тестов, **не результат запуска backend, тестов или запросов к стенду**. Ранее сравнение двух Swagger давало недостаточно информации о реализации; таблица ниже уточняет его.
+Проверено чтением исходников public main 21 ноября 2026 года, commit `3285bdff6a1c1fe1d7525ee4d12735e72bd762d9`. Аудит фиксирует исходный код и наличие тестов. Проверка развёрнутого API проходит отдельно. Контракт оценок появился в более позднем коммите.
+
+## Контракт оценок в D2-05
+
+В коммите `89f4d37120bb4b7bc02c4582dd186174e67390cd` сервер принимает
+`PUT /api/v1/movies/{movie_id}/rating` с целочисленным `score` от 1 до
+10 и `DELETE` по тому же пути без тела. Оба запроса требуют действующую
+сессию и возвращают `204` после успешной записи или удаления, в том числе
+при повторе. [Обработчики оценок](https://github.com/dejaview-nsu/dejaview-backend/blob/89f4d37120bb4b7bc02c4582dd186174e67390cd/src/ratings.cpp).
+
+`GET /api/v1/users/me/movies/{movie_id}` возвращает `user_rating` вместе
+с отметками списков. `GET /api/v1/movies/{movie_id}` возвращает
+`average_rating` и `ratings_count`. [Списки](https://github.com/dejaview-nsu/dejaview-backend/blob/89f4d37120bb4b7bc02c4582dd186174e67390cd/src/lists.cpp),
+[карточка](https://github.com/dejaview-nsu/dejaview-backend/blob/89f4d37120bb4b7bc02c4582dd186174e67390cd/src/movies/card.cpp).
+
+## Исходный аудит от 21 ноября
 
 В [регистрации маршрутов](https://github.com/dejaview-nsu/dejaview-backend/blob/3285bdff6a1c1fe1d7525ee4d12735e72bd762d9/src/main.cpp#L114) есть 24 операции API и health check. Обработчики содержат рабочую логику, обращения к БД/ML и проверки; это не только объявления маршрутов.
 

@@ -1,0 +1,88 @@
+package ru.dejaview.library.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import ru.dejaview.contracts.AppResult
+import ru.dejaview.library.domain.LibraryData
+import ru.dejaview.library.domain.LibrarySort
+import ru.dejaview.model.MovieList
+
+internal class LibraryViewModel(
+    initial: MovieList,
+    private val data: LibraryData,
+    private val scope: String,
+) : ViewModel() {
+    private val mutable = MutableStateFlow(LibraryState(initial))
+    val state = mutable.asStateFlow()
+    private var request: Job? = null
+    private var revision = 0L
+    private var active = true
+
+    init {
+        viewModelScope.launch {
+            var previous: Map<MovieList, Long>? = null
+            data.revisions.collect { snapshot ->
+                if (snapshot.scope != scope) {
+                    active = false
+                    previous = null
+                    ++revision
+                    request?.cancel()
+                    mutable.value = LibraryState(initial, loading = false, nextPage = null)
+                    return@collect
+                }
+                active = true
+                val list = mutable.value.list
+                val versions = snapshot.versions
+                val observed = previous
+                if (observed == null || versions[list] != observed[list]) reload(list, mutable.value.sort)
+                previous = versions
+            }
+        }
+    }
+
+    fun select(list: MovieList) {
+        if (mutable.value.list != list) reload(list, mutable.value.sort)
+    }
+
+    fun sort(sort: LibrarySort) {
+        if (mutable.value.sort != sort) reload(mutable.value.list, sort)
+    }
+
+    fun loadNext() {
+        val current = mutable.value
+        if (!current.loading && current.nextPage != null) load(current)
+    }
+
+    private fun reload(
+        list: MovieList,
+        sort: LibrarySort,
+    ) = load(LibraryState(list, sort))
+
+    private fun load(current: LibraryState) {
+        if (!active) return
+        val page = current.nextPage ?: return
+        request?.cancel()
+        val generation = ++revision
+        mutable.value = current.copy(loading = true, error = null)
+        request =
+            viewModelScope.launch {
+                val response = data.page(current.list, current.sort, page)
+                if (generation != revision) return@launch
+                mutable.value =
+                    when (response) {
+                        is AppResult.Success ->
+                            current.copy(
+                                movies = (current.movies + response.value.movies).distinctBy { it.movie.movieId },
+                                nextPage = (page + 1).takeIf { response.value.hasNext(page) },
+                                loading = false,
+                                error = null,
+                            )
+                        is AppResult.Failure -> current.copy(loading = false, error = response.error)
+                    }
+            }
+    }
+}

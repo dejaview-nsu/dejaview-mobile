@@ -54,7 +54,9 @@ class AudioDraftStore(
             val input = context.contentResolver.openInputStream(uri) ?: return invalid("FILE_CORRUPTED")
             val size =
                 input.use { source ->
-                    file.outputStream().use { output -> copyWithinLimit(source, output, AUDIO_BYTES) }
+                    file.outputStream().use { output ->
+                        source.copyWithinLimit(output, AUDIO_BYTES)
+                    }
                 }
             if (size == null) return invalid("FILE_TOO_LARGE")
             return register(file)

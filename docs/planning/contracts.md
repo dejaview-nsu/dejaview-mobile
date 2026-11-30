@@ -29,6 +29,20 @@ Dev 1 согласует `AppResult<T> = Success<T> | Failure(AppError)`; Dev 2 
 
 `401` защищённого запроса инвалидирует сессию; `403` не равен logout. `400/403` на login могут означать неправильный пароль, CAPTCHA или неподтверждённый email. Несколько одновременных 401 вызывают одно изменение состояния сессии. Interceptor не запускает Activity и не навигирует; UI реагирует на session state. Ошибка неизвестного формата/HTML не вызывает падение парсера.
 
+В D2-01 `BackendClient` использует OkHttp для JSON и потокового multipart. Для PUT/DELETE
+адаптер передаёт `method` в `sendProtected`; PUT без данных отправляет пустое тело.
+POST выполняется один раз, включая ответ 503 с `Retry-After: 0`. Ответ 204 имеет пустое тело.
+Некорректный JSON в успешном ответе возвращает `Unknown("INVALID_RESPONSE")`.
+Таймауты совпадают с веб-клиентом. Для JSON это 10 секунд на запрос целиком.
+Для кадра выделено 15 секунд на загрузку и 20 на ответ, для аудио — 30 и 20,
+для видео — 90 и 30. Отсчёт ожидания ответа начинается после отправки файла.
+
+Для контрактных тестов подключите `testImplementation(project(":core:testing"))`.
+`HttpsBackendFixture` выдаёт loopback HTTPS origin, доверенный тестовый OkHttp-клиент
+и MockWebServer для очереди ответов. Закрывайте фикстуру после теста.
+`FakePersonalMoviesRepository(sessionReader)` позволяет карточке и библиотеке наблюдать
+один фильм и проверять мутации в пределах текущего входа.
+
 ## Сессия и возврат после входа
 
 **Владелец Dev 4.** `core/contracts/session` содержит `SessionReader`, `SessionController`, `SessionState`, `SessionCookieStore`. `core/security` реализует защищённое cookie-хранилище и состояние; `feature/auth` — login/session/logout API и UI. Dev 2 подключает cookie store к OkHttp.
@@ -117,6 +131,7 @@ Android-адаптер `core/media` принимает content URI, читает
 ```kotlin
 interface PersonalMoviesRepository {
     fun observe(movieId: Long): Flow<PersonalMovieState>
+    fun ratingRevision(movieId: Long): Flow<Long>
     suspend fun refresh(movieId: Long): AppResult<Unit>
     suspend fun setMembership(movieId: Long, list: MovieList, present: Boolean): AppResult<Unit>
     suspend fun setRating(movieId: Long, rating: Int?): AppResult<Unit>
@@ -128,6 +143,28 @@ interface PersonalMoviesRepository {
 В MVP действия подтверждаются сервером; пока запрос идёт, повтор для той же пары movie/list заблокирован. `204` — успех без JSON. После изменения наблюдатели карточки и библиотеки получают одно состояние. На ошибке прежнее состояние сохраняется. Undo — обратный setMembership к предыдущему значению, тоже с обработкой сетевой ошибки. Оценка принимает 1–10 либо null для удаления. После изменения обновляется summary; UI не вычисляет серверную среднюю локально.
 
 Карточка отображает кнопки сама, используя интерфейс: `movies` не импортирует UI `library`. Редактор отзывов во втором этапе открывается отдельным route, результат закрытия инвалидирует данные карточки. Пагинация списков — 24; `sort` меняет запрос и сбрасывает страницу, старые ответы не приклеиваются к новой сортировке.
+
+В D2-04 `feature/library` регистрирует один `PersonalMoviesRepository` для всех
+потребителей. `prod` использует контракт backend `89f4d37` с GET
+`/users/me/movies/{movie_id}` и `/users/me/lists/{list_type}`, а также PUT/DELETE
+`/users/me/lists/{list_type}/{movie_id}`. Сервер возвращает `movies,total` для
+страницы и `user_rating` для персонального состояния. `demo` выбирает память
+с синтетическими фильмами и очищает её при смене сессии.
+
+Dev 1 может инъектировать `PersonalMoviesRepository` в карточку. Пока карточка
+в разработке, оболочка вызывает `LibraryFeature.DetailActions` на `MovieRoute`
+и в выдаче. Контрактные тесты входят в `:feature:library:testProdDebugUnitTest`.
+
+В D2-05 `prod` отправляет `PUT /movies/{movie_id}/rating` с телом
+`{"score": 1}` или `DELETE /movies/{movie_id}/rating` без тела. После
+`204` репозиторий обновляет персональную оценку и инвалидирует оба списка.
+При ошибке репозиторий сохраняет прежнюю оценку и ревизии. [Контракт backend](backend-evidence.md#контракт-оценок-в-d2-05).
+
+Для сводки карточка подписывается на `ratingRevision(movieId)` и при первом
+значении и изменениях перечитывает `GET /movies/{movie_id}` через API Dev 1.
+`average_rating` и `ratings_count` берутся из ответа. Ревизия относится
+к одному фильму и сбрасывается при смене сессии. `demo` меняет личную оценку
+в памяти сессии.
 
 ## История и профиль
 

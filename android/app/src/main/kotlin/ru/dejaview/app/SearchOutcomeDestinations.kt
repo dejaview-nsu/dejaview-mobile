@@ -11,9 +11,11 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import ru.dejaview.contracts.session.SessionState
+import ru.dejaview.model.MovieId
 import ru.dejaview.model.SearchCompletion
 import ru.dejaview.navigation.LoginRoute
 import ru.dejaview.navigation.MovieRoute
+import ru.dejaview.navigation.PendingAction
 import ru.dejaview.navigation.RegistrationRoute
 import ru.dejaview.navigation.ResultsRoute
 import ru.dejaview.navigation.SearchHomeRoute
@@ -28,13 +30,20 @@ internal fun SearchLoginDestination(
     route: LoginRoute,
     vm: SearchViewModel,
     services: SearchServices,
+    onMembership: (PendingAction.SetMembership) -> Unit = {},
+    onRating: (PendingAction.SetRating) -> Unit = {},
 ) {
     val session by vm.session.collectAsStateWithLifecycle()
     LaunchedEffect(session, route.pendingActionId) {
         if (session is SessionState.Authenticated && nav.currentBackStackEntry == entry) {
             val target = vm.finishLogin(route.pendingActionId)
             nav.popBackStack()
-            if (target != null) nav.openSearch(target, vm)
+            when (target) {
+                is PendingAction.OpenMode -> nav.openSearch(SearchRoute(target.mode, target.draftId), vm)
+                is PendingAction.SetMembership -> onMembership(target)
+                is PendingAction.SetRating -> onRating(target)
+                null -> Unit
+            }
         }
     }
     val cancel = {
@@ -68,6 +77,7 @@ internal fun SearchResultsDestination(
     entry: NavBackStackEntry,
     route: ResultsRoute,
     vm: SearchViewModel,
+    movieActions: (@Composable (MovieId) -> Unit)? = null,
 ) {
     val session by vm.session.collectAsStateWithLifecycle()
     key(route.requestId, session) {
@@ -92,6 +102,7 @@ internal fun SearchResultsDestination(
             onChooseMode = {
                 if (nav.isActive(entry)) nav.popBackStack<SearchHomeRoute>(inclusive = false)
             },
+            movieActions = movieActions,
         )
     }
 }

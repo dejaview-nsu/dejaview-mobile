@@ -11,6 +11,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.saveable.rememberSaveable
 import dagger.hilt.android.AndroidEntryPoint
 import ru.dejaview.core.ui.theme.DejaViewTheme
+import ru.dejaview.library.LibraryFeature
 import ru.dejaview.model.SearchMode
 import ru.dejaview.search.api.SearchModalityUi
 import javax.inject.Inject
@@ -24,6 +25,8 @@ class MainActivity : ComponentActivity() {
     lateinit var searchServices: SearchServices
 
     @Inject lateinit var sessions: SessionServices
+
+    @Inject lateinit var library: LibraryFeature
 
     private val pendingAccountLink by viewModels<PendingAccountLink>()
 
@@ -47,6 +50,7 @@ class MainActivity : ComponentActivity() {
                     showIntroduction = showIntroduction,
                     accountLink = pendingAccountLink.link.value,
                     onLinkClosed = { if (pendingAccountLink.link.value === it) pendingAccountLink.link.value = null },
+                    library = library,
                 )
             }
         }

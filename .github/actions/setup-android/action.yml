@@ -1,0 +1,23 @@
+name: Set up DejaView Android
+description: Use the JDK and compile SDK from the Android version catalog
+runs:
+  using: composite
+  steps:
+    - id: versions
+      shell: python
+      run: |
+        import os
+        import tomllib
+        from pathlib import Path
+        versions = tomllib.loads(Path("android/gradle/libs.versions.toml").read_text())["versions"]
+        with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+            print("java=" + versions["java"], file=output)
+            print("sdk=" + versions["compile-sdk"], file=output)
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: ${{ steps.versions.outputs.java }}
+        cache: gradle
+    - uses: android-actions/setup-android@v3
+      with:
+        packages: 'platform-tools platforms;android-${{ steps.versions.outputs.sdk }} build-tools;35.0.0'

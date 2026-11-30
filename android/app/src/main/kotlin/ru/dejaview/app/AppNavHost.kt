@@ -27,6 +27,8 @@ import ru.dejaview.contracts.session.SessionController
 import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.core.ui.theme.DejaViewSpacing
 import ru.dejaview.history.HistoryScreen
+import ru.dejaview.library.LibraryFeature
+import ru.dejaview.library.presentation.LibraryEditFeedback
 import ru.dejaview.model.MovieList
 import ru.dejaview.model.SearchMode
 import ru.dejaview.navigation.AccountLinkRoute
@@ -36,6 +38,7 @@ import ru.dejaview.navigation.LoginRoute
 import ru.dejaview.navigation.MovieRoute
 import ru.dejaview.navigation.OnboardingRoute
 import ru.dejaview.navigation.OpeningRoute
+import ru.dejaview.navigation.PendingAction
 import ru.dejaview.navigation.ProfileRoute
 import ru.dejaview.navigation.RegistrationRoute
 import ru.dejaview.navigation.ResultsRoute
@@ -54,9 +57,11 @@ internal fun AppNavHost(
     showIntroduction: Boolean = false,
     accountLink: AccountLink? = null,
     onLinkClosed: (AccountLink) -> Unit = {},
+    library: LibraryFeature? = null,
 ) {
     val actions = viewModel<SessionActions> { SessionActions(controller) }
     val notice by actions.notice.collectAsStateWithLifecycle()
+    val edits = library?.let { viewModel { it.createEdits() } }
     val destination = navController.currentBackStackEntryAsState().value?.destination
     val accountScreen =
         destination?.let {
@@ -86,6 +91,7 @@ internal fun AppNavHost(
                 Text(stringResource(it))
                 TextButton(onClick = actions::dismiss) { Text(stringResource(R.string.notice_close)) }
             }
+            if (edits != null) LibraryEditFeedback(edits)
             NavHost(navController = navController, startDestination = OpeningRoute) {
                 composable<OpeningRoute> { entry ->
                     OpeningSplash {
@@ -158,12 +164,37 @@ internal fun AppNavHost(
                 }
                 composable<ResultsRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
-                    SearchResultsDestination(navController, entry, entry.toRoute(), vm)
+                    SearchResultsDestination(navController, entry, entry.toRoute(), vm) { movieId ->
+                        if (library != null && edits != null) {
+                            library.DetailActions(movieId, edits) { action ->
+                                if (navController.isActive(entry)) navController.navigate(LoginRoute(vm.requestLogin(action)))
+                            }
+                        }
+                    }
                 }
-                composable<MovieRoute> { Text(stringResource(R.string.movie_placeholder)) }
+                composable<MovieRoute> { entry ->
+                    val vm = searchViewModel(searchServices, navController, entry)
+                    Column {
+                        Text(stringResource(R.string.movie_placeholder))
+                        if (library != null && edits != null) {
+                            val onLogin: (PendingAction) -> Unit = { action ->
+                                if (navController.isActive(entry)) navController.navigate(LoginRoute(vm.requestLogin(action)))
+                            }
+                            library.DetailActions(entry.toRoute<MovieRoute>().movieId, edits, onRatingLogin = onLogin, onLogin = onLogin)
+                        }
+                    }
+                }
                 composable<LoginRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
-                    SearchLoginDestination(navController, entry, entry.toRoute(), vm, searchServices)
+                    SearchLoginDestination(
+                        navController,
+                        entry,
+                        entry.toRoute(),
+                        vm,
+                        searchServices,
+                        onMembership = { edits?.apply(it) },
+                        onRating = { edits?.apply(it) },
+                    )
                 }
                 composable<RegistrationRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
@@ -208,7 +239,19 @@ internal fun AppNavHost(
                         }
                     }
                 }
-                composable<LibraryRoute> { Text(stringResource(R.string.library_placeholder)) }
+                composable<LibraryRoute> { entry ->
+                    if (library != null && edits != null) {
+                        library.Screen(
+                            initial = entry.toRoute<LibraryRoute>().list,
+                            edits = edits,
+                            onOpen = { if (navController.isActive(entry)) navController.navigate(MovieRoute(it)) },
+                            onLogin = { if (navController.isActive(entry)) navController.navigate(LoginRoute()) },
+                            onBack = { if (navController.isActive(entry)) navController.popBackStack() },
+                        )
+                    } else {
+                        Text(stringResource(R.string.library_placeholder))
+                    }
+                }
                 composable<ProfileRoute> { entry ->
                     val session by searchServices.session.state.collectAsStateWithLifecycle()
                     ProfileScreen(
