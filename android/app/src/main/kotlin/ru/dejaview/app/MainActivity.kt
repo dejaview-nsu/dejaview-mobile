@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var movies: MovieFeature
 
     @Inject lateinit var profile: ProfileFeature
+
     @Inject lateinit var passwordChange: PasswordChangeFeature
 
     private val pendingAccountLink by viewModels<PendingAccountLink>()

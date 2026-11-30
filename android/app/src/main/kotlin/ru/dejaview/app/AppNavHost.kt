@@ -376,23 +376,31 @@ internal fun AppNavHost(
                         val session by searchServices.session.state.collectAsStateWithLifecycle()
                         val back: () -> Unit = { if (navController.isActive(entry)) navController.popBackStack() }
                         when (val account = session) {
-                            is SessionState.Authenticated -> key(account.accountScope) {
-                                if (page == ProfilePage.PASSWORD) {
-                                    passwordChange?.Screen(account, back)
-                                } else {
-                                    profile?.Page(
-                                        page,
-                                        account,
-                                        onPassword = { if (navController.isActive(entry)) navController.navigate(ProfilePage.PASSWORD.route) },
-                                        onLogout = {
-                                            actions.logout()
-                                            navController.popBackStack<SearchHomeRoute>(inclusive = false)
-                                        },
-                                        onFilm = { if (navController.isActive(entry)) navController.navigate(MovieRoute(it)) },
-                                        onBack = back,
-                                    )
+                            is SessionState.Authenticated ->
+                                key(account.accountScope) {
+                                    if (page == ProfilePage.PASSWORD) {
+                                        passwordChange?.Screen(account, back)
+                                    } else {
+                                        profile?.Page(
+                                            page,
+                                            account,
+                                            onPassword = {
+                                                if (navController.isActive(
+                                                        entry,
+                                                    )
+                                                ) {
+                                                    navController.navigate(ProfilePage.PASSWORD.route)
+                                                }
+                                            },
+                                            onLogout = {
+                                                actions.logout()
+                                                navController.popBackStack<SearchHomeRoute>(inclusive = false)
+                                            },
+                                            onFilm = { if (navController.isActive(entry)) navController.navigate(MovieRoute(it)) },
+                                            onBack = back,
+                                        )
+                                    }
                                 }
-                            }
                             SessionState.Initializing -> Unit
                             else -> LaunchedEffect(entry) { back() }
                         }

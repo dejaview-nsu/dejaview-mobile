@@ -46,7 +46,10 @@ class PersonalScreensTest {
         val account = signIn()
         runBlocking {
             val history = compose.activity.searchServices.history
-            history.record(SearchCompletion("synthetic-test-text", SearchMode.TEXT, emptyList(), "Синтетический запрос", Instant.now()), account.accountScope)
+            history.record(
+                SearchCompletion("synthetic-test-text", SearchMode.TEXT, emptyList(), "Синтетический запрос", Instant.now()),
+                account.accountScope,
+            )
             history.record(SearchCompletion("synthetic-test-film", SearchMode.VIDEO, emptyList(), "", Instant.now()), account.accountScope)
         }
         click("Профиль")
@@ -97,15 +100,18 @@ class PersonalScreensTest {
         image.recycle()
     }
 
-    private fun signIn() = runBlocking {
-        val sessions = compose.activity.sessions
-        sessions.controller.logout()
-        check(sessions.login.login(ACCOUNT, "demo", null) == LoginResult.Success)
-        sessions.reader.state.value as SessionState.Authenticated
-    }
+    private fun signIn() =
+        runBlocking {
+            val sessions = compose.activity.sessions
+            sessions.controller.logout()
+            check(sessions.login.login(ACCOUNT, "demo", null) == LoginResult.Success)
+            sessions.reader.state.value as SessionState.Authenticated
+        }
 
     private fun click(text: String) = compose.onNode(hasText(text) and hasClickAction()).performClick()
+
     private fun await(text: String) = compose.waitUntil(7000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+
     private fun back() = compose.onNodeWithContentDescription("Назад").performClick()
 
     private companion object {
