@@ -85,10 +85,33 @@ internal fun AppNavHost(
     Scaffold(
         containerColor = if (accessScreen) DejaViewColors.scrim else DejaViewColors.background,
         bottomBar = {
-            if (destination?.hasRoute<SearchHomeRoute>() == true) {
+            val tab =
+                when {
+                    destination?.hasRoute<SearchHomeRoute>() == true -> HomeTab.SEARCH
+                    destination?.hasRoute<LibraryRoute>() == true -> HomeTab.LIBRARY
+                    destination?.hasRoute<ProfileRoute>() == true -> HomeTab.PROFILE
+                    else -> null
+                }
+            if (tab != null) {
                 SearchHomeBar(
-                    onLibrary = { navController.navigate(LibraryRoute(MovieList.WATCHLIST)) { launchSingleTop = true } },
-                    onProfile = { navController.navigate(ProfileRoute) { launchSingleTop = true } },
+                    selectedTab = tab,
+                    onSearch = { if (tab != HomeTab.SEARCH) navController.popBackStack<SearchHomeRoute>(inclusive = false) },
+                    onLibrary = {
+                        if (tab != HomeTab.LIBRARY) {
+                            navController.navigate(LibraryRoute(MovieList.WATCHLIST)) {
+                                popUpTo<SearchHomeRoute>()
+                                launchSingleTop = true
+                            }
+                        }
+                    },
+                    onProfile = {
+                        if (tab != HomeTab.PROFILE) {
+                            navController.navigate(ProfileRoute) {
+                                popUpTo<SearchHomeRoute>()
+                                launchSingleTop = true
+                            }
+                        }
+                    },
                 )
             }
         },
@@ -114,7 +137,10 @@ internal fun AppNavHost(
             },
         ) {
             val badge = stringResource(R.string.demo_badge)
-            if (!accountScreen && !fullBleedMovie && destination?.hasRoute<ResultsRoute>() != true && badge.isNotEmpty()) {
+            if (!accountScreen && !fullBleedMovie && badge.isNotEmpty() &&
+                destination?.hasRoute<ResultsRoute>() != true && destination?.hasRoute<LibraryRoute>() != true &&
+                destination?.hasRoute<ProfileRoute>() != true && destination?.hasRoute<HistoryRoute>() != true
+            ) {
                 Text(badge)
             }
 

@@ -13,8 +13,12 @@ import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.core.ui.R as CoreR
 
+internal enum class HomeTab { SEARCH, LIBRARY, PROFILE }
+
 @Composable
 internal fun SearchHomeBar(
+    selectedTab: HomeTab,
+    onSearch: () -> Unit,
     onLibrary: () -> Unit,
     onProfile: () -> Unit,
 ) {
@@ -28,21 +32,21 @@ internal fun SearchHomeBar(
                 unselectedTextColor = DejaViewColors.secondaryText,
             )
         NavigationBarItem(
-            selected = true,
-            onClick = {},
+            selected = selectedTab == HomeTab.SEARCH,
+            onClick = onSearch,
             icon = { Icon(painterResource(CoreR.drawable.dv_find), null) },
             label = { SearchBarLabel(R.string.search_tab) },
             colors = colors,
         )
         NavigationBarItem(
-            selected = false,
+            selected = selectedTab == HomeTab.LIBRARY,
             onClick = onLibrary,
             icon = { Icon(painterResource(R.drawable.search_bookmark), null) },
             label = { SearchBarLabel(R.string.search_library_tab) },
             colors = colors,
         )
         NavigationBarItem(
-            selected = false,
+            selected = selectedTab == HomeTab.PROFILE,
             onClick = onProfile,
             icon = { Icon(painterResource(R.drawable.search_profile), null) },
             label = { SearchBarLabel(R.string.profile_placeholder) },
