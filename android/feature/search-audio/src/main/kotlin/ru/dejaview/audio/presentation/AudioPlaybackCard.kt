@@ -44,10 +44,11 @@ internal fun AudioPlaybackCard(
                 FilledIconButton(
                     onClick = onToggle,
                     modifier = Modifier.size(56.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = DejaViewColors.accent,
-                        contentColor = DejaViewColors.onAccent,
-                    ),
+                    colors =
+                        IconButtonDefaults.filledIconButtonColors(
+                            containerColor = DejaViewColors.accent,
+                            contentColor = DejaViewColors.onAccent,
+                        ),
                 ) {
                     Icon(
                         painterResource(if (playing) R.drawable.audio_stop else R.drawable.audio_play),
@@ -65,7 +66,11 @@ internal fun AudioPlaybackCard(
 }
 
 @Composable
-private fun PlaybackTime(ms: Long, modifier: Modifier, alignment: TextAlign) {
+private fun PlaybackTime(
+    ms: Long,
+    modifier: Modifier,
+    alignment: TextAlign,
+) {
     val seconds = ms / 1000
     Text(
         stringResource(R.string.audio_playback_time, seconds / 60, seconds % 60),

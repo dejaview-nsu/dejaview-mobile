@@ -96,8 +96,18 @@ class SharedComponentsTest {
                 }
             }
         }
-        val video = compose.onNodeWithText("Видео").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        val audio = compose.onNodeWithText("Звук").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val video =
+            compose
+                .onNodeWithText("Видео")
+                .assertIsDisplayed()
+                .fetchSemanticsNode()
+                .boundsInRoot
+        val audio =
+            compose
+                .onNodeWithText("Звук")
+                .assertIsDisplayed()
+                .fetchSemanticsNode()
+                .boundsInRoot
         assertEquals(video.top, audio.top, 0.5f)
         assertEquals(video.bottom, audio.bottom, 0.5f)
         compose.runOnIdle { width = 280.dp }

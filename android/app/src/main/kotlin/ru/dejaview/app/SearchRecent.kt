@@ -45,17 +45,19 @@ internal fun SearchRecent(
                 color = DejaViewColors.background,
             ) {
                 Column(Modifier.padding(vertical = DejaViewSpacing.medium)) {
-                    val title = if (entry.mode == SearchMode.TEXT) {
-                        entry.inputSummary
-                    } else {
-                        entry.results.firstOrNull()?.title ?: stringResource(R.string.search_recent_empty)
-                    }
+                    val title =
+                        if (entry.mode == SearchMode.TEXT) {
+                            entry.inputSummary
+                        } else {
+                            entry.results.firstOrNull()?.title ?: stringResource(R.string.search_recent_empty)
+                        }
                     Text(title, style = DejaViewType.label)
-                    val date = DateUtils.getRelativeTimeSpanString(
-                        entry.completedAt.toEpochMilli(),
-                        System.currentTimeMillis(),
-                        DateUtils.DAY_IN_MILLIS,
-                    )
+                    val date =
+                        DateUtils.getRelativeTimeSpanString(
+                            entry.completedAt.toEpochMilli(),
+                            System.currentTimeMillis(),
+                            DateUtils.DAY_IN_MILLIS,
+                        )
                     Text(
                         stringResource(R.string.search_recent_metadata, stringResource(entry.mode.label), date),
                         style = DejaViewType.bodySmall,
