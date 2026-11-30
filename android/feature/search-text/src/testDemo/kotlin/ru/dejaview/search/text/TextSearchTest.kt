@@ -39,6 +39,24 @@ class TextSearchTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
+    fun historyDraftPrefillsWithoutSendingAndRestoredEditWins() =
+        runTest {
+            val sent = mutableListOf<String>()
+            val saved = SavedStateHandle()
+            val search =
+                ru.dejaview.search.text.domain.TextSearch { query ->
+                    sent += query
+                    AppResult.Success(emptyList())
+                }
+            val model = TextSearchViewModel(search, saved, "from history")
+            advanceUntilIdle()
+            assertEquals("from history", model.state.value.query)
+            assertTrue(sent.isEmpty())
+            model.edit("edited")
+            assertEquals("edited", TextSearchViewModel(search, saved, "from history").state.value.query)
+        }
+
+    @Test
     fun validatesUnicodeAndRestoresBoundedDraft() =
         runTest {
             val savedState = SavedStateHandle()

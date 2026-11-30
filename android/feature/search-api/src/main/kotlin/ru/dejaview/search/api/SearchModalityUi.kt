@@ -21,3 +21,12 @@ interface SearchModalityUi {
         modifier: Modifier,
     )
 }
+
+interface TextDraftUi : SearchModalityUi {
+    @Composable
+    fun DraftContent(
+        query: String,
+        onCompleted: (SearchCompletion) -> Unit,
+        modifier: Modifier,
+    )
+}

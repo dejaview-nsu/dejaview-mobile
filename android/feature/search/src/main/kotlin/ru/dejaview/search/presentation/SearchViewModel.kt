@@ -2,6 +2,7 @@ package ru.dejaview.search.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.dejaview.contracts.history.HistoryRepository
@@ -61,7 +62,11 @@ class SearchViewModel(
         updateResultScope(scope)
         val completion =
             results[requestId]
-                ?: history.observe(scope).first().firstOrNull { it.requestId == requestId }
+                ?: history
+                    .observe(scope)
+                    .catch { emit(emptyList()) }
+                    .first()
+                    .firstOrNull { it.requestId == requestId }
         return completion.takeIf { session.value.accountScope == scope }
     }
 

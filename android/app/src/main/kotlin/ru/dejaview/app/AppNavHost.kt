@@ -26,6 +26,8 @@ import androidx.navigation.toRoute
 import ru.dejaview.contracts.session.SessionController
 import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.core.ui.theme.DejaViewSpacing
+import ru.dejaview.history.HistoryScreen
+import ru.dejaview.model.MovieList
 import ru.dejaview.model.SearchMode
 import ru.dejaview.navigation.AccountLinkRoute
 import ru.dejaview.navigation.HistoryRoute
@@ -40,6 +42,7 @@ import ru.dejaview.navigation.ResultsRoute
 import ru.dejaview.navigation.SearchAccessRoute
 import ru.dejaview.navigation.SearchHomeRoute
 import ru.dejaview.navigation.SearchRoute
+import ru.dejaview.profile.ProfileScreen
 import ru.dejaview.search.api.SearchModalityUi
 
 @Composable
@@ -206,18 +209,41 @@ internal fun AppNavHost(
                     }
                 }
                 composable<LibraryRoute> { Text(stringResource(R.string.library_placeholder)) }
-                composable<ProfileRoute> {
+                composable<ProfileRoute> { entry ->
                     val session by searchServices.session.state.collectAsStateWithLifecycle()
-                    Text(stringResource(R.string.profile_placeholder))
-                    (session as? SessionState.Authenticated)?.let { account ->
-                        Text(account.username)
-                        TextButton(onClick = {
+                    ProfileScreen(
+                        session,
+                        onBack = { navController.popBackStack() },
+                        onLogin = { if (navController.isActive(entry)) navController.navigate(LoginRoute()) },
+                        onLibrary = { if (navController.isActive(entry)) navController.navigate(LibraryRoute(MovieList.WATCHLIST)) },
+                        onHistory = { if (navController.isActive(entry)) navController.navigate(HistoryRoute) },
+                        onLogout = {
                             actions.logout()
                             navController.popBackStack<SearchHomeRoute>(inclusive = false)
-                        }) { Text(stringResource(R.string.logout)) }
+                        },
+                    )
+                }
+                composable<HistoryRoute> { entry ->
+                    val session by searchServices.session.state.collectAsStateWithLifecycle()
+                    val scope = (session as? SessionState.Authenticated)?.accountScope
+                    val vm = searchViewModel(searchServices, navController, entry)
+                    if (session != SessionState.Initializing) {
+                        key(scope) {
+                            HistoryScreen(
+                                searchServices.history,
+                                scope,
+                                onBack = { navController.popBackStack() },
+                                onMovie = { if (navController.isActive(entry)) navController.navigate(MovieRoute(it)) },
+                                onRepeat = { completion ->
+                                    if (navController.isActive(entry)) {
+                                        val id = completion.requestId.takeIf { completion.mode == SearchMode.TEXT }
+                                        navController.openSearch(SearchRoute(completion.mode, id), vm)
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
-                composable<HistoryRoute> { Text(stringResource(R.string.history_placeholder)) }
             }
         }
     }

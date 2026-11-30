@@ -3,6 +3,7 @@ package ru.dejaview.app
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,18 +55,36 @@ internal fun SearchInputDestination(
     val session by vm.session.collectAsStateWithLifecycle()
     val sourceSession = session
     key(sourceSession) {
-        SearchModeScreen(
-            route = route,
-            entrypoint = mode,
-            canOpen = vm.canOpen(route.mode),
-            initializing = sourceSession == SessionState.Initializing,
-            onLogin = { nav.openSearch(route, vm) },
-            onCompleted = { completion ->
-                if (nav.isActive(entry) && vm.complete(completion, route.mode, sourceSession)) {
-                    nav.navigate(ResultsRoute(completion.requestId))
+        val requestId = route.draftId
+        val initialText by produceState<String?>(null, requestId, sourceSession) {
+            value =
+                if (route.mode == ru.dejaview.model.SearchMode.TEXT && requestId != null) {
+                    vm
+                        .result(requestId)
+                        ?.takeIf { it.mode == route.mode }
+                        ?.inputSummary
+                        .orEmpty()
+                } else {
+                    ""
                 }
-            },
-        )
+        }
+        val query = initialText
+
+        if (query != null) {
+            SearchModeScreen(
+                route = route,
+                entrypoint = mode,
+                initialText = query,
+                canOpen = vm.canOpen(route.mode),
+                initializing = sourceSession == SessionState.Initializing,
+                onLogin = { nav.openSearch(route, vm) },
+                onCompleted = { completion ->
+                    if (nav.isActive(entry) && vm.complete(completion, route.mode, sourceSession)) {
+                        nav.navigate(ResultsRoute(completion.requestId))
+                    }
+                },
+            )
+        }
     }
 }
 

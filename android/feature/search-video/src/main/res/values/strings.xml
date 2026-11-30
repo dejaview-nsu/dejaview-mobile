@@ -1,0 +1,8 @@
+<resources>
+    <string name="video_title">Поиск по видео</string>
+    <string name="video_choose">Выбрать видео</string>
+    <string name="video_submit">Найти фильм</string>
+    <string name="video_cancel">Отменить</string>
+    <string name="video_failed">Не удалось обработать видео (%1$s)</string>
+    <string name="video_too_long">Выберите готовый фрагмент длительностью до 30 секунд.</string>
+</resources>
