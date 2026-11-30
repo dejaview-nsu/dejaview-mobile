@@ -19,7 +19,6 @@ import ru.dejaview.library.presentation.LibraryEdits
 import ru.dejaview.library.presentation.LibraryScreen
 import ru.dejaview.library.presentation.LibraryViewModel
 import ru.dejaview.library.presentation.MovieMembership
-import ru.dejaview.library.presentation.label
 import ru.dejaview.model.MovieList
 import ru.dejaview.navigation.PendingAction
 import javax.inject.Inject
@@ -80,12 +79,5 @@ class LibraryFeature
                 onMarkWatched = { edits.apply(PendingAction.SetMembership(it, MovieList.WATCHED, true)) },
                 onBack = onBack,
             )
-        }
-
-        @Composable
-        fun ProfileLinks(onOpen: (MovieList) -> Unit) {
-            for (list in MovieList.entries) {
-                TextButton(onClick = { onOpen(list) }) { Text(stringResource(list.label)) }
-            }
         }
     }

@@ -106,7 +106,7 @@ class DemoSearchFlowTest {
         compose.onNodeWithText("Оценить фильм").performClick()
         compose.onNodeWithText("1").performClick()
         compose.onNodeWithText("Сохранить").performClick()
-        compose.onNodeWithContentDescription("Имя пользователя или email").performTextInput("viewer")
+        compose.onNodeWithContentDescription("Почта или имя пользователя").performTextInput("viewer")
         compose.onNodeWithContentDescription("Пароль").performTextInput("x")
         compose.onNodeWithText("Войти").performClick()
         waitForText("Моя оценка: 1 из 10")

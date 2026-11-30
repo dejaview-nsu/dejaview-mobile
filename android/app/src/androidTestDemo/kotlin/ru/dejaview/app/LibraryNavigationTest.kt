@@ -30,7 +30,7 @@ class LibraryNavigationTest {
         click("Найти фильм")
         await("Сигнал с далёкой орбиты")
         click("Просмотрено")
-        compose.onNodeWithContentDescription("Имя пользователя или email").performTextInput("viewer")
+        compose.onNodeWithContentDescription("Почта или имя пользователя").performTextInput("viewer")
         compose.onNodeWithContentDescription("Пароль").performTextInput("x")
         click("Войти")
         await("Список обновлён")
