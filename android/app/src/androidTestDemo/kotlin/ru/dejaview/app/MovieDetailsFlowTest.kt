@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -55,17 +56,21 @@ class MovieDetailsFlowTest {
     fun opensTheFilmFromAccountHistoryAndReturnsToHistory() {
         click("Войти")
         login()
-        await("Профиль")
+        awaitDescription("История поиска")
         search()
         back()
         back()
         click("Профиль")
-        click("История")
+        click("История поиска")
         await(TITLE)
-        click(TITLE)
+        compose
+            .onAllNodesWithText(TITLE)
+            .onFirst()
+            .performScrollTo()
+            .performClick()
         await(METADATA)
         back()
-        compose.onNodeWithText(TITLE).assertIsDisplayed()
+        compose.onAllNodesWithText(TITLE).onFirst().assertIsDisplayed()
     }
 
     @Test
@@ -76,7 +81,8 @@ class MovieDetailsFlowTest {
         click("Просмотрено")
         compose.captureMovieDesign("guest")
         click("Войти")
-        click("Отмена")
+        await("С возвращением")
+        back()
         awaitDescription("Оценить")
         compose.onNodeWithContentDescription("Оценить").performClick()
         compose.onNodeWithContentDescription("9 из 10").performClick()
@@ -97,7 +103,7 @@ class MovieDetailsFlowTest {
     }
 
     private fun login() {
-        compose.onNodeWithContentDescription("Имя пользователя или email").performTextInput("viewer")
+        compose.onNodeWithContentDescription("Почта или имя пользователя").performTextInput("viewer")
         compose.onNodeWithContentDescription("Пароль").performTextInput("x")
         click("Войти")
     }

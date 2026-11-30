@@ -58,8 +58,8 @@ internal fun MovieDetailsDestination(
 internal fun MovieFeature.resumeRatingIfCurrent(
     entry: NavBackStackEntry,
     action: PendingAction.SetRating,
-) {
-    if (entry.destination.hasRoute<MovieRoute>() && entry.toRoute<MovieRoute>().movieId == action.movieId) {
-        resumeRating(entry, action)
-    }
+): Boolean {
+    if (!entry.destination.hasRoute<MovieRoute>() || entry.toRoute<MovieRoute>().movieId != action.movieId) return false
+    resumeRating(entry, action)
+    return true
 }
