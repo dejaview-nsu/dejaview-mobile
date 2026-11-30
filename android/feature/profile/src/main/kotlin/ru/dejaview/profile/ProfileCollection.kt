@@ -16,9 +16,16 @@ internal data class ProfileReview(
     val likes: Long,
 )
 
-internal data class ProfileFilm(val movie: MovieSummary, val rating: Int?, val review: ProfileReview?)
+internal data class ProfileFilm(
+    val movie: MovieSummary,
+    val rating: Int?,
+    val review: ProfileReview?,
+)
 
-internal data class ProfileFilmPage(val films: List<ProfileFilm>, val total: Long) {
+internal data class ProfileFilmPage(
+    val films: List<ProfileFilm>,
+    val total: Long,
+) {
     fun hasNext(page: Int): Boolean = page.toLong() * PROFILE_PAGE_SIZE < total && page < Int.MAX_VALUE
 }
 
