@@ -8,6 +8,7 @@
     <string name="image_camera_hint">Сфотографируйте экран</string>
     <string name="image_clipboard">Вставить из буфера</string>
     <string name="image_clipboard_hint">Скопированная картинка</string>
+    <string name="image_clipboard_empty">В буфере обмена нет изображения</string>
     <string name="image_source_cancel">Отмена</string>
     <string name="image_camera_unavailable">Не удалось открыть камеру</string>
     <string name="image_pick_gallery">Выбрать из галереи</string>

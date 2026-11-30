@@ -67,7 +67,10 @@ internal fun rememberCameraSelection(model: ImageViewModel, onCancelled: () -> U
         }
     val hasPermission = { context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED }
     LifecycleResumeEffect(context) {
-        if (hasPermission()) denied = false
+        if (denied && hasPermission()) {
+            denied = false
+            onCancelled()
+        }
         onPauseOrDispose {}
     }
     return CameraSelection(
