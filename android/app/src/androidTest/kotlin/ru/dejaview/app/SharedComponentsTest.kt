@@ -121,10 +121,16 @@ class SharedComponentsTest {
                     .assertIsDisplayed()
                     .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(text) }
                 val layout = text.single()
-                assertFalse(
-                    "$label at $scale: ${layout.size} under ${layout.layoutInput.constraints}, lines=${layout.lineCount}",
-                    layout.hasVisualOverflow,
-                )
+                assertFalse("$label at $scale was truncated", layout.multiParagraph.didExceedMaxLines)
+                // String Text exposes a reconstructed paragraph whose width can equal the available width.
+                for (line in 0 until layout.lineCount) {
+                    assertTrue(
+                        "$label at $scale extends beyond its ${layout.size} layout on line $line",
+                        layout.getLineLeft(line) >= -1f &&
+                            layout.getLineRight(line) <= layout.size.width + 1f &&
+                            layout.getLineBottom(line) <= layout.size.height + 1f,
+                    )
+                }
                 if (label == "Описание") assertEquals(1, text.single().lineCount)
             }
         }
