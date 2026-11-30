@@ -15,6 +15,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ru.dejaview.core.ui.components.ContentFeedback
+import ru.dejaview.core.ui.components.EmptyResultArtwork
 import ru.dejaview.core.ui.components.FeedbackKind
 import ru.dejaview.core.ui.components.ScreenHeader
 import ru.dejaview.core.ui.components.ScreenLayout

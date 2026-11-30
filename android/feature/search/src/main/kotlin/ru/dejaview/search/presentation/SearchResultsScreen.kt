@@ -2,6 +2,7 @@ package ru.dejaview.search.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -93,8 +94,10 @@ fun SearchResultsScreen(
         }
         HorizontalDivider(color = DejaViewColors.border)
         TextButton(onClick = onReturn, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
-            Text(stringResource(R.string.search_no_right_match), style = DejaViewType.bodySmall, color = DejaViewColors.secondaryText)
-            Text("  " + stringResource(R.string.search_refine_description), style = DejaViewType.bodySmallMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                Text(stringResource(R.string.search_no_right_match), style = DejaViewType.bodySmall, color = DejaViewColors.secondaryText)
+                Text(stringResource(R.string.search_refine_description), style = DejaViewType.bodySmallMedium)
+            }
         }
     }
 }

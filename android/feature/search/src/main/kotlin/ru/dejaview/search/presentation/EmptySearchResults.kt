@@ -28,7 +28,11 @@ internal fun EmptySearchResults(
     onSearchMode: (SearchMode) -> Unit,
 ) {
     if (completion.mode != SearchMode.TEXT) {
-        EmptyMediaResult(onChooseMode, onEdit, onSearchMode)
+        EmptyMediaResult(
+            onChooseMode,
+            if (completion.mode == SearchMode.IMAGE) onEdit else ({ onSearchMode(SearchMode.IMAGE) }),
+            onSearchMode,
+        )
         return
     }
     SearchStatusPage(

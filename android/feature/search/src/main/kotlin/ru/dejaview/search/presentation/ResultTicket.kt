@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ru.dejaview.core.ui.theme.DejaViewColors
@@ -45,7 +46,8 @@ internal fun ResultTicket(
             Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Box(
                     Modifier
-                        .width(120.dp)
+                        .widthIn(max = 120.dp)
+                        .fillMaxWidth(.36f)
                         .aspectRatio(2f / 3)
                         .clip(DejaViewShapes.field)
                         .background(DejaViewColors.elevated),
@@ -54,7 +56,7 @@ internal fun ResultTicket(
                     if (movie.posterUrl.httpsPoster() == null) {
                         Text(
                             movie.title,
-                            Modifier.align(Alignment.BottomStart).padding(10.dp),
+                            Modifier.align(Alignment.BottomStart).padding(10.dp).clearAndSetSemantics {},
                             style = DejaViewType.bodySmallMedium,
                             color = DejaViewColors.text,
                             maxLines = 2,
