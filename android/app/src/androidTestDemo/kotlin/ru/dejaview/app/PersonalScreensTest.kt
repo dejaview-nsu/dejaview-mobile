@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
@@ -67,7 +69,9 @@ class PersonalScreensTest {
         }
         click("Профиль")
         click("История поиска")
-        await("Синтетический запрос")
+        await("Поиск по видео")
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Синтетический запрос"))
+        compose.onNodeWithText("Синтетический запрос").assertIsDisplayed()
         capture("history")
         click("Видео")
         compose.onNodeWithText("Синтетический запрос").assertDoesNotExist()
