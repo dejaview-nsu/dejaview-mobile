@@ -69,7 +69,13 @@ internal fun HistoryEntry(
                         entry.results.size > 1 -> stringResource(R.string.history_matches, entry.results.size, first.title)
                         else -> stringResource(R.string.history_found, listOfNotNull(first.title, first.year).joinToString(", "))
                     }
-                Text(summary, color = DejaViewColors.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis, style = DejaViewType.bodySmall)
+                Text(
+                    summary,
+                    color = DejaViewColors.mutedText,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    style = DejaViewType.bodySmall,
+                )
             }
         }
         if (first == null) {
@@ -78,8 +84,11 @@ internal fun HistoryEntry(
             }
         } else {
             Box(
-                Modifier.padding(start = 8.dp).size(32.dp, 48.dp)
-                    .clip(DejaViewShapes.poster).background(DejaViewColors.accentTint),
+                Modifier
+                    .padding(start = 8.dp)
+                    .size(32.dp, 48.dp)
+                    .clip(DejaViewShapes.poster)
+                    .background(DejaViewColors.accentTint),
             ) {
                 val url = first.posterUrl?.takeIf { Uri.parse(it).let { uri -> uri.scheme == "https" && !uri.host.isNullOrBlank() } }
                 if (url != null) AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)

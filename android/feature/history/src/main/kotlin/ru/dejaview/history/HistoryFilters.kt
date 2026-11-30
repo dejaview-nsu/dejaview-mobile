@@ -24,7 +24,10 @@ import ru.dejaview.model.SearchMode
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun HistoryFilters(selected: SearchMode?, onSelect: (SearchMode?) -> Unit) {
+internal fun HistoryFilters(
+    selected: SearchMode?,
+    onSelect: (SearchMode?) -> Unit,
+) {
     FlowRow(
         Modifier.selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -33,8 +36,19 @@ internal fun HistoryFilters(selected: SearchMode?, onSelect: (SearchMode?) -> Un
         for (mode in listOf(null) + SearchMode.entries) {
             val active = mode == selected
             Text(
-                stringResource(if (mode == null) R.string.history_all else if (mode == SearchMode.IMAGE) R.string.history_frame else mode.label),
-                Modifier.clip(DejaViewShapes.pill)
+                stringResource(
+                    if (mode ==
+                        null
+                    ) {
+                        R.string.history_all
+                    } else if (mode == SearchMode.IMAGE) {
+                        R.string.history_frame
+                    } else {
+                        mode.label
+                    },
+                ),
+                Modifier
+                    .clip(DejaViewShapes.pill)
                     .background(if (active) DejaViewColors.accent else DejaViewColors.surface)
                     .border(1.dp, if (active) DejaViewColors.accent else DejaViewColors.border, DejaViewShapes.pill)
                     .selectable(active, role = Role.Tab, onClick = { onSelect(mode) })

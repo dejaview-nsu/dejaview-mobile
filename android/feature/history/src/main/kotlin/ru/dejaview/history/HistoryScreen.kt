@@ -71,40 +71,46 @@ fun HistoryScreen(
     val today = LocalDate.now(zone)
     Column {
         ScreenHeader(stringResource(R.string.history_title), onBack) {
-            if (entries.isNotEmpty()) TextButton(
-                enabled = !clearing,
-                onClick = {
-                    clearing = true
-                    clearFailed = false
-                    scope.launch {
-                        try {
-                            clearFailed = repository.clear(accountScope) is AppResult.Failure
-                        } finally {
-                            clearing = false
+            if (entries.isNotEmpty()) {
+                TextButton(
+                    enabled = !clearing,
+                    onClick = {
+                        clearing = true
+                        clearFailed = false
+                        scope.launch {
+                            try {
+                                clearFailed = repository.clear(accountScope) is AppResult.Failure
+                            } finally {
+                                clearing = false
+                            }
                         }
-                    }
-                },
-            ) { Text(stringResource(R.string.history_clear), style = DejaViewType.bodySmallMedium) }
+                    },
+                ) { Text(stringResource(R.string.history_clear), style = DejaViewType.bodySmallMedium) }
+            }
         }
         HistoryFilters(filter) { filter = it }
         if (clearFailed) Text(stringResource(R.string.history_clear_failed), color = DejaViewColors.error)
         val filtered = entries.filter { filter == null || it.mode == filter }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (filtered.isEmpty()) item {
-                val message = when (state) {
-                    HistoryState.Loading -> R.string.history_loading
-                    HistoryState.Failed -> R.string.history_failed
-                    is HistoryState.Loaded -> R.string.history_empty
+            if (filtered.isEmpty()) {
+                item {
+                    val message =
+                        when (state) {
+                            HistoryState.Loading -> R.string.history_loading
+                            HistoryState.Failed -> R.string.history_failed
+                            is HistoryState.Loaded -> R.string.history_empty
+                        }
+                    Text(stringResource(message), Modifier.padding(vertical = 16.dp), color = DejaViewColors.secondaryText)
                 }
-                Text(stringResource(message), Modifier.padding(vertical = 16.dp), color = DejaViewColors.secondaryText)
             }
             for ((day, group) in filtered.groupBy { it.completedAt.atZone(zone).toLocalDate() }) {
                 item {
-                    val label = when (day) {
-                        today -> stringResource(R.string.history_today)
-                        today.minusDays(1) -> stringResource(R.string.history_yesterday)
-                        else -> day.format(DateTimeFormatter.ofPattern("d MMMM", Locale.getDefault()))
-                    }
+                    val label =
+                        when (day) {
+                            today -> stringResource(R.string.history_today)
+                            today.minusDays(1) -> stringResource(R.string.history_yesterday)
+                            else -> day.format(DateTimeFormatter.ofPattern("d MMMM", Locale.getDefault()))
+                        }
                     Text(label.uppercase(), Modifier.padding(top = 14.dp), color = DejaViewColors.mutedText, style = DejaViewType.overline)
                 }
                 items(group) { entry -> HistoryEntry(entry, onMovie, { onResults(entry) }) { onRepeat(entry) } }
