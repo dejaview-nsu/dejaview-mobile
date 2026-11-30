@@ -28,4 +28,7 @@
     <string name="search_try_image_note">Чётче и без надписей поверх</string>
     <string name="search_ticket_match">Похоже, это</string>
     <string name="search_ticket_card">Карточка →</string>
+    <string name="search_open_card">Открыть карточку фильма</string>
+    <string name="search_share">Поделиться</string>
+    <string name="search_try_audio_short">Искать по звуку</string>
 </resources>
