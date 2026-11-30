@@ -43,25 +43,25 @@ internal fun MovieMembership(
                 val action = PendingAction.SetMembership(movieId, MovieList.WATCHLIST, !listed)
                 if (scope == null) onLogin(action) else edits.apply(action)
             }
-            return@key
-        }
-        Column {
-            MembershipControls(
-                state,
-                movieId,
-                enabled = canEdit,
-                onAction = if (scope == null) onLogin else edits::apply,
-                onRetry = { actions.launch { repository.refresh(movieId) } },
-            )
-            if (onRatingLogin != null) {
-                RatingControls(
-                    rating = ready?.myRating,
+        } else {
+            Column {
+                MembershipControls(
+                    state,
+                    movieId,
                     enabled = canEdit,
-                    onRating = { value ->
-                        val action = PendingAction.SetRating(movieId, value)
-                        if (scope == null) onRatingLogin(action) else edits.apply(action)
-                    },
+                    onAction = if (scope == null) onLogin else edits::apply,
+                    onRetry = { actions.launch { repository.refresh(movieId) } },
                 )
+                if (onRatingLogin != null) {
+                    RatingControls(
+                        rating = ready?.myRating,
+                        enabled = canEdit,
+                        onRating = { value ->
+                            val action = PendingAction.SetRating(movieId, value)
+                            if (scope == null) onRatingLogin(action) else edits.apply(action)
+                        },
+                    )
+                }
             }
         }
     }
