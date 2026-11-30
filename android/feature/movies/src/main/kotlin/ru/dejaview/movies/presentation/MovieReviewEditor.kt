@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -137,7 +139,7 @@ private fun FieldLabel(label: Int) {
 @Composable
 private fun ReviewLength(length: Int) {
     val missing = MIN_REVIEW_LENGTH - length
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth().padding(top = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -173,8 +175,14 @@ private fun VerdictOptions(
     onSelect: (ReviewVerdict) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth().selectableGroup()) {
-        val width = (maxWidth - 16.dp) / 3
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val scale = LocalDensity.current.fontScale
+        val columns = if (maxWidth < 300.dp || scale > 1.35f) 1 else 3
+        val width = (maxWidth - 8.dp * (columns - 1)) / columns
+        FlowRow(
+            maxItemsInEachRow = columns,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             ReviewVerdict.entries.forEach { verdict ->
                 val active = verdict == selected
                 Surface(

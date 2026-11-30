@@ -70,14 +70,7 @@ internal fun MovieHero(
 internal fun MovieOverview(movie: MovieDetails) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(movie.title, Modifier.semantics { heading() }, style = DejaViewType.headline)
-        val runtime =
-            movie.runtimeMinutes?.let { minutes ->
-                if (minutes < 60) {
-                    stringResource(R.string.movie_detail_runtime, minutes)
-                } else {
-                    stringResource(R.string.movie_detail_runtime_hours, minutes / 60, minutes % 60)
-                }
-            }
+        val runtime = movieDuration(movie.runtimeMinutes)
         val metadata = listOfNotNull(movie.originalTitle.takeUnless { it == movie.title }, movie.year?.toString(), movie.ageRating, runtime)
         if (metadata.isNotEmpty()) Text(metadata.joinToString(" · "), style = DejaViewType.bodyMedium, color = DejaViewColors.secondaryText)
     }
@@ -88,6 +81,16 @@ internal fun MovieOverview(movie: MovieDetails) {
     }
     if (movie.countries.isNotEmpty()) MovieTag(movie.countries.joinToString(), DejaViewColors.mutedText)
 }
+
+@Composable
+internal fun movieDuration(minutes: Int?): String? =
+    minutes?.let {
+        if (it < 60) {
+            stringResource(R.string.movie_detail_runtime, it)
+        } else {
+            stringResource(R.string.movie_detail_runtime_hours, it / 60, it % 60)
+        }
+    }
 
 @Composable
 private fun MovieTag(

@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -117,12 +118,12 @@ private fun ReviewSortBar(
     onSort: (ReviewSort) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(stringResource(sort.label), Modifier.weight(1f), color = DejaViewColors.mutedText, style = DejaViewType.bodySmall)
+        Text(stringResource(sort.label), color = DejaViewColors.mutedText, style = DejaViewType.bodySmall)
         Box {
             TextButton(onClick = { expanded = true }) {
                 Text(stringResource(R.string.movie_review_sort))

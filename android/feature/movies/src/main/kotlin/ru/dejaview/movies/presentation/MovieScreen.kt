@@ -62,7 +62,7 @@ internal fun MovieScreen(
                 )
                 MovieTopBar(onBack, modifier = Modifier.align(Alignment.TopCenter))
             }
-        is MovieState.Failed -> MovieError(state.error, onRetry, onBack)
+        is MovieState.Failed -> MovieError(onRetry, onBack)
         is MovieState.Loaded -> {
             val compact = scroll.value >= with(LocalDensity.current) { 358.dp.roundToPx() }
             val context = LocalContext.current
@@ -129,11 +129,16 @@ internal fun MovieTopBar(
                 if (title != null) Text(title, style = DejaViewType.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (onShare != null) {
-                MovieIconButton(R.drawable.movie_share, stringResource(R.string.movie_detail_share), onShare, DejaViewColors.background)
+                MovieIconButton(
+                    ru.dejaview.core.ui.R.drawable.dv_share,
+                    stringResource(R.string.movie_detail_share),
+                    onShare,
+                    DejaViewColors.background,
+                )
             }
             if (watchlist != null) {
                 MovieIconButton(
-                    if (watchlist.listed) R.drawable.movie_bookmark_filled else R.drawable.movie_bookmark,
+                    if (watchlist.listed) ru.dejaview.core.ui.R.drawable.dv_bookmark_filled else ru.dejaview.core.ui.R.drawable.dv_bookmark,
                     stringResource(if (watchlist.listed) R.string.movie_detail_remove_watchlist else R.string.movie_detail_watchlist),
                     watchlist.onClick,
                     tint = if (watchlist.listed) DejaViewColors.accent else DejaViewColors.text,

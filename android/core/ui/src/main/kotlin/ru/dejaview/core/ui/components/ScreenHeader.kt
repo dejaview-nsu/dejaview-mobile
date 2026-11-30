@@ -1,6 +1,7 @@
 package ru.dejaview.core.ui.components
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -20,14 +21,16 @@ fun ScreenHeader(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     close: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
             Icon(
                 painterResource(if (close) R.drawable.dv_close else R.drawable.dv_back),
                 stringResource(if (close) R.string.dv_close else R.string.dv_back),
             )
         }
-        Text(title, Modifier.semantics { heading() }, style = DejaViewType.title)
+        if (title.isNotEmpty()) Text(title, Modifier.weight(1f).semantics { heading() }, style = DejaViewType.title)
+        trailing?.invoke()
     }
 }

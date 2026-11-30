@@ -15,6 +15,7 @@ import ru.dejaview.contracts.session.SessionReader
 import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.library.domain.accountScope
 import ru.dejaview.library.domain.lastReady
+import ru.dejaview.model.MovieList
 import ru.dejaview.navigation.PendingAction
 
 @Composable
@@ -25,6 +26,7 @@ internal fun MovieMembership(
     edits: LibraryEdits,
     onLogin: (PendingAction.SetMembership) -> Unit,
     onRatingLogin: ((PendingAction.SetRating) -> Unit)?,
+    watchlistProminent: Boolean? = null,
 ) {
     val session by sessions.state.collectAsStateWithLifecycle()
     val scope = session.accountScope
@@ -35,23 +37,31 @@ internal fun MovieMembership(
         val ready = state.lastReady()
         val canEdit = !editsState.busy && session != SessionState.Initializing && (scope == null || ready != null)
         LaunchedEffect(movieId, scope) { if (scope != null) repository.refresh(movieId) }
-        Column {
-            MembershipControls(
-                state,
-                movieId,
-                enabled = canEdit,
-                onAction = if (scope == null) onLogin else edits::apply,
-                onRetry = { actions.launch { repository.refresh(movieId) } },
-            )
-            if (onRatingLogin != null) {
-                RatingControls(
-                    rating = ready?.myRating,
+        if (watchlistProminent != null) {
+            val listed = ready?.inWatchlist == true
+            WatchlistControl(listed, canEdit, watchlistProminent) {
+                val action = PendingAction.SetMembership(movieId, MovieList.WATCHLIST, !listed)
+                if (scope == null) onLogin(action) else edits.apply(action)
+            }
+        } else {
+            Column {
+                MembershipControls(
+                    state,
+                    movieId,
                     enabled = canEdit,
-                    onRating = { value ->
-                        val action = PendingAction.SetRating(movieId, value)
-                        if (scope == null) onRatingLogin(action) else edits.apply(action)
-                    },
+                    onAction = if (scope == null) onLogin else edits::apply,
+                    onRetry = { actions.launch { repository.refresh(movieId) } },
                 )
+                if (onRatingLogin != null) {
+                    RatingControls(
+                        rating = ready?.myRating,
+                        enabled = canEdit,
+                        onRating = { value ->
+                            val action = PendingAction.SetRating(movieId, value)
+                            if (scope == null) onRatingLogin(action) else edits.apply(action)
+                        },
+                    )
+                }
             }
         }
     }

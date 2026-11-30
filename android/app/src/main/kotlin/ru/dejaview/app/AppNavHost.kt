@@ -114,7 +114,9 @@ internal fun AppNavHost(
             },
         ) {
             val badge = stringResource(R.string.demo_badge)
-            if (!accountScreen && !fullBleedMovie && badge.isNotEmpty()) Text(badge)
+            if (!accountScreen && !fullBleedMovie && destination?.hasRoute<ResultsRoute>() != true && badge.isNotEmpty()) {
+                Text(badge)
+            }
 
             notice?.let {
                 Text(stringResource(it))
@@ -205,9 +207,15 @@ internal fun AppNavHost(
                 }
                 composable<ResultsRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
-                    SearchResultsDestination(navController, entry, entry.toRoute(), vm) { movieId ->
+                    SearchResultsDestination(
+                        navController,
+                        entry,
+                        entry.toRoute(),
+                        vm,
+                        matchFacts = movies?.let { feature -> { summary -> feature.ResultFacts(summary) } },
+                    ) { movieId, prominent ->
                         if (library != null && edits != null) {
-                            library.DetailActions(movieId, edits) { action ->
+                            library.ResultWatchlist(movieId, edits, prominent) { action ->
                                 if (navController.isActive(entry)) navController.navigate(LoginRoute(vm.requestLogin(action)))
                             }
                         }

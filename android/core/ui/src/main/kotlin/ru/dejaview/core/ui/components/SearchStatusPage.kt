@@ -4,12 +4,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import ru.dejaview.core.ui.R
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewType
+
+val LocalSearchHomeAction = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 @Composable
 fun SearchStatusPage(
@@ -27,18 +32,28 @@ fun SearchStatusPage(
     intro: (@Composable () -> Unit)? = null,
     details: (@Composable () -> Unit)? = null,
     formats: String? = null,
+    close: Boolean = kind != FeedbackKind.Empty,
+    contentAlignment: Alignment = Alignment.Center,
 ) {
+    val home = LocalSearchHomeAction.current.takeIf { kind == FeedbackKind.Error || kind == FeedbackKind.Offline }
     ScreenLayout(
         modifier,
+        contentAlignment = contentAlignment,
         header = {
             Column {
-                ScreenHeader(header, onBack, close = kind != FeedbackKind.Empty)
+                ScreenHeader(header, home ?: onBack, close = close)
                 intro?.invoke()
             }
         },
         actions = {
-            PrimaryButton(primary, onPrimary, Modifier.fillMaxWidth(), enabled = primaryEnabled)
-            SecondaryButton(secondary, onSecondary, Modifier.fillMaxWidth())
+            PrimaryButton(
+                primary,
+                onPrimary,
+                Modifier.fillMaxWidth(),
+                enabled = primaryEnabled,
+                icon = if (primary == stringResource(R.string.dv_retry)) painterResource(R.drawable.dv_retry) else null,
+            )
+            SecondaryButton(secondary, home ?: onSecondary, Modifier.fillMaxWidth())
             formats?.let {
                 Text(
                     it,

@@ -170,7 +170,7 @@ private fun TextSearchFailure(
     when (state.status) {
         SearchStatus.Editing, SearchStatus.Loading -> Unit
         SearchStatus.Offline -> SearchStatusPage(FeedbackKind.Offline, header, retry, onBack, modifier)
-        SearchStatus.Failed -> SearchStatusPage(FeedbackKind.Error, header, retry, onBack, modifier)
+        SearchStatus.Failed -> SearchStatusPage(FeedbackKind.Error, "", retry, onBack, modifier)
         is SearchStatus.RateLimited ->
             SearchStatusPage(
                 FeedbackKind.Error,

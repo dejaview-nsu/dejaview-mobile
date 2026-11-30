@@ -8,6 +8,7 @@
     <string name="video_upload_size">%1$.1f из %2$.1f МБ</string>
     <string name="video_formats">MP4, MOV или WEBM, до 50 МБ</string>
     <string name="video_metadata">%1$s · %2$d:%3$02d</string>
-    <string name="video_failed">Не удалось обработать видео (%1$s)</string>
+    <string name="video_offline_draft">Проверьте Wi-Fi или мобильный интернет. Фрагмент сохранён — повторите поиск, когда сеть появится.</string>
+    <string name="video_unavailable_draft">Сервис поиска сейчас не отвечает. Попробуйте ещё раз через минуту — загружать фрагмент заново не придётся.</string>
     <string name="video_too_long">Выберите готовый фрагмент длительностью до 30 секунд.</string>
 </resources>

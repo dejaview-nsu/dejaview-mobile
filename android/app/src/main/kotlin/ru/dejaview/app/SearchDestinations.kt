@@ -1,6 +1,7 @@
 package ru.dejaview.app
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
@@ -13,6 +14,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import ru.dejaview.contracts.session.SessionState
+import ru.dejaview.core.ui.components.LocalSearchHomeAction
 import ru.dejaview.navigation.LoginRoute
 import ru.dejaview.navigation.ResultsRoute
 import ru.dejaview.navigation.SearchRoute
@@ -71,19 +73,21 @@ internal fun SearchInputDestination(
         val query = initialText
 
         if (query != null) {
-            SearchModeScreen(
-                route = route,
-                entrypoint = mode,
-                initialText = query,
-                canOpen = vm.canOpen(route.mode),
-                initializing = sourceSession == SessionState.Initializing,
-                onLogin = { nav.openSearch(route, vm) },
-                onCompleted = { completion ->
-                    if (nav.isActive(entry) && vm.complete(completion, route.mode, sourceSession)) {
-                        nav.navigate(ResultsRoute(completion.requestId))
-                    }
-                },
-            )
+            CompositionLocalProvider(LocalSearchHomeAction provides { if (nav.isActive(entry)) nav.returnToSearchHome() }) {
+                SearchModeScreen(
+                    route = route,
+                    entrypoint = mode,
+                    initialText = query,
+                    canOpen = vm.canOpen(route.mode),
+                    initializing = sourceSession == SessionState.Initializing,
+                    onLogin = { nav.openSearch(route, vm) },
+                    onCompleted = { completion ->
+                        if (nav.isActive(entry) && vm.complete(completion, route.mode, sourceSession)) {
+                            nav.navigate(ResultsRoute(completion.requestId))
+                        }
+                    },
+                )
+            }
         }
     }
 }

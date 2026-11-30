@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
@@ -52,7 +51,7 @@ class DemoSearchFlowTest {
 
         compose.activityRule.scenario.recreate()
         waitForText("Сигнал с далёкой орбиты")
-        compose.onNodeWithText("Это не тот фильм").performClick()
+        compose.onNodeWithText("Уточнить описание").performClick()
         compose.onNode(hasSetTextAction()).assertTextContains("космос", substring = true)
     }
 
@@ -67,6 +66,7 @@ class DemoSearchFlowTest {
         field.performTextInput("a synthetic query without matches")
         compose.onNodeWithText("Найти фильм").performClick()
         waitForText("Ничего не нашли")
+        compose.captureMovieDesign("text-empty")
         compose.onNodeWithText("Уточнить описание").performClick()
         field.assertTextContains("a synthetic query without matches", substring = true)
 
@@ -137,11 +137,10 @@ class DemoSearchFlowTest {
             compose.onNodeWithText("Выбрать видео").performClick()
             waitForText("Найти фильм")
             compose.onNodeWithText("Найти фильм").performClick()
-            waitForText("Вернуться к поиску")
-            val title = compose.onNodeWithText("Ничего не нашли").fetchSemanticsNode().boundsInRoot
-            val viewport = compose.onRoot().fetchSemanticsNode().boundsInRoot
-            assertTrue(title.center.y > viewport.top + viewport.height / 4)
-            compose.onNodeWithText("Вернуться к поиску").performClick()
+            waitForText("Не удалось найти фильм")
+            compose.captureMovieDesign("media-empty")
+            compose.onNodeWithText("Описать словами").assertIsDisplayed()
+            compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
             compose.onNodeWithText("Выбрать видео").assertIsDisplayed()
 
             val services = compose.activity.searchServices

@@ -29,10 +29,11 @@ internal fun ImageScreen(
     onCancel: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier,
+    rejectedLabel: String?,
 ) {
     val title = stringResource(R.string.image_title)
     if (state.error != null) {
-        ImageErrorPage(state, title, onPick, onSearch, onClose, modifier)
+        ImageErrorPage(state, title, onPick, onSearch, onClose, modifier, rejectedLabel)
         return
     }
     if (state.searching) {

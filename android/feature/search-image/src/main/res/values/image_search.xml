@@ -25,11 +25,13 @@
     <string name="image_processing">Ищем фильм по кадру</string>
     <string name="image_progress">%1$d из %2$d байт</string>
     <string name="image_large">Выберите изображение размером до 10 МиБ</string>
-    <string name="image_format">Поддерживаются JPG, JPEG, PNG и WEBP</string>
+    <string name="image_format">Этот формат не подходит</string>
     <string name="image_access">Не удалось открыть изображение. Выберите его снова</string>
     <string name="image_corrupted">Не удалось прочитать изображение. Выберите другой кадр</string>
     <string name="image_offline">Проверьте подключение и повторите поиск</string>
     <string name="image_timeout">Сервер не успел ответить. Попробуйте ещё раз</string>
     <string name="image_unavailable">Поиск временно недоступен. Попробуйте ещё раз</string>
     <string name="image_rate_limit">Слишком много запросов. Повтор станет доступен после паузы</string>
+    <string name="image_formats_error">Нужен JPG, PNG или WEBP до 10 МБ</string>
+    <string name="image_screenshot_hint">Сделайте скриншот этого фото — он сохранится в PNG.</string>
 </resources>

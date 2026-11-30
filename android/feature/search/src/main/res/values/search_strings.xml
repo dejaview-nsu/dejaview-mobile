@@ -10,11 +10,28 @@
         <item quantity="one">%d вариант</item>
         <item quantity="other">Совпадений — %d</item>
     </plurals>
-    <string name="search_movie_found">Найден фильм</string>
+    <string name="search_no_right_match">Нет нужного?</string>
     <string name="search_result_unavailable">Выдача недоступна</string>
     <string name="search_repeat_message">Запустите поиск ещё раз</string>
     <string name="search_return">Вернуться к поиску</string>
     <string name="search_wrong_movie">Это не тот фильм</string>
     <string name="search_refine_description">Уточнить описание</string>
     <string name="search_other_mode">Искать по кадру или звуку</string>
+    <string name="search_empty_description">В описании пока мало деталей. Добавьте то, что запомнилось лучше всего:</string>
+    <string name="search_empty_media">Не удалось найти фильм</string>
+    <string name="search_empty_catalog">В каталоге пока только популярные фильмы — редких и старых может не оказаться. Попробуйте другой способ.</string>
+    <string name="search_try_text">Описать словами</string>
+    <string name="search_try_text_note">Можно без входа</string>
+    <string name="search_try_audio">Искать по звуку из ролика</string>
+    <string name="search_try_audio_note">Если в кадре мем, а за кадром — фильм</string>
+    <string name="search_try_image">Выбрать другой кадр</string>
+    <string name="search_try_image_note">Чётче и без надписей поверх</string>
+    <string name="search_ticket_match">Похоже, это</string>
+    <string name="search_ticket_card">Карточка →</string>
+    <string name="search_open_card">Открыть карточку фильма</string>
+    <string name="search_share">Поделиться</string>
+    <string name="search_try_audio_short">Искать по звуку</string>
+    <string name="search_source_image">По кадру</string>
+    <string name="search_source_video">По видео</string>
+    <string name="search_source_audio">По звуку</string>
 </resources>

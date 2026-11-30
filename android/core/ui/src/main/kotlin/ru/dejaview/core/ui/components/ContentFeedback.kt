@@ -3,6 +3,7 @@ package ru.dejaview.core.ui.components
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -57,13 +60,14 @@ fun ContentFeedback(
     actionText: String = stringResource(kind.action),
     onAction: (() -> Unit)? = null,
     secondaryAction: (@Composable () -> Unit)? = null,
+    artwork: @Composable () -> Unit = { FeedbackIllustration(kind) },
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.large),
     ) {
-        FeedbackIllustration(kind)
+        artwork()
         Text(
             text = title,
             modifier =
@@ -101,10 +105,23 @@ private fun FeedbackIllustration(kind: FeedbackKind) {
         return
     }
 
+    if (kind == FeedbackKind.Offline) {
+        Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.matchParentSize()) {
+                drawCircle(
+                    DejaViewColors.strongBorder,
+                    radius = size.minDimension / 2 - 1.dp.toPx(),
+                    style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))),
+                )
+            }
+            Icon(painterResource(R.drawable.dv_state_offline), null, Modifier.size(52.dp), tint = DejaViewColors.accent)
+        }
+        return
+    }
     val permission = kind == FeedbackKind.Microphone || kind == FeedbackKind.Camera
     val tint = if (kind == FeedbackKind.InvalidFile || permission) DejaViewColors.error else DejaViewColors.accent
     Surface(
-        modifier = Modifier.size(if (kind == FeedbackKind.Offline || permission) 124.dp else FEEDBACK_BADGE_SIZE),
+        modifier = Modifier.size(if (permission) 124.dp else FEEDBACK_BADGE_SIZE),
         shape = DejaViewShapes.pill,
         color = DejaViewColors.surface,
         border = BorderStroke(DejaViewShapes.outlineWidth, DejaViewColors.strongBorder),

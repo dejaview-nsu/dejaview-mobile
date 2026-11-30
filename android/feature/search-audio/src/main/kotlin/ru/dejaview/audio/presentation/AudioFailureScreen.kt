@@ -21,13 +21,13 @@ internal fun AudioFailureScreen(
     val kind =
         when {
             badFile -> FeedbackKind.InvalidFile
-            error is AppError.Offline || error is AppError.Timeout -> FeedbackKind.Offline
+            error is AppError.Offline -> FeedbackKind.Offline
             else -> FeedbackKind.Error
         }
     val replaceFile = badFile || state.draft == null
     SearchStatusPage(
         kind,
-        stringResource(R.string.audio_title),
+        if (kind == FeedbackKind.Error) "" else stringResource(R.string.audio_title),
         onPrimary = if (replaceFile) onPick else onRetry,
         onSecondary = onClose,
         modifier = modifier,
@@ -51,7 +51,8 @@ private fun audioErrorMessage(error: AppError): Int =
         "PLAYBACK" -> R.string.audio_play_error
         else ->
             when (error) {
-                is AppError.Offline, is AppError.Timeout -> R.string.audio_offline
+                is AppError.Offline -> R.string.audio_offline
+                is AppError.Timeout -> R.string.audio_unavailable
                 is AppError.ServiceUnavailable -> R.string.audio_unavailable
                 is AppError.Unauthenticated -> R.string.audio_expired
                 is AppError.InvalidFile, is AppError.Validation -> R.string.audio_invalid

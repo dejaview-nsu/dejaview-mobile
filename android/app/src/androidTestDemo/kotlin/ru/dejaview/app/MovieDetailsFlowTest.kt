@@ -3,6 +3,7 @@ package ru.dejaview.app
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollAction
@@ -16,9 +17,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -87,8 +91,8 @@ class MovieDetailsFlowTest {
         compose.onNodeWithContentDescription("Оценить").performClick()
         compose.onNodeWithContentDescription("9 из 10").performClick()
         compose.captureMovieDesign("rating")
-        click("Сохранить оценку")
-        click("Войти")
+        compose.onNodeWithText("Сохранить оценку").performScrollTo().performClick()
+        compose.onNodeWithText("Войти").performScrollTo().performClick()
         login()
         awaitDescription("Ваша оценка 9 из 10")
         compose.onNodeWithText("Просмотрено").assertIsNotSelected()
@@ -116,14 +120,47 @@ class MovieDetailsFlowTest {
         compose.onNodeWithText("Все отзывы").performScrollTo().performClick()
         await("Отзывы · $TITLE")
         compose.captureMovieDesign("reviews")
+        val sortLabelLayout = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText("Сначала лучшие").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(sortLabelLayout) }
+        assertTrue(sortLabelLayout.single().lineCount <= 2)
         click("Сортировка")
         click("Сначала новые")
         await("Тихая фантастика про первый контакт")
         back()
         compose.onNodeWithText("Написать").performScrollTo().performClick()
         await("Отзыв · $TITLE")
-        compose.onNodeWithContentDescription("Текст отзыва").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Текст отзыва").performScrollTo().assertIsDisplayed()
         compose.captureMovieDesign("editor")
+    }
+
+    @Test
+    fun signedInViewerPublishesEditsAndDeletesAReview() {
+        click("Войти")
+        login()
+        awaitDescription("История поиска")
+        search()
+        click(TITLE)
+        await("Написать")
+        compose.onNodeWithText("Написать").performScrollTo().performClick()
+        val publish = compose.onNodeWithText("Опубликовать")
+        publish.assertIsNotEnabled()
+        compose.captureMovieDesign("editor-auth")
+        compose.onNodeWithText("Рекомендую").performScrollTo().performClick()
+        val headline = compose.onNodeWithContentDescription("Заголовок · необязательно")
+        headline.performScrollTo().performTextInput("Тестовый отзыв")
+        compose.onNodeWithContentDescription("Текст отзыва").performScrollTo().performTextInput("Тестовое описание фильма. ".repeat(14))
+        publish.assertIsEnabled().performClick()
+        await("Ваш отзыв")
+        compose.captureMovieDesign("reviews-auth")
+        compose.onNodeWithText("Тестовый отзыв").assertIsDisplayed()
+
+        click("Изменить")
+        headline.performScrollTo().performTextClearance()
+        headline.performTextInput("Обновлённый отзыв")
+        publish.performClick()
+        await("Обновлённый отзыв")
+        click("Удалить")
+        compose.onNodeWithText("Ваш отзыв").assertDoesNotExist()
     }
 
     private fun search() {
