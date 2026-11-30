@@ -5,7 +5,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -13,6 +16,7 @@ import androidx.navigation.NavHostController
 import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.model.MovieId
 import ru.dejaview.model.SearchCompletion
+import ru.dejaview.model.SearchMode
 import ru.dejaview.navigation.LoginRoute
 import ru.dejaview.navigation.MovieRoute
 import ru.dejaview.navigation.PendingAction
@@ -84,13 +88,18 @@ internal fun SearchResultsDestination(
         val result by produceState<RestoredResult?>(initialValue = null) {
             value = RestoredResult(vm.result(route.requestId))
         }
+        val completion = result?.completion
+        var dismissedMatch by rememberSaveable(route.requestId) { mutableStateOf(false) }
+        BackHandler(enabled = dismissedMatch) { dismissedMatch = false }
         SearchResultsScreen(
-            completion = result?.completion,
+            completion = completion,
             restoring = result == null,
             onReturn = {
                 if (nav.isActive(entry)) {
                     if (nav.previousBackStackEntry?.destination?.hasRoute<SearchRoute>() == true) {
                         nav.popBackStack()
+                    } else if (completion?.mode == SearchMode.TEXT) {
+                        nav.openSearch(SearchRoute(SearchMode.TEXT, route.requestId), vm)
                     } else {
                         nav.popBackStack<SearchHomeRoute>(inclusive = false)
                     }
@@ -103,6 +112,8 @@ internal fun SearchResultsDestination(
                 if (nav.isActive(entry)) nav.popBackStack<SearchHomeRoute>(inclusive = false)
             },
             onSearchMode = { mode -> if (nav.isActive(entry)) nav.openSearch(SearchRoute(mode), vm) },
+            dismissedMatch = dismissedMatch,
+            onRejectMatch = { dismissedMatch = true },
             watchlist = watchlist,
         )
     }
