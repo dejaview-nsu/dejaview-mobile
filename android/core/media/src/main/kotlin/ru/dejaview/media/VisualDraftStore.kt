@@ -89,7 +89,7 @@ class VisualDraftStore(
             val input = context.contentResolver.openInputStream(uri) ?: return invalid("FILE_ACCESS")
             val size =
                 input.use { source ->
-                    file.outputStream().use { target -> copyWithinLimit(source, target, kind.byteLimit) }
+                    file.outputStream().use { target -> source.copyWithinLimit(target, kind.byteLimit) }
                 } ?: return invalid("FILE_TOO_LARGE")
             if (size == 0L) return invalid("FILE_CORRUPTED")
             val (mime, duration) =
