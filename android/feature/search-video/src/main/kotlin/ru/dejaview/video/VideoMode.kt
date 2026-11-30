@@ -1,8 +1,8 @@
 package ru.dejaview.video
 
 import android.net.Uri
-import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,8 +14,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -43,9 +43,9 @@ import ru.dejaview.contracts.AppResult
 import ru.dejaview.contracts.media.PreparedMedia
 import ru.dejaview.contracts.session.SessionReader
 import ru.dejaview.contracts.session.SessionState
+import ru.dejaview.core.ui.components.PrimaryButton
 import ru.dejaview.core.ui.components.ScreenHeader
 import ru.dejaview.core.ui.components.ScreenLayout
-import ru.dejaview.core.ui.components.PrimaryButton
 import ru.dejaview.core.ui.components.SearchLoadingScreen
 import ru.dejaview.core.ui.components.SecondaryButton
 import ru.dejaview.feature.searchvideo.R
@@ -201,18 +201,20 @@ internal class VideoMode
                 SearchLoadingScreen(
                     onCancel = model::cancel,
                     modifier = modifier,
-                    title = stringResource(
-                        when {
-                            media == null -> R.string.video_importing
-                            uploading -> R.string.video_sending
-                            else -> CoreR.string.dv_loading
-                        },
-                    ),
+                    title =
+                        stringResource(
+                            when {
+                                media == null -> R.string.video_importing
+                                uploading -> R.string.video_sending
+                                else -> CoreR.string.dv_loading
+                            },
+                        ),
                     uploadLabel = media?.let { stringResource(R.string.video_uploading) },
                     progress = media?.takeIf { uploading }?.let { (state.sent.toFloat() / it.byteCount).coerceIn(0f, 1f) },
-                    detail = media?.takeIf { uploading }?.let {
-                        stringResource(R.string.video_upload_size, state.sent / BYTES_PER_MB, it.byteCount / BYTES_PER_MB)
-                    },
+                    detail =
+                        media?.takeIf { uploading }?.let {
+                            stringResource(R.string.video_upload_size, state.sent / BYTES_PER_MB, it.byteCount / BYTES_PER_MB)
+                        },
                 )
                 return
             }

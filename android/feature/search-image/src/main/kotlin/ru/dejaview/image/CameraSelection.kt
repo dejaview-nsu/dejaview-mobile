@@ -18,10 +18,17 @@ import ru.dejaview.feature.searchimage.R
 import ru.dejaview.image.presentation.ImageViewModel
 import java.io.IOException
 
-internal data class CameraSelection(val denied: Boolean, val open: () -> Unit, val clearDenial: () -> Unit)
+internal data class CameraSelection(
+    val denied: Boolean,
+    val open: () -> Unit,
+    val clearDenial: () -> Unit,
+)
 
 @Composable
-internal fun rememberCameraSelection(model: ImageViewModel, onCancelled: () -> Unit): CameraSelection {
+internal fun rememberCameraSelection(
+    model: ImageViewModel,
+    onCancelled: () -> Unit,
+): CameraSelection {
     val context = LocalContext.current
     val capture = remember(context) { ImageCapture(context) }
     var denied by rememberSaveable { mutableStateOf(false) }
@@ -79,4 +86,3 @@ internal fun rememberCameraSelection(model: ImageViewModel, onCancelled: () -> U
         clearDenial = { denied = false },
     )
 }
-

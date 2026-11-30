@@ -34,6 +34,11 @@ internal fun ImagePreview(uri: Uri) {
         model = request,
         contentDescription = stringResource(R.string.image_preview),
         contentScale = ContentScale.Fit,
-        modifier = Modifier.fillMaxWidth().aspectRatio(372f / 400f).clip(DejaViewShapes.card).background(DejaViewColors.surface),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(372f / 400f)
+                .clip(DejaViewShapes.card)
+                .background(DejaViewColors.surface),
     )
 }
