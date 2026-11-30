@@ -15,4 +15,6 @@ internal data class ProfileDetails(
 
 internal interface ProfileData {
     suspend fun details(): AppResult<ProfileDetails>
+
+    suspend fun films(collection: ProfileCollection, sort: ProfileSort, page: Int): AppResult<ProfileFilmPage>
 }

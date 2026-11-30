@@ -15,8 +15,11 @@ import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
 import ru.dejaview.contracts.session.SessionCookieStore
 import ru.dejaview.network.BackendClient
+import ru.dejaview.profile.ProfileCollection
 import ru.dejaview.profile.ProfileData
 import ru.dejaview.profile.ProfileDetails
+import ru.dejaview.profile.ProfileFilmPage
+import ru.dejaview.profile.ProfileSort
 import java.time.Instant
 import java.time.format.DateTimeParseException
 import javax.inject.Inject
@@ -44,6 +47,23 @@ internal class BackendProfileData
                     AppResult.Failure(AppError.Unknown("INVALID_RESPONSE"))
                 }
             }
+
+        override suspend fun films(
+            collection: ProfileCollection,
+            sort: ProfileSort,
+            page: Int,
+        ): AppResult<ProfileFilmPage> {
+            val path = "users/me/${collection.name.lowercase()}?sort=${sort.name.lowercase()}&page=$page"
+            val response = client.sendProtected(path, null, cookies)
+            val error = response.error
+            if (error != null) return AppResult.Failure(error)
+            val result = response.body?.let { profileFilmPage(it, collection, page) }
+            return if (response.status == 200 && result != null) {
+                AppResult.Success(result)
+            } else {
+                AppResult.Failure(AppError.Unknown("INVALID_RESPONSE"))
+            }
+        }
     }
 
 internal fun profileDetails(body: JsonObject, watchlistCount: Long?): ProfileDetails? {
