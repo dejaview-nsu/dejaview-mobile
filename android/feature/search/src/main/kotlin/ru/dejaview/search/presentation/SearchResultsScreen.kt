@@ -1,5 +1,6 @@
 package ru.dejaview.search.presentation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -16,6 +17,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -64,12 +69,21 @@ fun SearchResultsScreen(
         )
         return
     }
-    if (completion.results.isEmpty()) {
+    var dismissedMatch by rememberSaveable(completion.requestId) { mutableStateOf(false) }
+    BackHandler(enabled = dismissedMatch) { dismissedMatch = false }
+    if (completion.results.isEmpty() || dismissedMatch) {
         EmptySearchResults(completion, onReturn, onChooseMode, onSearchMode)
         return
     }
     if (completion.mode != SearchMode.TEXT) {
-        MediaMatch(completion, onChooseMode, onReturn, { onSearchMode(SearchMode.AUDIO) }, onMovie, watchlist)
+        MediaMatch(
+            completion,
+            onClose = onChooseMode,
+            onReject = { dismissedMatch = true },
+            onAudioSearch = { onSearchMode(SearchMode.AUDIO) },
+            onMovie = onMovie,
+            watchlist = watchlist,
+        )
         return
     }
     val count = completion.results.size

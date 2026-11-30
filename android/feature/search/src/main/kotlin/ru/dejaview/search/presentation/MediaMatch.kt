@@ -28,7 +28,7 @@ import ru.dejaview.core.ui.R as CoreR
 internal fun MediaMatch(
     completion: SearchCompletion,
     onClose: () -> Unit,
-    onReturn: () -> Unit,
+    onReject: () -> Unit,
     onAudioSearch: () -> Unit,
     onMovie: (Long) -> Unit,
     watchlist: (@Composable (Long, Boolean) -> Unit)?,
@@ -51,7 +51,7 @@ internal fun MediaMatch(
             watchlist?.invoke(match.movieId, true)
             SecondaryButton(stringResource(R.string.search_open_card), { onMovie(match.movieId) }, Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onReturn, modifier = Modifier.weight(1f)) {
+                TextButton(onClick = onReject, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.search_wrong_movie), style = DejaViewType.bodySmallMedium, textAlign = TextAlign.Center)
                 }
                 TextButton(onClick = onAudioSearch, modifier = Modifier.weight(1f)) {
