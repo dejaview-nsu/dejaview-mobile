@@ -5,14 +5,6 @@
     <string name="library_in_watchlist">В списке</string>
     <string name="library_watched">Просмотрено</string>
     <string name="library_tab_count">%1$s · %2$d</string>
-    <string name="library_sort">Сортировка ⌄</string>
-    <string name="library_sort_title">Сортировка</string>
-    <string name="library_newest">Сначала новые</string>
-    <string name="library_oldest">Сначала старые</string>
-    <string name="library_title_asc">По названию, А–Я</string>
-    <string name="library_title_desc">По названию, Я–А</string>
-    <string name="library_best">По оценке: сначала лучшие</string>
-    <string name="library_worst">По оценке: сначала худшие</string>
     <string name="library_empty">Список пока пуст</string>
     <string name="library_empty_watched">Пока ничего не просмотрено</string>
     <string name="library_empty_watched_message">Отметьте фильм как просмотренный — он появится здесь.</string>
