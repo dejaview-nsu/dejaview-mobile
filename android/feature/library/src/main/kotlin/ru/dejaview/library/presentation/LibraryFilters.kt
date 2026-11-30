@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import ru.dejaview.core.ui.components.DejaViewSheet
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewShapes
 import ru.dejaview.core.ui.theme.DejaViewSpacing
@@ -68,19 +71,42 @@ internal fun ListSortMenu(
     onSort: (LibrarySort) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    Box {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            stringResource(sort.label),
+            Modifier.weight(1f),
+            color = DejaViewColors.mutedText,
+            style = DejaViewType.bodySmall,
+        )
         TextButton(onClick = { expanded = true }) {
-            Text(stringResource(R.string.library_sort_current, stringResource(sort.label)))
+            Text(stringResource(R.string.library_sort), textAlign = TextAlign.End, style = DejaViewType.bodySmallMedium)
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+    }
+    if (expanded) {
+        DejaViewSheet(onClose = { expanded = false }) {
+            Text(stringResource(R.string.library_sort_title), style = DejaViewType.subheading)
             for (option in LibrarySort.entries) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(option.label)) },
-                    onClick = {
-                        expanded = false
-                        onSort(option)
-                    },
-                )
+                if (option != LibrarySort.entries.first()) HorizontalDivider(color = DejaViewColors.elevated)
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        .selectable(sort == option, role = Role.RadioButton, onClick = {
+                            expanded = false
+                            onSort(option)
+                        }).padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(
+                        selected = sort == option,
+                        onClick = null,
+                        colors = RadioButtonDefaults.colors(unselectedColor = DejaViewColors.strongBorder),
+                    )
+                    Text(stringResource(option.label), style = DejaViewType.body)
+                }
             }
         }
     }
