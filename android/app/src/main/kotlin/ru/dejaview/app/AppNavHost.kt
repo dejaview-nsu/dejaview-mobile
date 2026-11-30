@@ -25,6 +25,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import ru.dejaview.contracts.session.SessionController
 import ru.dejaview.contracts.session.SessionState
+import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewSpacing
 import ru.dejaview.history.HistoryScreen
 import ru.dejaview.library.LibraryFeature
@@ -63,6 +64,7 @@ internal fun AppNavHost(
     val notice by actions.notice.collectAsStateWithLifecycle()
     val edits = library?.let { viewModel { it.createEdits() } }
     val destination = navController.currentBackStackEntryAsState().value?.destination
+    val accessScreen = destination?.hasRoute<SearchAccessRoute>() == true
     val accountScreen =
         destination?.let {
             it.hasRoute<OpeningRoute>() || it.hasRoute<OnboardingRoute>() ||
@@ -77,6 +79,7 @@ internal fun AppNavHost(
         }
     }
     Scaffold(
+        containerColor = if (accessScreen) DejaViewColors.scrim else DejaViewColors.background,
         bottomBar = {
             if (destination?.hasRoute<SearchHomeRoute>() == true) {
                 SearchHomeBar(
@@ -91,7 +94,7 @@ internal fun AppNavHost(
                 .fillMaxSize()
                 .padding(insets)
                 .consumeWindowInsets(insets)
-                .padding(horizontal = if (destination?.hasRoute<OpeningRoute>() != false) 0.dp else DejaViewSpacing.screen),
+                .padding(horizontal = if (accessScreen || destination?.hasRoute<OpeningRoute>() != false) 0.dp else DejaViewSpacing.screen),
         ) {
             val badge = stringResource(R.string.demo_badge)
             if (!accountScreen && badge.isNotEmpty()) Text(badge)

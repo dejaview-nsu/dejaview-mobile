@@ -21,7 +21,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ru.dejaview.core.ui.components.DejaViewMark
 import ru.dejaview.core.ui.components.PrimaryButton
 import ru.dejaview.core.ui.components.SearchModeSelector
@@ -52,9 +56,20 @@ internal fun SearchHome(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.small)) {
-                DejaViewMark(Modifier.size(26.dp))
-                Text(stringResource(R.string.app_name), style = DejaViewType.title)
+            Row(
+                Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.small),
+            ) {
+                DejaViewMark(Modifier.size(32.dp))
+                val name = stringResource(R.string.app_name)
+                Text(
+                    buildAnnotatedString {
+                        append(name.substringBefore("View"))
+                        if (name.endsWith("View")) withStyle(SpanStyle(color = DejaViewColors.accent)) { append("View") }
+                    },
+                    style = DejaViewType.display.copy(fontSize = 18.sp, lineHeight = 24.sp),
+                )
             }
             if (guest) {
                 TextButton(onClick = onLogin) { Text(stringResource(R.string.search_login)) }
@@ -67,7 +82,7 @@ internal fun SearchHome(
         Text(
             stringResource(R.string.search_home_heading),
             modifier = Modifier.semantics { heading() },
-            style = DejaViewType.heading,
+            style = DejaViewType.display.copy(fontSize = 28.sp, lineHeight = 34.sp),
         )
         SearchModeSelector(
             selectedMode = SearchMode.TEXT,
@@ -75,7 +90,7 @@ internal fun SearchHome(
             accessLabel = if (guest) stringResource(R.string.search_mode_sign_in_badge) else null,
             subtitles =
                 mapOf(
-                    SearchMode.TEXT to stringResource(if (guest) R.string.search_text_guest else R.string.search_text_hint),
+                    SearchMode.TEXT to stringResource(R.string.search_text_guest),
                     SearchMode.IMAGE to stringResource(R.string.search_image_hint),
                     SearchMode.VIDEO to stringResource(R.string.search_video_hint),
                     SearchMode.AUDIO to stringResource(R.string.search_audio_hint),

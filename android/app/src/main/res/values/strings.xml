@@ -6,7 +6,7 @@
     <string name="search_access_image">Поиск по кадру доступен после входа</string>
     <string name="search_access_video">Поиск по видео доступен после входа</string>
     <string name="search_access_audio">Поиск по звуку доступен после входа</string>
-    <string name="search_access_detail">Войдите или создайте аккаунт, чтобы продолжить поиск.</string>
+    <string name="search_access_detail">Войдите или создайте аккаунт — это бесплатно.</string>
     <string name="search_access_guest">Описать словами без входа</string>
     <string name="search_access_register">Создать аккаунт</string>
     <string name="search_mode_sign_in_badge">Вход</string>
@@ -40,10 +40,9 @@
     <string name="search_home_heading">Найди фильм по обрывку памяти</string>
     <string name="search_login">Войти</string>
     <string name="search_text_guest">Можно без входа</string>
-    <string name="search_text_hint">Опишите сцену или сюжет</string>
     <string name="search_image_hint">Скриншот или фото экрана</string>
     <string name="search_video_hint">Фрагмент до 30 секунд</string>
-    <string name="search_audio_hint">Саундтрек или реплика, 10 секунд</string>
+    <string name="search_audio_hint">Саундтрек или реплика, 10 с</string>
     <string name="onboarding_search">Начать поиск</string>
     <string name="onboarding_account">Войти или создать аккаунт</string>
 </resources>

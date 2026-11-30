@@ -18,7 +18,7 @@ internal fun SearchHomeBar(
     onLibrary: () -> Unit,
     onProfile: () -> Unit,
 ) {
-    NavigationBar(containerColor = DejaViewColors.surface) {
+    NavigationBar(containerColor = DejaViewColors.navigation) {
         val colors =
             NavigationBarItemDefaults.colors(
                 selectedIconColor = DejaViewColors.accent,
