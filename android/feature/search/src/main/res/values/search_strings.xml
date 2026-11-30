@@ -17,4 +17,13 @@
     <string name="search_wrong_movie">Это не тот фильм</string>
     <string name="search_refine_description">Уточнить описание</string>
     <string name="search_other_mode">Искать по кадру или звуку</string>
+    <string name="search_empty_description">В описании пока мало деталей. Добавьте то, что запомнилось лучше всего:</string>
+    <string name="search_empty_media">Не удалось найти фильм</string>
+    <string name="search_empty_catalog">В каталоге пока только популярные фильмы — редких и старых может не оказаться. Попробуйте другой способ.</string>
+    <string name="search_try_text">Описать словами</string>
+    <string name="search_try_text_note">Можно без входа</string>
+    <string name="search_try_audio">Искать по звуку из ролика</string>
+    <string name="search_try_audio_note">Если в кадре мем, а за кадром — фильм</string>
+    <string name="search_try_image">Выбрать другой кадр</string>
+    <string name="search_try_image_note">Чётче и без надписей поверх</string>
 </resources>
