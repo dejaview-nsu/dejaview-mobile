@@ -75,7 +75,7 @@ class SearchViewModel(
 
     private fun updateResultScope(scope: String?) {
         if (scope != resultScope) {
-            results.clear()
+            if (resultScope != null) results.clear()
             resultScope = scope
         }
     }

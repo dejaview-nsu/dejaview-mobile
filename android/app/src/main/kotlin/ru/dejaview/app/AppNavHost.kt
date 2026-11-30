@@ -33,6 +33,7 @@ import ru.dejaview.library.LibraryFeature
 import ru.dejaview.library.presentation.LibraryEditFeedback
 import ru.dejaview.model.MovieList
 import ru.dejaview.model.SearchMode
+import ru.dejaview.movies.MovieFeature
 import ru.dejaview.navigation.AccountLinkRoute
 import ru.dejaview.navigation.HistoryRoute
 import ru.dejaview.navigation.LibraryRoute
@@ -60,11 +61,13 @@ internal fun AppNavHost(
     accountLink: AccountLink? = null,
     onLinkClosed: (AccountLink) -> Unit = {},
     library: LibraryFeature? = null,
+    movies: MovieFeature? = null,
 ) {
     val actions = viewModel<SessionActions> { SessionActions(controller) }
     val notice by actions.notice.collectAsStateWithLifecycle()
     val edits = library?.let { viewModel { it.createEdits() } }
     val destination = navController.currentBackStackEntryAsState().value?.destination
+    val fullBleedMovie = movies != null && edits != null && destination?.hasRoute<MovieRoute>() == true
     val accessScreen = destination?.hasRoute<SearchAccessRoute>() == true
     val accountScreen =
         destination?.let {
@@ -91,20 +94,33 @@ internal fun AppNavHost(
         },
     ) { insets ->
         Column(
-            Modifier
-                .fillMaxSize()
-                .padding(insets)
-                .consumeWindowInsets(insets)
-                .padding(horizontal = if (accessScreen || destination?.hasRoute<OpeningRoute>() != false) 0.dp else DejaViewSpacing.screen),
+            if (fullBleedMovie) {
+                Modifier.fillMaxSize()
+            } else {
+                Modifier
+                    .fillMaxSize()
+                    .padding(insets)
+                    .consumeWindowInsets(insets)
+                    .padding(
+                        horizontal =
+                            if (accessScreen ||
+                                destination?.hasRoute<OpeningRoute>() != false
+                            ) {
+                                0.dp
+                            } else {
+                                DejaViewSpacing.screen
+                            },
+                    )
+            },
         ) {
             val badge = stringResource(R.string.demo_badge)
-            if (!accountScreen && badge.isNotEmpty()) Text(badge)
+            if (!accountScreen && !fullBleedMovie && badge.isNotEmpty()) Text(badge)
 
             notice?.let {
                 Text(stringResource(it))
                 TextButton(onClick = actions::dismiss) { Text(stringResource(R.string.notice_close)) }
             }
-            if (edits != null) LibraryEditFeedback(edits)
+            if (!fullBleedMovie && edits != null) LibraryEditFeedback(edits)
             NavHost(navController = navController, startDestination = OpeningRoute) {
                 composable<OpeningRoute> { entry ->
                     OpeningSplash {
@@ -199,14 +215,23 @@ internal fun AppNavHost(
                 }
                 composable<MovieRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
-                    Column {
-                        Text(stringResource(R.string.movie_placeholder))
-                        if (library != null && edits != null) {
-                            val onLogin: (PendingAction) -> Unit = { action ->
-                                if (navController.isActive(entry)) navController.navigate(LoginRoute(vm.requestLogin(action)))
+                    if (movies == null || edits == null) {
+                        Column {
+                            Text(stringResource(R.string.movie_placeholder))
+                            if (library != null && edits != null) {
+                                val onLogin: (PendingAction) -> Unit = { action ->
+                                    if (navController.isActive(entry)) navController.navigate(LoginRoute(vm.requestLogin(action)))
+                                }
+                                library.DetailActions(
+                                    entry.toRoute<MovieRoute>().movieId,
+                                    edits,
+                                    onRatingLogin = onLogin,
+                                    onLogin = onLogin,
+                                )
                             }
-                            library.DetailActions(entry.toRoute<MovieRoute>().movieId, edits, onRatingLogin = onLogin, onLogin = onLogin)
                         }
+                    } else {
+                        MovieDetailsDestination(navController, entry, vm, movies, edits, searchServices.login != null)
                     }
                 }
                 composable<LoginRoute> { entry ->
@@ -218,7 +243,12 @@ internal fun AppNavHost(
                         vm,
                         searchServices,
                         onMembership = { edits?.apply(it) },
-                        onRating = { edits?.apply(it) },
+                        onRating = { action ->
+                            val current = navController.currentBackStackEntry
+                            if (current == null || movies?.resumeRatingIfCurrent(current, action) != true) {
+                                edits?.apply(action)
+                            }
+                        },
                     )
                 }
                 composable<RegistrationRoute> { entry ->

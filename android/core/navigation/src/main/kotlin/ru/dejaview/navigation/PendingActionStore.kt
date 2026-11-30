@@ -20,6 +20,7 @@ sealed interface PendingAction {
     data class SetRating(
         val movieId: MovieId,
         val rating: Int?,
+        val markWatched: Boolean = false,
     ) : PendingAction
 }
 

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -104,23 +105,24 @@ class DemoSearchFlowTest {
         compose.onNodeWithText("Найти фильм").performClick()
         waitForText("Сигнал с далёкой орбиты")
         compose.onNodeWithText("Сигнал с далёкой орбиты").performClick()
-        compose.onNodeWithText("Оценить фильм").performClick()
-        compose.onNodeWithText("1").performClick()
-        compose.onNodeWithText("Сохранить").performClick()
+        compose.waitUntil(8000) { compose.onAllNodesWithContentDescription("Оценить").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Оценить").performClick()
+        compose.onNodeWithContentDescription("1 из 10").performClick()
+        compose.onNodeWithText("Сохранить оценку").performClick()
+        compose.onNodeWithText("Войти").performClick()
         compose.onNodeWithContentDescription("Почта или имя пользователя").performTextInput("viewer")
         compose.onNodeWithContentDescription("Пароль").performTextInput("x")
         compose.onNodeWithText("Войти").performClick()
-        waitForText("Моя оценка: 1 из 10")
+        compose.waitUntil(8000) { compose.onAllNodesWithContentDescription("Ваша оценка 1 из 10").fetchSemanticsNodes().isNotEmpty() }
 
-        compose.onNodeWithText("Моя оценка: 1 из 10").performClick()
-        compose.onNodeWithText("10").performClick()
-        compose.onNodeWithText("Сохранить").performClick()
-        waitForText("Моя оценка: 10 из 10")
+        compose.onNodeWithText("Изменить").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("10 из 10").performClick()
+        compose.onNodeWithText("Сохранить оценку").performClick()
+        compose.waitUntil(8000) { compose.onAllNodesWithContentDescription("Ваша оценка 10 из 10").fetchSemanticsNodes().isNotEmpty() }
 
-        compose.onNodeWithText("Моя оценка: 10 из 10").performClick()
-        compose.onNodeWithText("Удалить оценку").performClick()
-        waitForText("Оценка удалена")
-        compose.onNodeWithText("Оценить фильм").assertIsDisplayed()
+        compose.onNodeWithText("Изменить").performScrollTo().performClick()
+        compose.onNodeWithText("Удалить оценку").performScrollTo().performClick()
+        waitForText("Вы ещё не оценили фильм")
     }
 
     @Test

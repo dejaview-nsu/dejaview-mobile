@@ -65,6 +65,24 @@ class BackendLibrarySourceTest {
         }
 
     @Test
+    fun usesTheScoreFieldAndProtectedRatingMutationRoutes() =
+        runBlocking {
+            for ((rating, method) in listOf(9 to "PUT", null to "DELETE")) {
+                server.enqueue(MockResponse().setResponseCode(204))
+                assertEquals(AppResult.Success(Unit), source.setRating(ACCOUNT, 7, rating))
+                val request = server.takeRequest()
+                assertEquals("/api/v1/movies/7/rating", request.path)
+                assertEquals(method, request.method)
+                assertEquals("dv_session=sample", request.getHeader("Cookie"))
+                assertEquals(if (rating == null) "" else """{"score":9}""", request.body.readUtf8())
+            }
+            server.enqueue(MockResponse().setResponseCode(404).setBody("""{"code":"MOVIE_NOT_FOUND"}"""))
+            assertEquals(AppResult.Failure(AppError.NotFound("MOVIE_NOT_FOUND")), source.setRating(ACCOUNT, 7, 2))
+            server.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
+            assertEquals(AppResult.Failure(AppError.Unknown("INVALID_RESPONSE")), source.setRating(ACCOUNT, 7, null))
+        }
+
+    @Test
     fun doesNotSendADesiredValueWithAnotherAccountsCookie() =
         runBlocking {
             fixture.onCookie = {

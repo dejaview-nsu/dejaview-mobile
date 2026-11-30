@@ -51,6 +51,22 @@ class SearchCompletionTest {
         }
 
     @Test
+    fun retainsGuestResultsAfterSignInAndClearsThemOnTheNextAccount() =
+        runTest {
+            val session = TestSession()
+            val history = TestHistory()
+            val vm = SearchViewModel(session, history)
+            val result = syntheticCompletion()
+            assertTrue(vm.complete(result, SearchMode.TEXT, SessionState.Guest))
+            runCurrent()
+            session.state.value = signedIn()
+            assertEquals(result, vm.result(result.requestId))
+            session.state.value = signedIn("another-scope")
+            assertNull(vm.result(result.requestId))
+            assertEquals(listOf(null to result), history.writes)
+        }
+
+    @Test
     fun restoresFromCurrentAccountHistoryOrOffersRetry() =
         runTest {
             val owner = signedIn()

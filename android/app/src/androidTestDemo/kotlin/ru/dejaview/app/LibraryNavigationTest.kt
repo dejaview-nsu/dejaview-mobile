@@ -40,6 +40,10 @@ class LibraryNavigationTest {
         click("Просмотрено")
         await("Мои фильмы")
         compose.onNodeWithText("Сигнал с далёкой орбиты").assertIsDisplayed()
+        click("Сигнал с далёкой орбиты")
+        await("Signal from a Distant Orbit · 2024 · 12+ · 1 ч 52 мин")
+        back()
+        compose.onNodeWithText("Сигнал с далёкой орбиты").assertIsDisplayed()
         click("Отменить")
         compose.waitUntil(5000) { compose.onAllNodesWithText("Сигнал с далёкой орбиты").fetchSemanticsNodes().isEmpty() }
     }

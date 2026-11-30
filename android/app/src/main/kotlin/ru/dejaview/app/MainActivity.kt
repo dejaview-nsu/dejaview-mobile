@@ -13,6 +13,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ru.dejaview.core.ui.theme.DejaViewTheme
 import ru.dejaview.library.LibraryFeature
 import ru.dejaview.model.SearchMode
+import ru.dejaview.movies.MovieFeature
 import ru.dejaview.search.api.SearchModalityUi
 import javax.inject.Inject
 
@@ -27,6 +28,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var sessions: SessionServices
 
     @Inject lateinit var library: LibraryFeature
+
+    @Inject lateinit var movies: MovieFeature
 
     private val pendingAccountLink by viewModels<PendingAccountLink>()
 
@@ -51,6 +54,7 @@ class MainActivity : ComponentActivity() {
                     accountLink = pendingAccountLink.link.value,
                     onLinkClosed = { if (pendingAccountLink.link.value === it) pendingAccountLink.link.value = null },
                     library = library,
+                    movies = movies,
                 )
             }
         }

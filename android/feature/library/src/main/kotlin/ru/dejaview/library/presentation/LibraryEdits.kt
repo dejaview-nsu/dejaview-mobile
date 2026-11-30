@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
@@ -30,6 +32,7 @@ class LibraryEdits internal constructor(
 ) : ViewModel() {
     private val mutable = MutableStateFlow(LibraryEditState())
     internal val state = mutable.asStateFlow()
+    val busy = state.map { it.busy }.distinctUntilChanged()
     private var job: Job? = null
     private var ownerScope: String? = null
 
