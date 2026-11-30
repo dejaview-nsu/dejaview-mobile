@@ -22,9 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import ru.dejaview.core.ui.R
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewType
-import ru.dejaview.core.ui.R
 
 @Composable
 fun <T> DejaViewSortMenu(
@@ -55,11 +55,14 @@ fun <T> DejaViewSortMenu(
             for (option in options) {
                 if (option != options.first()) HorizontalDivider(color = DejaViewColors.elevated)
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
                         .selectable(sort == option, role = Role.RadioButton, onClick = {
                             expanded = false
                             onSort(option)
-                        }).padding(vertical = 8.dp),
+                        })
+                        .padding(vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
