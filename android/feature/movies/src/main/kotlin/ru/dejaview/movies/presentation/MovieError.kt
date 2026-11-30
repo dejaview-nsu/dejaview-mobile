@@ -77,7 +77,7 @@ internal fun MovieError(
         ) {
             MoviePill(
                 stringResource(R.string.movie_detail_retry),
-                R.drawable.movie_retry,
+                ru.dejaview.core.ui.R.drawable.dv_retry,
                 onRetry,
                 Modifier.fillMaxWidth(),
                 primary = true,

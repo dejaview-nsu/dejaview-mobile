@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import ru.dejaview.core.ui.R
@@ -27,17 +28,24 @@ fun SearchStatusPage(
     intro: (@Composable () -> Unit)? = null,
     details: (@Composable () -> Unit)? = null,
     formats: String? = null,
+    close: Boolean = kind != FeedbackKind.Empty,
 ) {
     ScreenLayout(
         modifier,
         header = {
             Column {
-                ScreenHeader(header, onBack, close = kind != FeedbackKind.Empty)
+                ScreenHeader(header, onBack, close = close)
                 intro?.invoke()
             }
         },
         actions = {
-            PrimaryButton(primary, onPrimary, Modifier.fillMaxWidth(), enabled = primaryEnabled)
+            PrimaryButton(
+                primary,
+                onPrimary,
+                Modifier.fillMaxWidth(),
+                enabled = primaryEnabled,
+                icon = if (primary == stringResource(R.string.dv_retry)) painterResource(R.drawable.dv_retry) else null,
+            )
             SecondaryButton(secondary, onSecondary, Modifier.fillMaxWidth())
             formats?.let {
                 Text(
