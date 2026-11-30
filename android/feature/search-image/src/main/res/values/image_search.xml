@@ -9,6 +9,9 @@
     <string name="image_clipboard">Вставить из буфера</string>
     <string name="image_clipboard_hint">Скопированная картинка</string>
     <string name="image_source_cancel">Отмена</string>
+    <string name="image_camera_unavailable">Не удалось открыть камеру</string>
+    <string name="image_pick_gallery">Выбрать из галереи</string>
+    <string name="image_formats">JPG, PNG или WEBP — до 10 МБ</string>
     <string name="image_pick">Выбрать изображение</string>
     <string name="image_replace">Заменить</string>
     <string name="image_submit">Найти фильм</string>
