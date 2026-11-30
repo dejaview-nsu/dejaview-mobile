@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -125,9 +126,21 @@ internal fun AppNavHost(
                 composable<SearchHomeRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
                     val session by vm.session.collectAsStateWithLifecycle()
+                    val scope = (session as? SessionState.Authenticated)?.accountScope
+                    val onHistory: () -> Unit = { if (navController.isActive(entry)) navController.navigate(HistoryRoute) }
                     SearchHome(
                         guest = session == SessionState.Guest || session == SessionState.Expired,
-                        onHistory = { if (navController.isActive(entry)) navController.navigate(HistoryRoute) },
+                        onHistory = onHistory,
+                        recent = {
+                            if (scope != null) {
+                                key(scope) {
+                                    val entries by remember(vm, scope) { vm.recent(scope) }.collectAsStateWithLifecycle(emptyList())
+                                    SearchRecent(entries, onHistory) { completion ->
+                                        if (navController.isActive(entry)) navController.navigate(ResultsRoute(completion.requestId))
+                                    }
+                                }
+                            }
+                        },
                         onRegister =
                             searchServices.login?.let {
                                 {

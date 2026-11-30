@@ -45,6 +45,7 @@ internal fun SearchHome(
     onLogin: () -> Unit,
     onRegister: (() -> Unit)?,
     onHistory: () -> Unit,
+    recent: @Composable () -> Unit,
     onMode: (SearchMode) -> Unit,
 ) {
     Column(
@@ -113,6 +114,7 @@ internal fun SearchHome(
                 }
             }
         }
+        if (!guest) recent()
     }
 }
 
