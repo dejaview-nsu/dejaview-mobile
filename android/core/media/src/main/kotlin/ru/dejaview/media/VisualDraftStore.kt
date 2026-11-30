@@ -1,7 +1,6 @@
 package ru.dejaview.media
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.media.MediaCodecList
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -94,7 +93,11 @@ class VisualDraftStore(
             if (size == 0L) return invalid("FILE_CORRUPTED")
             val (mime, duration) =
                 when (kind) {
-                    VisualMediaKind.IMAGE -> imageMime(file) to null
+                    VisualMediaKind.IMAGE -> {
+                        val imageMime = imageMime(file) ?: return invalid("UNSUPPORTED_FORMAT")
+                        if (!isDecodableImage(file)) return invalid("FILE_CORRUPTED")
+                        imageMime to null
+                    }
                     VisualMediaKind.VIDEO -> videoMetadata(file)
                 }
             if (mime !in formats.getValue(kind)) return invalid("UNSUPPORTED_FORMAT")
@@ -115,19 +118,6 @@ class VisualDraftStore(
         } finally {
             if (!saved) file.delete()
         }
-    }
-
-    private fun imageMime(file: File): String {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(file.absolutePath, bounds)
-        require(bounds.outWidth > 0 && bounds.outHeight > 0)
-        val sample =
-            BitmapFactory.Options().apply {
-                inSampleSize = Integer.highestOneBit(maxOf(bounds.outWidth, bounds.outHeight) / 256).coerceAtLeast(1)
-            }
-        val decoded = requireNotNull(BitmapFactory.decodeFile(file.absolutePath, sample))
-        decoded.recycle()
-        return requireNotNull(bounds.outMimeType)
     }
 
     private fun videoMetadata(file: File): Pair<String, Long?> {
