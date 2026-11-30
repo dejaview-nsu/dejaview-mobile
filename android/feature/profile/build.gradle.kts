@@ -14,4 +14,6 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     add("prodImplementation", project(":core:network"))
     add("prodImplementation", libs.serialization.json)
+    add("testProdImplementation", project(":core:testing"))
+    add("testProdImplementation", libs.junit)
 }
