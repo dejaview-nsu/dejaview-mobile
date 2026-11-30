@@ -10,10 +10,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.saveable.rememberSaveable
 import dagger.hilt.android.AndroidEntryPoint
+import ru.dejaview.auth.PasswordChangeFeature
 import ru.dejaview.core.ui.theme.DejaViewTheme
 import ru.dejaview.library.LibraryFeature
 import ru.dejaview.model.SearchMode
 import ru.dejaview.movies.MovieFeature
+import ru.dejaview.profile.ProfileFeature
 import ru.dejaview.search.api.SearchModalityUi
 import javax.inject.Inject
 
@@ -30,6 +32,9 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var library: LibraryFeature
 
     @Inject lateinit var movies: MovieFeature
+
+    @Inject lateinit var profile: ProfileFeature
+    @Inject lateinit var passwordChange: PasswordChangeFeature
 
     private val pendingAccountLink by viewModels<PendingAccountLink>()
 
@@ -55,6 +60,8 @@ class MainActivity : ComponentActivity() {
                     onLinkClosed = { if (pendingAccountLink.link.value === it) pendingAccountLink.link.value = null },
                     library = library,
                     movies = movies,
+                    profile = profile,
+                    passwordChange = passwordChange,
                 )
             }
         }
