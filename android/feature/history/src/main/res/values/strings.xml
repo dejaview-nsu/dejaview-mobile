@@ -1,5 +1,8 @@
 <resources>
     <string name="history_title">История поиска</string>
+    <string name="history_today">Сегодня</string>
+    <string name="history_yesterday">Вчера</string>
+    <string name="history_local">История хранится только на этом телефоне</string>
     <string name="history_clear">Очистить</string>
     <string name="history_loading">Загружаем историю…</string>
     <string name="history_failed">Не удалось загрузить историю.</string>
