@@ -60,6 +60,9 @@ class MovieResultsRouteTest {
                 compose.onNodeWithContentDescription("Поделиться").assertIsDisplayed()
                 compose.onNodeWithText("Хочу посмотреть").assertIsDisplayed()
                 compose.captureMovieDesign("media-result")
+                compose.onNodeWithText("Это не тот фильм").performClick()
+                compose.onNodeWithText("Не удалось найти фильм").assertIsDisplayed()
+                compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
                 compose.onNodeWithText("Открыть карточку фильма").performClick()
             }
             await("Последний ночной поезд")
