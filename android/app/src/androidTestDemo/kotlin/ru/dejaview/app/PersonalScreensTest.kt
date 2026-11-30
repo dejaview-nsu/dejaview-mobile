@@ -16,7 +16,6 @@ import org.junit.Rule
 import org.junit.Test
 import ru.dejaview.auth.domain.LoginResult
 import ru.dejaview.contracts.session.SessionState
-import ru.dejaview.model.RequestId
 import ru.dejaview.model.SearchCompletion
 import ru.dejaview.model.SearchMode
 import java.time.Instant
@@ -43,8 +42,8 @@ class PersonalScreensTest {
         val account = signIn()
         runBlocking {
             val history = compose.activity.searchServices.history
-            history.record(SearchCompletion(RequestId("synthetic-test-text"), SearchMode.TEXT, emptyList(), "Синтетический запрос", Instant.now()), account.accountScope)
-            history.record(SearchCompletion(RequestId("synthetic-test-film"), SearchMode.VIDEO, emptyList(), "", Instant.now()), account.accountScope)
+            history.record(SearchCompletion("synthetic-test-text", SearchMode.TEXT, emptyList(), "Синтетический запрос", Instant.now()), account.accountScope)
+            history.record(SearchCompletion("synthetic-test-film", SearchMode.VIDEO, emptyList(), "", Instant.now()), account.accountScope)
         }
         click("Профиль")
         click("История поиска")
@@ -84,7 +83,7 @@ class PersonalScreensTest {
         sessions.reader.state.value as SessionState.Authenticated
     }
 
-    private fun click(text: String) = compose.onNode(hasText(text) and hasClickAction()).performScrollTo().performClick()
+    private fun click(text: String) = compose.onNode(hasText(text) and hasClickAction()).performClick()
     private fun await(text: String) = compose.waitUntil(7000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     private fun back() = compose.onNodeWithContentDescription("Назад").performClick()
 
