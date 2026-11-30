@@ -1,0 +1,7 @@
+<resources>
+    <string name="profile_watched">Просмотрено фильмов</string>
+    <string name="profile_wanted">Хочу посмотреть</string>
+    <string name="profile_reviews">Отзывы</string>
+    <string name="profile_average">%1$.1f</string>
+    <string name="profile_average_label">Средняя из %1$d оценок</string>
+</resources>
