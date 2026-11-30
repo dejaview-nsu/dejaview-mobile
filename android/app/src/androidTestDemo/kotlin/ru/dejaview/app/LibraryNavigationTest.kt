@@ -36,6 +36,7 @@ class LibraryNavigationTest {
         await("Список обновлён")
         repeat(2) { back() }
         click("Профиль")
+        click("Мои фильмы")
         click("Просмотрено")
         await("Мои фильмы")
         compose.onNodeWithText("Сигнал с далёкой орбиты").assertIsDisplayed()

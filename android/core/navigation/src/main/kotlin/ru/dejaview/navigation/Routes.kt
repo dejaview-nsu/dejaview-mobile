@@ -36,6 +36,9 @@ data class LoginRoute(
 data object RegistrationRoute
 
 @Serializable
+data object AccountLinkRoute
+
+@Serializable
 data class LibraryRoute(
     val list: MovieList,
 )

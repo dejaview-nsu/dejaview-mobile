@@ -8,8 +8,21 @@ interface LoginUi {
     fun Content(
         onCancel: () -> Unit,
         onRegister: () -> Unit,
+        onHome: () -> Unit,
     )
 
     @Composable
-    fun Registration(onReturnToLogin: () -> Unit)
+    fun Registration(
+        onReturnToLogin: () -> Unit,
+        onHome: () -> Unit,
+    )
+
+    @Composable
+    fun EmailLink(
+        token: String,
+        resetPassword: Boolean,
+        requestId: String,
+        onClose: () -> Unit,
+        onHome: () -> Unit,
+    )
 }

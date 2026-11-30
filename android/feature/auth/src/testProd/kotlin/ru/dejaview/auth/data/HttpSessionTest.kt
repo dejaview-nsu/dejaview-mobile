@@ -1,8 +1,11 @@
 package ru.dejaview.auth.data
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
@@ -35,6 +38,7 @@ class HttpSessionTest {
     private lateinit var repository: SessionRepository
     private lateinit var gateway: HttpSessionGateway
     private lateinit var registration: HttpRegistrationService
+    private lateinit var links: HttpAccountLinks
     private var persisted: StoredSession? = null
     private val identity = """{"user":{"username":"viewer","avatar_url":null,"has_password":true},"expires_at":"${Instant.now().plusSeconds(
         600,
@@ -71,6 +75,7 @@ class HttpSessionTest {
         gateway = HttpSessionGateway(client)
         registration = HttpRegistrationService(client)
         repository = SessionRepository(sessions, gateway, origin)
+        links = HttpAccountLinks(client, repository)
     }
 
     @After fun tearDown() {
@@ -165,6 +170,71 @@ class HttpSessionTest {
             val locked = repository.login("viewer", "x", null) as LoginResult.Rejected
             assertEquals(17L, (locked.error as AppError.RateLimit).retryAfterSeconds)
             assertEquals(SessionState.Guest, sessions.state.value)
+        }
+
+    @Test fun resetRequestAndCheckFollowEmptyResponseContract() =
+        runBlocking {
+            server.enqueue(MockResponse().setResponseCode(202))
+            assertEquals(AppResult.Success(Unit), links.requestReset("viewer@example.test"))
+            val request = server.takeRequest()
+            assertEquals("/api/v1/auth/password-reset/request", request.path)
+            assertEquals("""{"login":"viewer@example.test"}""", request.body.readUtf8())
+            assertNull(request.getHeader("Cookie"))
+
+            server.enqueue(MockResponse().setResponseCode(204))
+            assertEquals(AppResult.Success(Unit), links.checkReset("fixture-token"))
+            assertEquals("/api/v1/auth/password-reset/check", server.takeRequest().path)
+            server.enqueue(MockResponse().setResponseCode(410))
+            assertEquals(AppResult.Failure(AppError.Unknown("AUTH_LINK_EXPIRED")), links.checkReset("fixture-token"))
+        }
+
+    @Test fun resetAndConfirmationVerifyCookieAndDoNotAcceptReusedLinks() =
+        runBlocking {
+            server.enqueue(MockResponse().setBody(identity).addHeader("Set-Cookie", "dv_session=sample; Secure; HttpOnly; Path=/api/v1"))
+            server.enqueue(MockResponse().setBody(identity))
+            assertEquals(AppResult.Success(Unit), links.reset("fixture-token", "Cinema!2000"))
+            val reset = server.takeRequest()
+            assertEquals("/api/v1/auth/password-reset/complete", reset.path)
+            assertEquals("""{"token":"fixture-token","new_password":"Cinema!2000"}""", reset.body.readUtf8())
+            assertEquals("dv_session=sample", server.takeRequest().getHeader("Cookie"))
+            assertTrue(sessions.state.value is SessionState.Authenticated)
+
+            server.enqueue(MockResponse().setResponseCode(410))
+            assertEquals(AppResult.Failure(AppError.Unknown("AUTH_LINK_EXPIRED")), links.confirm("fixture-token"))
+            val confirm = server.takeRequest()
+            assertEquals("/api/v1/auth/confirm-email", confirm.path)
+            assertEquals("""{"token":"fixture-token"}""", confirm.body.readUtf8())
+            assertNotNull(persisted)
+            assertTrue(sessions.state.value is SessionState.Authenticated)
+
+            server.enqueue(MockResponse().setResponseCode(202).setBody("""{"resend_after":60}"""))
+            assertEquals(AppResult.Success(60), links.resendExpired("fixture-token"))
+            assertEquals("""{"token":"fixture-token"}""", server.takeRequest().body.readUtf8())
+        }
+
+    @Test fun logoutRejectsAnAccountLinkReplyThatWasAlreadyInFlight() =
+        runBlocking {
+            val started = CompletableDeferred<Unit>()
+            val reply = CompletableDeferred<LoginReply>()
+            val request =
+                async(start = CoroutineStart.UNDISPATCHED) {
+                    repository.acceptLink {
+                        started.complete(Unit)
+                        reply.await()
+                    }
+                }
+            started.await()
+            assertEquals(AppResult.Success(Unit), repository.logout())
+            reply.complete(
+                LoginReply.Accepted(
+                    Identity("viewer", null, true, Instant.now().plusSeconds(600)),
+                    listOf("dv_session=sample; Secure; HttpOnly; Path=/api/v1"),
+                ),
+            )
+            assertTrue(request.await() is AppResult.Failure)
+            assertEquals(SessionState.Guest, sessions.state.value)
+            assertNull(persisted)
+            assertEquals(0, server.requestCount)
         }
 
     @Test fun logoutAcceptsEmpty204AndAlreadyExpired401() =

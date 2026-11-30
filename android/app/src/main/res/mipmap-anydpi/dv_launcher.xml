@@ -1,0 +1,5 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/launcher_background" />
+    <item android:drawable="@drawable/dv_mark"
+        android:left="8dp" android:top="8dp" android:right="8dp" android:bottom="8dp" />
+</layer-list>

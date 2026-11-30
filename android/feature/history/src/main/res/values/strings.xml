@@ -1,0 +1,11 @@
+<resources>
+    <string name="history_title">История поиска</string>
+    <string name="history_clear">Очистить</string>
+    <string name="history_loading">Загружаем историю…</string>
+    <string name="history_failed">Не удалось загрузить историю.</string>
+    <string name="history_empty">История пока пуста.</string>
+    <string name="history_clear_failed">Не удалось очистить историю.</string>
+    <string name="history_no_matches">Фильм не найден</string>
+    <string name="history_repeat_text">Подставить запрос</string>
+    <string name="history_repeat_media">Выбрать файл снова</string>
+</resources>

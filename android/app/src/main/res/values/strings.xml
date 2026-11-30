@@ -17,8 +17,6 @@
     <string name="onboarding_video_mode">Видео</string>
     <string name="onboarding_audio_mode">Звук</string>
     <string name="onboarding_guest_hint">По описанию можно искать без регистрации. Для кадра, видео, звука и списков нужен аккаунт.</string>
-    <string name="onboarding_fragment">Нарезка из ленты</string>
-    <string name="onboarding_film">Она · 2013</string>
     <string name="splash_tagline">Найди фильм по обрывку памяти</string>
     <string name="splash_credit">Данные о фильмах — TMDB</string>
     <string name="logout">Выйти</string>
@@ -43,4 +41,6 @@
     <string name="search_image_hint">Скриншот или фото экрана</string>
     <string name="search_video_hint">Фрагмент до 30 секунд</string>
     <string name="search_audio_hint">Саундтрек или реплика, 10 секунд</string>
+    <string name="onboarding_search">Начать поиск</string>
+    <string name="onboarding_account">Войти или создать аккаунт</string>
 </resources>

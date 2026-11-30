@@ -19,6 +19,7 @@ import ru.dejaview.model.SearchCompletion
 import ru.dejaview.model.SearchMode
 import ru.dejaview.search.api.SearchModalityUi
 import ru.dejaview.search.api.SearchModeKey
+import ru.dejaview.search.api.TextDraftUi
 import ru.dejaview.search.text.domain.TextSearch
 import javax.inject.Inject
 
@@ -34,7 +35,7 @@ internal class TextSearchMode
     @Inject
     constructor(
         private val search: TextSearch,
-    ) : SearchModalityUi {
+    ) : TextDraftUi {
         override val mode = SearchMode.TEXT
 
         @Composable
@@ -43,7 +44,16 @@ internal class TextSearchMode
             onCompleted: (SearchCompletion) -> Unit,
             modifier: Modifier,
         ) {
-            val model = viewModel { TextSearchViewModel(search, createSavedStateHandle()) }
+            DraftContent("", onCompleted, modifier)
+        }
+
+        @Composable
+        override fun DraftContent(
+            query: String,
+            onCompleted: (SearchCompletion) -> Unit,
+            modifier: Modifier,
+        ) {
+            val model = viewModel { TextSearchViewModel(search, createSavedStateHandle(), query) }
             val state by model.state.collectAsStateWithLifecycle()
             val callback by rememberUpdatedState(onCompleted)
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher

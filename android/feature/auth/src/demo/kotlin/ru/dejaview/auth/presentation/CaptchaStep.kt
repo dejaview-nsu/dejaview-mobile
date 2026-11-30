@@ -39,3 +39,5 @@ internal fun CaptchaStep(
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.auth_cancel)) } },
     )
 }
+
+internal const val DEMO_AUTH = true

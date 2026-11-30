@@ -1,6 +1,7 @@
 package ru.dejaview.auth.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import ru.dejaview.auth.domain.LoginResult
 import ru.dejaview.auth.domain.LoginService
@@ -12,6 +13,7 @@ import ru.dejaview.security.StoredSession
 import java.io.IOException
 import java.net.URI
 import java.security.GeneralSecurityException
+import kotlin.coroutines.coroutineContext
 
 internal class SessionRepository(
     private val registry: SessionRegistry,
@@ -36,15 +38,38 @@ internal class SessionRepository(
                         rejection = reply.result
                         AppResult.Failure(reply.result.error)
                     }
-                    is LoginReply.Accepted -> {
-                        val candidate =
-                            registry.candidate(reply.cookies, reply.identity.expires)
-                                ?: return@safely AppResult.Failure(AppError.Unknown("INVALID_SESSION"))
-                        verify(generation, candidate)
-                    }
+                    is LoginReply.Accepted -> accept(generation, reply)
                 }
             }
         return if (result is AppResult.Failure) rejection ?: LoginResult.Rejected(result.error) else LoginResult.Success
+    }
+
+    suspend fun acceptLink(request: suspend () -> LoginReply): AppResult<Unit> =
+        safely {
+            val originalGeneration = registry.request(sessionUri).generation
+            when (val reply = request()) {
+                is LoginReply.Failure -> AppResult.Failure(reply.result.error)
+                is LoginReply.Accepted -> {
+                    coroutineContext.ensureActive()
+                    val candidate =
+                        registry.candidate(reply.cookies, reply.identity.expires)
+                            ?: return@safely AppResult.Failure(AppError.Unknown("INVALID_SESSION"))
+                    val generation =
+                        registry.beginReplacement(originalGeneration)
+                            ?: return@safely AppResult.Failure(AppError.Unauthenticated())
+                    verify(generation, candidate)
+                }
+            }
+        }
+
+    private suspend fun accept(
+        generation: Long,
+        reply: LoginReply.Accepted,
+    ): AppResult<Unit> {
+        val candidate =
+            registry.candidate(reply.cookies, reply.identity.expires)
+                ?: return AppResult.Failure(AppError.Unknown("INVALID_SESSION"))
+        return verify(generation, candidate)
     }
 
     override suspend fun restore() =
