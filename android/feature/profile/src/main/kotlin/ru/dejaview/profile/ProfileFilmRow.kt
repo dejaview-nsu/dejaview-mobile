@@ -2,6 +2,7 @@ package ru.dejaview.profile
 
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import ru.dejaview.core.ui.theme.DejaViewColors
@@ -53,6 +56,7 @@ internal fun ProfileFilmRow(film: ProfileFilm, onOpen: () -> Unit) {
                     Text(subtitle, color = DejaViewColors.mutedText, style = DejaViewType.caption)
                 }
             }
+            if (review != null) ProfileVerdict(review.verdict, Modifier.weight(0.67f, fill = false))
             if (review == null && film.rating != null) {
                 Text(
                     film.rating.toString(),
@@ -63,17 +67,34 @@ internal fun ProfileFilmRow(film: ProfileFilm, onOpen: () -> Unit) {
             }
         }
         if (review != null) {
-            val (verdictLabel, verdictColor) =
-                when (review.verdict) {
-                    "positive" -> R.string.profile_review_positive to DejaViewColors.success
-                    "negative" -> R.string.profile_review_negative to DejaViewColors.error
-                    else -> R.string.profile_review_neutral to DejaViewColors.secondaryText
-                }
-            Text(stringResource(verdictLabel), color = verdictColor, style = DejaViewType.caption)
             review.title?.let { Text(it, style = DejaViewType.label) }
-            Text(review.body, color = DejaViewColors.secondaryText, style = DejaViewType.bodySmall)
+            Text(
+                review.body,
+                color = DejaViewColors.secondaryText,
+                style = DejaViewType.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (review.likes > 0) Text("+${review.likes}", color = DejaViewColors.mutedText, style = DejaViewType.caption)
         }
     }
     if (review == null) HorizontalDivider(color = DejaViewColors.elevated)
+}
+
+
+@Composable
+private fun ProfileVerdict(verdict: String, modifier: Modifier) {
+    val (label, color) =
+        when (verdict) {
+            "positive" -> R.string.profile_review_positive to DejaViewColors.success
+            "negative" -> R.string.profile_review_negative to DejaViewColors.error
+            else -> R.string.profile_review_neutral to DejaViewColors.secondaryText
+        }
+    Text(
+        stringResource(label),
+        modifier.border(1.dp, color, DejaViewShapes.pill).padding(horizontal = 8.dp, vertical = 3.dp),
+        color = color,
+        textAlign = TextAlign.Center,
+        style = DejaViewType.caption,
+    )
 }
