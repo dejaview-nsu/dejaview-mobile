@@ -1,9 +1,12 @@
 package ru.dejaview.search.presentation
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -16,8 +19,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import ru.dejaview.contracts.history.HistoryRepository
 import ru.dejaview.contracts.session.SessionState
+import ru.dejaview.model.SearchCompletion
 import ru.dejaview.model.SearchMode
+import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchCompletionTest {
@@ -78,6 +84,47 @@ class SearchCompletionTest {
             val vm = SearchViewModel(TestSession(owner), history)
 
             assertEquals(listOf(newest, previous), vm.recent(owner.accountScope).first())
+        }
+
+    @Test
+    fun historyReadFailureLeavesTheRecentListEmptyAndTheResultUnavailable() =
+        runTest {
+            val owner = signedIn()
+            val history =
+                object : HistoryRepository by TestHistory() {
+                    override fun observe(accountScope: String?) = flow<List<SearchCompletion>> { throw IOException("History read failed") }
+                }
+            val vm = SearchViewModel(TestSession(owner), history)
+
+            assertEquals(listOf(emptyList<SearchCompletion>()), vm.recent(owner.accountScope).toList())
+            assertNull(vm.result("unavailable"))
+        }
+
+    @Test
+    fun discardsARestoredResultWhenTheAccountChangesDuringTheHistoryRead() =
+        runTest {
+            val owner = signedIn()
+            val session = TestSession(owner)
+            val reading = CompletableDeferred<String?>()
+            val completion = syntheticCompletion()
+            val release = CompletableDeferred<Unit>()
+            val history =
+                object : HistoryRepository by TestHistory() {
+                    override fun observe(accountScope: String?) =
+                        flow {
+                            reading.complete(accountScope)
+                            release.await()
+                            emit(listOf(completion))
+                        }
+                }
+            val vm = SearchViewModel(session, history)
+
+            val restored = async { vm.result(completion.requestId) }
+            assertEquals(owner.accountScope, reading.await())
+            session.state.value = signedIn("other-account")
+            release.complete(Unit)
+
+            assertNull(restored.await())
         }
 
     @Test
