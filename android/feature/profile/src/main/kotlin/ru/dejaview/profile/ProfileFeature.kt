@@ -66,4 +66,34 @@ class ProfileFeature @Inject internal constructor(private val data: ProfileData)
             }
         }
     }
+
+    @Composable
+    fun Page(
+        page: ProfilePage,
+        session: SessionState.Authenticated,
+        onPassword: () -> Unit,
+        onLogout: () -> Unit,
+        onFilm: (Long) -> Unit,
+        onBack: () -> Unit,
+    ) {
+        val details = if (page == ProfilePage.REVIEWS) null else summary(session)
+        when (page) {
+            ProfilePage.SETTINGS -> ProfileSettings(session, details, onPassword, onLogout, onBack)
+            ProfilePage.RATINGS, ProfilePage.REVIEWS -> {
+                val ratings = page == ProfilePage.RATINGS
+                val collection = if (ratings) ProfileCollection.RATINGS else ProfileCollection.REVIEWS
+                val model = viewModel<ProfileFilmsViewModel>(key = session.accountScope) { ProfileFilmsViewModel(data, collection) }
+                val state by model.state.collectAsStateWithLifecycle()
+                ProfileFilmsScreen(ratings, state, details, model::sort, model::loadNext, onFilm, onBack)
+            }
+            ProfilePage.PASSWORD -> Unit
+        }
+    }
+
+    @Composable
+    private fun summary(session: SessionState.Authenticated): ProfileDetails? {
+        val model = viewModel<ProfileViewModel>(key = "summary/${session.accountScope}") { ProfileViewModel(data) }
+        val details by model.details.collectAsStateWithLifecycle()
+        return (details as? AppResult.Success)?.value
+    }
 }
