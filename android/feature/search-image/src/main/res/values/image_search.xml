@@ -10,6 +10,7 @@
     <string name="image_importing">Проверяем изображение…</string>
     <string name="image_retry">Повторить поиск</string>
     <string name="image_uploading">Загружаем кадр</string>
+    <string name="image_sending">Отправляем фрагмент</string>
     <string name="image_processing">Ищем фильм по кадру</string>
     <string name="image_progress">%1$d из %2$d байт</string>
     <string name="image_large">Выберите изображение размером до 10 МиБ</string>

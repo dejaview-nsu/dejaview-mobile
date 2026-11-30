@@ -35,7 +35,7 @@ internal fun ImageScreen(
         return
     }
     if (state.searching) {
-        ImageSearchProgress(state, title, onCancel, modifier)
+        ImageSearchProgress(state, onCancel, modifier)
         return
     }
     val importing = state.phase == ImagePhase.Importing

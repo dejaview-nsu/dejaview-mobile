@@ -13,7 +13,8 @@
     <string name="dv_movie_missing_poster">Постер недоступен</string>
     <string name="dv_movie_best_match">Лучшее совпадение</string>
     <string name="dv_loading">Ищем фильм</string>
-    <string name="dv_loading_message">Поиск может занять несколько секунд.</string>
+    <string name="dv_loading_message">Поиск обычно занимает до 15 секунд</string>
+    <string name="dv_search_catalog">Ищем фильм в каталоге</string>
     <string name="dv_empty">Ничего не нашли</string>
     <string name="dv_empty_message">Попробуйте добавить детали, которые запомнились лучше всего.</string>
     <string name="dv_error">Поиск временно недоступен</string>
