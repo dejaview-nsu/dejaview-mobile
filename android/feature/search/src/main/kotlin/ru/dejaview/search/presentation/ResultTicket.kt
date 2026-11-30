@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -51,6 +52,7 @@ internal fun ResultTicket(
                     Box(
                         Modifier
                             .width(posterWidth)
+                            .testTag("media-result-poster")
                             .aspectRatio(2f / 3)
                             .clip(DejaViewShapes.field)
                             .background(DejaViewColors.elevated),

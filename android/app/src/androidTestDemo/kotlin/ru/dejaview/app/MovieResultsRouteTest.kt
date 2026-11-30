@@ -5,11 +5,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -58,6 +61,8 @@ class MovieResultsRouteTest {
                 compose.onNodeWithText("Выбранный результат").performClick()
             } else {
                 compose.onNodeWithContentDescription("Поделиться").assertIsDisplayed()
+                val poster = compose.onNodeWithTag("media-result-poster").fetchSemanticsNode()
+                assertTrue(poster.size.width >= with(compose.density) { 64.dp.roundToPx() })
                 compose.onNodeWithText("Хочу посмотреть").assertIsDisplayed()
                 compose.captureMovieDesign("media-result")
                 compose.onNodeWithText("Это не тот фильм").performClick()
