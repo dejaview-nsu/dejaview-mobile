@@ -26,4 +26,6 @@
     <string name="search_try_audio_note">Если в кадре мем, а за кадром — фильм</string>
     <string name="search_try_image">Выбрать другой кадр</string>
     <string name="search_try_image_note">Чётче и без надписей поверх</string>
+    <string name="search_ticket_match">Похоже, это</string>
+    <string name="search_ticket_card">Карточка →</string>
 </resources>

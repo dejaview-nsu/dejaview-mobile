@@ -1,0 +1,94 @@
+package ru.dejaview.search.presentation
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import ru.dejaview.core.ui.theme.DejaViewColors
+import ru.dejaview.core.ui.theme.DejaViewShapes
+import ru.dejaview.core.ui.theme.DejaViewType
+import ru.dejaview.feature.search.R
+import ru.dejaview.model.MovieSummary
+
+@Composable
+internal fun ResultTicket(
+    movie: MovieSummary,
+    source: String,
+    onOpen: () -> Unit,
+) {
+    Surface(
+        onClick = onOpen,
+        modifier = Modifier.fillMaxWidth(),
+        shape = DejaViewShapes.sheet,
+        color = DejaViewColors.paper,
+        contentColor = DejaViewColors.paperText,
+    ) {
+        Column {
+            Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Box(
+                    Modifier.width(120.dp).aspectRatio(2f / 3).clip(DejaViewShapes.field).background(DejaViewColors.elevated),
+                ) {
+                    ResultPoster(movie.posterUrl)
+                    if (movie.posterUrl.httpsPoster() == null) {
+                        Text(
+                            movie.title,
+                            Modifier.align(Alignment.BottomStart).padding(10.dp),
+                            style = DejaViewType.bodySmallMedium,
+                            color = DejaViewColors.text,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        stringResource(R.string.search_ticket_match),
+                        style = DejaViewType.overline,
+                        color = DejaViewColors.paperSecondaryText,
+                    )
+                    Text(movie.title, style = DejaViewType.headline)
+                    movie.year?.let {
+                        Text(it.toString(), style = DejaViewType.bodySmall, color = DejaViewColors.paperSecondaryText)
+                    }
+                }
+            }
+            Canvas(Modifier.fillMaxWidth().height(2.dp)) {
+                val y = size.height / 2
+                drawLine(
+                    DejaViewColors.paperSecondaryText.copy(alpha = .5f),
+                    Offset(18.dp.toPx(), y),
+                    Offset(size.width - 18.dp.toPx(), y),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())),
+                )
+                drawCircle(DejaViewColors.background, 12.dp.toPx(), Offset(0f, y))
+                drawCircle(DejaViewColors.background, 12.dp.toPx(), Offset(size.width, y))
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(source, Modifier.weight(1f), style = DejaViewType.caption, color = DejaViewColors.paperSecondaryText)
+                Text(stringResource(R.string.search_ticket_card), style = DejaViewType.bodySmallMedium, color = DejaViewColors.paperLink)
+            }
+        }
+    }
+}
