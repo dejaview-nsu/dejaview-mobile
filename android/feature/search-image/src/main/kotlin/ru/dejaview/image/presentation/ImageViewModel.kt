@@ -40,10 +40,10 @@ internal class ImageViewModel(
 
     fun pick(reference: String) = load { drafts.import(reference) }
 
-    private fun load(source: suspend () -> AppResult<PreparedMedia>) {
+    private fun load(source: suspend () -> AppResult<PreparedMedia>): Job {
         val attempt = replaceOperation()
         mutable.update { ImageState(draft = it.draft, phase = ImagePhase.Importing) }
-        operation =
+        val job =
             viewModelScope.launch {
                 var staged: PreparedMedia? = null
                 try {
@@ -63,6 +63,8 @@ internal class ImageViewModel(
                     staged?.let { drafts.discard(it.id) }
                 }
             }
+        operation = job
+        return job
     }
 
     fun submit() {
