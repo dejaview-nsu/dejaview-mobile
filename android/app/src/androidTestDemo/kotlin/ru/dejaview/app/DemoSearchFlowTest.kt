@@ -124,20 +124,22 @@ class DemoSearchFlowTest {
     }
 
     @Test
-    fun demoLoginReturnsToProtectedModeAndEmptyResultReturnsToTheSameMode() {
+    fun demoLoginReturnsToProtectedModeAndEmptyResultReturnsToTheSameMode() = withSyntheticVideoPicker(compose.activity) {
         compose.onNodeWithText("Видео").performClick()
         compose.onNodeWithText("Войти").performClick()
         compose.onNodeWithContentDescription("Почта или имя пользователя").performTextInput("viewer")
         compose.onNodeWithContentDescription("Пароль").performTextInput("x")
         compose.onNodeWithText("Войти").performScrollTo().performClick()
-        waitForText("Показать результаты (0)")
-        compose.onNodeWithText("Показать результаты (0)").performClick()
+        waitForText("Выбрать видео")
+        compose.onNodeWithText("Выбрать видео").performClick()
+        waitForText("Найти фильм")
+        compose.onNodeWithText("Найти фильм").performClick()
         waitForText("Вернуться к поиску")
         val title = compose.onNodeWithText("Ничего не нашли").fetchSemanticsNode().boundsInRoot
         val viewport = compose.onRoot().fetchSemanticsNode().boundsInRoot
         assertTrue(title.center.y > viewport.top + viewport.height / 4)
         compose.onNodeWithText("Вернуться к поиску").performClick()
-        compose.onNodeWithText("Показать результаты (0)").assertIsDisplayed()
+        compose.onNodeWithText("Выбрать видео").assertIsDisplayed()
 
         val services = compose.activity.searchServices
         val scope = (services.session.state.value as SessionState.Authenticated).accountScope
