@@ -27,6 +27,9 @@
     <string name="movie_placeholder">Карточка фильма</string>
     <string name="library_placeholder">Библиотека</string>
     <string name="profile_placeholder">Профиль</string>
+    <string name="search_history">История поиска</string>
+    <string name="search_tab">Поиск</string>
+    <string name="search_library_tab">Мои фильмы</string>
     <string name="history_placeholder">История</string>
     <string name="search_login_required">Нужен вход</string>
     <string name="search_login_unavailable">Вход пока недоступен</string>

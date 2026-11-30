@@ -76,7 +76,16 @@ internal fun AppNavHost(
             }
         }
     }
-    Scaffold { insets ->
+    Scaffold(
+        bottomBar = {
+            if (destination?.hasRoute<SearchHomeRoute>() == true) {
+                SearchHomeBar(
+                    onLibrary = { navController.navigate(LibraryRoute(MovieList.WATCHLIST)) { launchSingleTop = true } },
+                    onProfile = { navController.navigate(ProfileRoute) { launchSingleTop = true } },
+                )
+            }
+        },
+    ) { insets ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -115,7 +124,7 @@ internal fun AppNavHost(
                     val session by vm.session.collectAsStateWithLifecycle()
                     SearchHome(
                         guest = session == SessionState.Guest || session == SessionState.Expired,
-                        onProfile = { if (navController.isActive(entry)) navController.navigate(ProfileRoute) },
+                        onHistory = { if (navController.isActive(entry)) navController.navigate(HistoryRoute) },
                         onRegister =
                             searchServices.login?.let {
                                 {

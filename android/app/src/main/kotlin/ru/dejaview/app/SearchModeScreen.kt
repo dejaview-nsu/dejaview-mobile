@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -37,7 +40,7 @@ internal fun SearchHome(
     guest: Boolean,
     onLogin: () -> Unit,
     onRegister: (() -> Unit)?,
-    onProfile: () -> Unit,
+    onHistory: () -> Unit,
     onMode: (SearchMode) -> Unit,
 ) {
     Column(
@@ -56,7 +59,9 @@ internal fun SearchHome(
             if (guest) {
                 TextButton(onClick = onLogin) { Text(stringResource(R.string.search_login)) }
             } else {
-                TextButton(onClick = onProfile) { Text(stringResource(R.string.profile_placeholder)) }
+                IconButton(onClick = onHistory) {
+                    Icon(painterResource(R.drawable.search_history), stringResource(R.string.search_history))
+                }
             }
         }
         Text(
@@ -65,7 +70,7 @@ internal fun SearchHome(
             style = DejaViewType.heading,
         )
         SearchModeSelector(
-            selectedMode = if (guest) SearchMode.TEXT else null,
+            selectedMode = SearchMode.TEXT,
             onModeSelected = onMode,
             accessLabel = if (guest) stringResource(R.string.search_mode_sign_in_badge) else null,
             subtitles =
