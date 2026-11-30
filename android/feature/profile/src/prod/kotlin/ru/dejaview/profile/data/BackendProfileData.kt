@@ -14,12 +14,16 @@ import kotlinx.serialization.json.longOrNull
 import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
 import ru.dejaview.contracts.session.SessionCookieStore
+import ru.dejaview.contracts.session.SessionReader
+import ru.dejaview.contracts.session.SessionRequest
+import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.network.BackendClient
 import ru.dejaview.profile.ProfileCollection
 import ru.dejaview.profile.ProfileData
 import ru.dejaview.profile.ProfileDetails
 import ru.dejaview.profile.ProfileFilmPage
 import ru.dejaview.profile.ProfileSort
+import java.net.URI
 import java.time.Instant
 import java.time.format.DateTimeParseException
 import javax.inject.Inject
@@ -32,11 +36,16 @@ internal interface ProfileDataModule {
 
 internal class BackendProfileData
     @Inject
-    constructor(private val client: BackendClient, private val cookies: SessionCookieStore) : ProfileData {
-        override suspend fun details(): AppResult<ProfileDetails> =
+    constructor(
+        private val client: BackendClient,
+        private val cookies: SessionCookieStore,
+        private val sessions: SessionReader,
+    ) : ProfileData {
+        override suspend fun details(scope: String): AppResult<ProfileDetails> =
             coroutineScope {
-                val watchlist = async { client.sendProtected("users/me/lists/want_to_watch", null, cookies) }
-                val response = client.sendProtected("users/me", null, cookies)
+                val scoped = cookiesFor(scope)
+                val watchlist = async { client.sendProtected("users/me/lists/want_to_watch", null, scoped) }
+                val response = client.sendProtected("users/me", null, scoped)
                 val count = watchlist.await().takeIf { it.status == 200 }?.body?.count("total")
                 val error = response.error
                 if (error != null) return@coroutineScope AppResult.Failure(error)
@@ -49,12 +58,13 @@ internal class BackendProfileData
             }
 
         override suspend fun films(
+            scope: String,
             collection: ProfileCollection,
             sort: ProfileSort,
             page: Int,
         ): AppResult<ProfileFilmPage> {
             val path = "users/me/${collection.name.lowercase()}?sort=${sort.name.lowercase()}&page=$page"
-            val response = client.sendProtected(path, null, cookies)
+            val response = client.sendProtected(path, null, cookiesFor(scope))
             val error = response.error
             if (error != null) return AppResult.Failure(error)
             val result = response.body?.let { profileFilmPage(it, collection, page) }
@@ -64,6 +74,15 @@ internal class BackendProfileData
                 AppResult.Failure(AppError.Unknown("INVALID_RESPONSE"))
             }
         }
+
+        private fun cookiesFor(scope: String): SessionCookieStore =
+            object : SessionCookieStore by cookies {
+                override fun request(uri: URI): SessionRequest {
+                    val request = cookies.request(uri)
+                    val session = sessions.state.value as? SessionState.Authenticated
+                    return if (session?.accountScope == scope) request else SessionRequest(-1, null)
+                }
+            }
     }
 
 internal fun profileDetails(body: JsonObject, watchlistCount: Long?): ProfileDetails? {

@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.dejaview.contracts.AppResult
 
-internal class ProfileViewModel(private val data: ProfileData) : ViewModel() {
+internal class ProfileViewModel(private val data: ProfileData, private val scope: String) : ViewModel() {
     private val mutable = MutableStateFlow<AppResult<ProfileDetails>?>(null)
     val details = mutable.asStateFlow()
     private var request: Job? = null
@@ -22,7 +22,7 @@ internal class ProfileViewModel(private val data: ProfileData) : ViewModel() {
         request =
             viewModelScope.launch {
                 mutable.value = null
-                mutable.value = data.details()
+                mutable.value = data.details(scope)
             }
     }
 }

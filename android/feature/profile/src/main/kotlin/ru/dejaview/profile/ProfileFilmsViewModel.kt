@@ -21,6 +21,7 @@ internal data class ProfileFilmsState(
 internal class ProfileFilmsViewModel(
     private val data: ProfileData,
     private val collection: ProfileCollection,
+    private val scope: String,
 ) : ViewModel() {
     private val mutable = MutableStateFlow(ProfileFilmsState())
     val state = mutable.asStateFlow()
@@ -44,7 +45,7 @@ internal class ProfileFilmsViewModel(
         mutable.value = current.copy(busy = true, failed = false)
         request =
             viewModelScope.launch {
-                val response = data.films(collection, current.sort, page)
+                val response = data.films(scope, collection, current.sort, page)
                 ensureActive()
                 mutable.value =
                     when (response) {

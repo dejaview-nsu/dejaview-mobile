@@ -20,8 +20,8 @@ internal interface ProfileDataModule {
 }
 
 internal class DemoProfileData @Inject constructor() : ProfileData {
-    override suspend fun details() = AppResult.Success(ProfileDetails(2000, Instant.parse("2025-02-10T00:00:00Z"), 0, 0, 0.0, 0, null))
+    override suspend fun details(scope: String) = AppResult.Success(ProfileDetails(2000, Instant.parse("2025-02-10T00:00:00Z"), 0, 0, 0.0, 0, null))
 
-    override suspend fun films(collection: ProfileCollection, sort: ProfileSort, page: Int) =
+    override suspend fun films(scope: String, collection: ProfileCollection, sort: ProfileSort, page: Int) =
         AppResult.Success(ProfileFilmPage(emptyList(), 0))
 }

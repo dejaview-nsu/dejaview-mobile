@@ -35,7 +35,7 @@ class ProfileFeature @Inject internal constructor(private val data: ProfileData)
         ScreenLayout(contentAlignment = Alignment.TopCenter) {
             when (session) {
                 is SessionState.Authenticated -> {
-                    val model = viewModel<ProfileViewModel>(key = session.accountScope) { ProfileViewModel(data) }
+                    val model = viewModel<ProfileViewModel>(key = session.accountScope) { ProfileViewModel(data, session.accountScope) }
                     val details by model.details.collectAsStateWithLifecycle()
                     ProfileIdentity(session) { onPage(ProfilePage.SETTINGS) }
                     when (val result = details) {
@@ -82,7 +82,7 @@ class ProfileFeature @Inject internal constructor(private val data: ProfileData)
             ProfilePage.RATINGS, ProfilePage.REVIEWS -> {
                 val ratings = page == ProfilePage.RATINGS
                 val collection = if (ratings) ProfileCollection.RATINGS else ProfileCollection.REVIEWS
-                val model = viewModel<ProfileFilmsViewModel>(key = session.accountScope) { ProfileFilmsViewModel(data, collection) }
+                val model = viewModel<ProfileFilmsViewModel>(key = session.accountScope) { ProfileFilmsViewModel(data, collection, session.accountScope) }
                 val state by model.state.collectAsStateWithLifecycle()
                 ProfileFilmsScreen(ratings, state, details, model::sort, model::loadNext, onFilm, onBack)
             }
@@ -92,7 +92,7 @@ class ProfileFeature @Inject internal constructor(private val data: ProfileData)
 
     @Composable
     private fun summary(session: SessionState.Authenticated): ProfileDetails? {
-        val model = viewModel<ProfileViewModel>(key = "summary/${session.accountScope}") { ProfileViewModel(data) }
+        val model = viewModel<ProfileViewModel>(key = "summary/${session.accountScope}") { ProfileViewModel(data, session.accountScope) }
         val details by model.details.collectAsStateWithLifecycle()
         return (details as? AppResult.Success)?.value
     }
