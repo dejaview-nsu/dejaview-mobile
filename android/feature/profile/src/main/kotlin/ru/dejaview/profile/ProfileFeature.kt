@@ -74,36 +74,39 @@ class ProfileFeature
                 }
             }
         }
-    }
 
-    @Composable
-    fun Page(
-        page: ProfilePage,
-        session: SessionState.Authenticated,
-        onPassword: () -> Unit,
-        onLogout: () -> Unit,
-        onFilm: (Long) -> Unit,
-        onBack: () -> Unit,
-    ) {
-        val details = if (page == ProfilePage.REVIEWS) null else summary(session)
-        when (page) {
-            ProfilePage.SETTINGS -> ProfileSettings(session, details, onPassword, onLogout, onBack)
-            ProfilePage.RATINGS, ProfilePage.REVIEWS -> {
-                val ratings = page == ProfilePage.RATINGS
-                val collection = if (ratings) ProfileCollection.RATINGS else ProfileCollection.REVIEWS
-                val model = viewModel<ProfileFilmsViewModel>(key = session.accountScope) { ProfileFilmsViewModel(data, collection, session.accountScope) }
-                val state by model.state.collectAsStateWithLifecycle()
-                ProfileFilmsScreen(ratings, state, details, model::sort, model::loadNext, onFilm, onBack)
+        @Composable
+        fun Page(
+            page: ProfilePage,
+            session: SessionState.Authenticated,
+            onPassword: () -> Unit,
+            onLogout: () -> Unit,
+            onFilm: (Long) -> Unit,
+            onBack: () -> Unit,
+        ) {
+            val details = if (page == ProfilePage.REVIEWS) null else summary(session)
+            when (page) {
+                ProfilePage.SETTINGS -> ProfileSettings(session, details, onPassword, onLogout, onBack)
+                ProfilePage.RATINGS, ProfilePage.REVIEWS -> {
+                    val ratings = page == ProfilePage.RATINGS
+                    val collection = if (ratings) ProfileCollection.RATINGS else ProfileCollection.REVIEWS
+                    val model =
+                        viewModel<ProfileFilmsViewModel>(key = session.accountScope) {
+                            ProfileFilmsViewModel(data, collection, session.accountScope)
+                        }
+                    val state by model.state.collectAsStateWithLifecycle()
+                    ProfileFilmsScreen(ratings, state, details, model::sort, model::loadNext, onFilm, onBack)
+                }
+                ProfilePage.PASSWORD -> Unit
             }
-            ProfilePage.PASSWORD -> Unit
+        }
+
+        @Composable
+        private fun summary(session: SessionState.Authenticated): ProfileDetails? {
+            val scope = session.accountScope
+            val model = viewModel<ProfileViewModel>(key = "summary/$scope") { ProfileViewModel(data, scope) }
+            val details by model.details.collectAsStateWithLifecycle()
+            LaunchedEffect(model) { model.load() }
+            return (details as? AppResult.Success)?.value
         }
     }
-
-    @Composable
-    private fun summary(session: SessionState.Authenticated): ProfileDetails? {
-        val model = viewModel<ProfileViewModel>(key = "summary/${session.accountScope}") { ProfileViewModel(data, session.accountScope) }
-        val details by model.details.collectAsStateWithLifecycle()
-        LaunchedEffect(model) { model.load() }
-        return (details as? AppResult.Success)?.value
-    }
-}
