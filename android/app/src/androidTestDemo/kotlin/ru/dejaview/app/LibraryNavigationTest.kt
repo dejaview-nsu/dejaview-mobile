@@ -24,12 +24,12 @@ class LibraryNavigationTest {
     }
 
     @Test
-    fun resultMembershipSurvivesLoginAndAppearsInTheProfileList() {
+    fun resultBookmarkSurvivesLoginAndAppearsInTheProfileList() {
         click("Описание")
-        compose.onNodeWithContentDescription("Описание фильма").performTextInput("космос")
+        compose.onNodeWithContentDescription("Описание фильма").performTextInput("поезд космос")
         click("Найти фильм")
-        await("Сигнал с далёкой орбиты")
-        click("Просмотрено")
+        await(FILM)
+        compose.onNodeWithContentDescription("Хочу посмотреть").performClick()
         compose.onNodeWithContentDescription("Почта или имя пользователя").performTextInput("viewer")
         compose.onNodeWithContentDescription("Пароль").performTextInput("x")
         click("Войти")
@@ -37,15 +37,14 @@ class LibraryNavigationTest {
         repeat(2) { back() }
         click("Профиль")
         click("Мои фильмы")
-        click("Просмотрено")
         await("Мои фильмы")
-        compose.onNodeWithText("Сигнал с далёкой орбиты").assertIsDisplayed()
-        click("Сигнал с далёкой орбиты")
-        await("Signal from a Distant Orbit · 2024 · 12+ · 1 ч 52 мин")
+        compose.onNodeWithText(FILM).assertIsDisplayed()
+        click(FILM)
+        await("The Last Night Train · 2023")
         back()
-        compose.onNodeWithText("Сигнал с далёкой орбиты").assertIsDisplayed()
+        compose.onNodeWithText(FILM).assertIsDisplayed()
         click("Отменить")
-        compose.waitUntil(5000) { compose.onAllNodesWithText("Сигнал с далёкой орбиты").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(5000) { compose.onAllNodesWithText(FILM).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun await(text: String) = compose.waitUntil(5000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
@@ -55,5 +54,8 @@ class LibraryNavigationTest {
     private fun back() {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
+    }
+    private companion object {
+        const val FILM = "Последний ночной поезд"
     }
 }
