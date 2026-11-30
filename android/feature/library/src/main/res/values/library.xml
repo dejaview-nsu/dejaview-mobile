@@ -18,7 +18,7 @@
     <string name="library_failed">Не удалось загрузить список. Попробуйте ещё раз</string>
     <string name="library_retry">Повторить</string>
     <string name="library_more">Показать ещё</string>
-    <string name="library_average">Средняя оценка %1$.1f</string>
+    <string name="library_average">оценка %1$.1f</string>
     <string name="library_user_rating">Ваша оценка %1$d</string>
     <string name="library_actions">Действия</string>
     <string name="library_open">Открыть карточку</string>

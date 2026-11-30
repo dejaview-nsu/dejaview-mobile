@@ -1,6 +1,5 @@
 package ru.dejaview.library.presentation
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,7 +43,6 @@ internal fun LibraryScreen(
         if (state.movies.isNotEmpty()) ListSortMenu(state.sort, onSort)
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f).padding(vertical = DejaViewSpacing.small),
-            verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.medium),
         ) {
             items(state.movies, key = { it.movie.movieId }) { entry ->
                 val id = entry.movie.movieId
