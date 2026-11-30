@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,9 +46,11 @@ internal fun LibraryRow(
     enabled: Boolean,
     onFilm: () -> Unit,
     onRemove: () -> Unit,
+    onRating: (Int?) -> Unit,
     onMarkWatched: (() -> Unit)?,
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var ratingOpen by rememberSaveable { mutableStateOf(false) }
     val url =
         remember(entry.movie.posterUrl) {
             entry.movie.posterUrl?.takeIf { Uri.parse(it).let { uri -> uri.scheme == "https" && !uri.host.isNullOrBlank() } }
@@ -93,6 +96,10 @@ internal fun LibraryRow(
                 expanded = false
                 onMarkWatched()
             }
+            LibraryAction(stringResource(R.string.rating_add)) {
+                expanded = false
+                ratingOpen = true
+            }
             val remove = if (list == MovieList.WATCHLIST) R.string.library_remove_wanted else R.string.library_remove_watched
             LibraryAction(stringResource(remove), destructive = true) {
                 expanded = false
@@ -100,6 +107,7 @@ internal fun LibraryRow(
             }
         }
     }
+    if (ratingOpen) RatingDialog(entry.userRating, enabled, { ratingOpen = false }, onRating)
 }
 
 @Composable

@@ -31,6 +31,7 @@ internal fun LibraryScreen(
     onNext: () -> Unit,
     onFilm: (Long) -> Unit,
     onRemove: (Long) -> Unit,
+    onRating: (Long, Int?) -> Unit,
     onMarkWatched: (Long) -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -52,6 +53,7 @@ internal fun LibraryScreen(
                     enabled = !busy,
                     onFilm = { onFilm(id) },
                     onRemove = { onRemove(id) },
+                    onRating = { onRating(id, it) },
                     onMarkWatched = if (state.list == MovieList.WATCHLIST) ({ onMarkWatched(id) }) else null,
                 )
             }

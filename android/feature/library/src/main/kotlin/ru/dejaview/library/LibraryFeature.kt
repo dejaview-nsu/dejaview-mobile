@@ -88,6 +88,7 @@ class LibraryFeature
                 model::loadNext,
                 onOpen,
                 onRemove = { edits.apply(PendingAction.SetMembership(it, state.list, false)) },
+                onRating = { id, score -> edits.apply(PendingAction.SetRating(id, score)) },
                 onMarkWatched = { edits.apply(PendingAction.SetMembership(it, MovieList.WATCHED, true)) },
             )
         }
