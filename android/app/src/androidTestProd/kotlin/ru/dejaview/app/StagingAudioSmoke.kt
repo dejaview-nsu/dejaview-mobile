@@ -99,7 +99,10 @@ class StagingAudioSmoke {
                     exists("Не удалось найти фильм") || exists("Открыть карточку фильма") || exists("Сервис поиска временно недоступен.") ||
                         exists("Не удалось завершить поиск. Попробуйте ещё раз.") || exists("Файл недоступен или повреждён.")
                 }
-                compose.onNodeWithText(if (exists("Открыть карточку фильма")) "Открыть карточку фильма" else "Не удалось найти фильм").assertIsDisplayed()
+                compose
+                    .onNodeWithText(
+                        if (exists("Открыть карточку фильма")) "Открыть карточку фильма" else "Не удалось найти фильм",
+                    ).assertIsDisplayed()
             } finally {
                 resolver.delete(uri, null, null)
             }

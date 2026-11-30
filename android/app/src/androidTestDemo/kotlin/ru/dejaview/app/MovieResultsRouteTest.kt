@@ -88,11 +88,12 @@ class MovieResultsRouteTest {
         mode: SearchMode,
         movie: MovieSummary,
     ) {
-        val results = if (mode == SearchMode.TEXT && movie.movieId == 2L) {
-            listOf(movie, MovieSummary(1, "Второй вариант", 2024, overview = "Краткое описание"))
-        } else {
-            listOf(movie)
-        }
+        val results =
+            if (mode == SearchMode.TEXT && movie.movieId == 2L) {
+                listOf(movie, MovieSummary(1, "Второй вариант", 2024, overview = "Краткое описание"))
+            } else {
+                listOf(movie)
+            }
         val result = SearchCompletion("movie-route-${mode.name}-${movie.movieId}", mode, results, "Демо", Instant.EPOCH)
         runBlocking {
             compose.activity.searchServices.history
