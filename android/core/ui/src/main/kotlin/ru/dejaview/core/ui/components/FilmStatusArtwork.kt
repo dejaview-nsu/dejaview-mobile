@@ -15,8 +15,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.core.ui.theme.DejaViewColors
+import ru.dejaview.core.ui.theme.DejaViewType
 
 @Composable
 fun EmptyResultArtwork(question: Boolean) {
@@ -35,7 +35,10 @@ fun EmptyResultArtwork(question: Boolean) {
 }
 
 @Composable
-internal fun FilmStatusArtwork(empty: Boolean, question: Boolean = false) {
+internal fun FilmStatusArtwork(
+    empty: Boolean,
+    question: Boolean = false,
+) {
     Canvas(Modifier.width(if (empty) 140.dp else 224.dp).height(if (empty) 124.dp else 96.dp)) {
         val radius = CornerRadius(9.dp.toPx())
         if (empty) {

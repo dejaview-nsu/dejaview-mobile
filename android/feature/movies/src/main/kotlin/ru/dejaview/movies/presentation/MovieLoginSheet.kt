@@ -45,7 +45,12 @@ internal fun MovieLoginSheet(
                     Modifier.size(52.dp).background(DejaViewColors.accentTint, RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(painterResource(ru.dejaview.core.ui.R.drawable.dv_bookmark), null, Modifier.size(26.dp), tint = DejaViewColors.accent)
+                    Icon(
+                        painterResource(ru.dejaview.core.ui.R.drawable.dv_bookmark),
+                        null,
+                        Modifier.size(26.dp),
+                        tint = DejaViewColors.accent,
+                    )
                 }
                 Text(
                     stringResource(R.string.movie_detail_login_title),

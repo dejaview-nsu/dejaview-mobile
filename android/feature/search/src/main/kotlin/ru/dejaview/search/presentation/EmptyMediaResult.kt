@@ -40,7 +40,8 @@ internal fun EmptyMediaResult(
             title = stringResource(R.string.search_empty_media),
             message = stringResource(R.string.search_empty_catalog),
             artwork = {
-                ru.dejaview.core.ui.components.EmptyResultArtwork(question = true)
+                ru.dejaview.core.ui.components
+                    .EmptyResultArtwork(question = true)
             },
         )
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

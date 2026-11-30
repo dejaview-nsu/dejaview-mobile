@@ -129,7 +129,12 @@ internal fun MovieTopBar(
                 if (title != null) Text(title, style = DejaViewType.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (onShare != null) {
-                MovieIconButton(ru.dejaview.core.ui.R.drawable.dv_share, stringResource(R.string.movie_detail_share), onShare, DejaViewColors.background)
+                MovieIconButton(
+                    ru.dejaview.core.ui.R.drawable.dv_share,
+                    stringResource(R.string.movie_detail_share),
+                    onShare,
+                    DejaViewColors.background,
+                )
             }
             if (watchlist != null) {
                 MovieIconButton(

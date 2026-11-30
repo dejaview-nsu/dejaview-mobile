@@ -44,7 +44,11 @@ internal fun ResultTicket(
         Column {
             Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Box(
-                    Modifier.width(120.dp).aspectRatio(2f / 3).clip(DejaViewShapes.field).background(DejaViewColors.elevated),
+                    Modifier
+                        .width(120.dp)
+                        .aspectRatio(2f / 3)
+                        .clip(DejaViewShapes.field)
+                        .background(DejaViewColors.elevated),
                 ) {
                     ResultPoster(movie.posterUrl)
                     if (movie.posterUrl.httpsPoster() == null) {
