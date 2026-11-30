@@ -3,6 +3,7 @@ package ru.dejaview.search.presentation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -61,6 +62,22 @@ class SearchCompletionTest {
             assertNull(newGraph.result("missing"))
             session.state.value = signedIn("another-scope")
             assertNull(newGraph.result(result.requestId))
+        }
+
+    @Test
+    fun recentSearchesUseTheAccountHistoryAndLimitThePreviewToTwo() =
+        runTest {
+            val owner = signedIn()
+            val history = TestHistory()
+            val newest = syntheticCompletion("newest")
+            val previous = syntheticCompletion("previous")
+            history.observe(owner.accountScope).value = listOf(newest, previous, syntheticCompletion("older"))
+            history.observe(null).value = listOf(syntheticCompletion("guest"))
+            history.observe("another-scope").value = listOf(syntheticCompletion("other"))
+
+            val vm = SearchViewModel(TestSession(owner), history)
+
+            assertEquals(listOf(newest, previous), vm.recent(owner.accountScope).first())
         }
 
     @Test
