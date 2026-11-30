@@ -47,8 +47,17 @@ class SearchModeIntegrationTest {
         compose.onNodeWithText("Завершить внешний поиск").performClick()
         compose.onNodeWithText("Синтетический фильм").assertIsDisplayed()
         compose.onNodeWithText("Это не тот фильм").performClick()
+        compose.onNodeWithText("Не удалось найти фильм").assertIsDisplayed()
+        back()
+        compose.onNodeWithText("Синтетический фильм").assertIsDisplayed()
+        back()
         compose.onNodeWithText("Завершить внешний поиск").performClick()
         compose.onNodeWithText("Завершить внешний поиск").assertIsDisplayed()
+    }
+
+    private fun back() {
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
     }
 
     private object VideoEntrypoint : SearchModalityUi {
