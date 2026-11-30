@@ -2,19 +2,24 @@ package ru.dejaview.movies
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import ru.dejaview.contracts.AppResult
 import ru.dejaview.contracts.personal.PersonalMovieState
 import ru.dejaview.contracts.personal.PersonalMoviesRepository
 import ru.dejaview.contracts.session.SessionReader
+import ru.dejaview.model.MovieSummary
+import ru.dejaview.movies.domain.MovieDetails
 import ru.dejaview.movies.domain.MovieDetailsRepository
 import ru.dejaview.movies.domain.MovieReviewsRepository
 import ru.dejaview.movies.presentation.MovieDestination
 import ru.dejaview.movies.presentation.MoviePersonalUi
+import ru.dejaview.movies.presentation.MovieResultFacts
 import ru.dejaview.movies.presentation.MovieReviewsViewModel
 import ru.dejaview.movies.presentation.MovieViewModel
 import ru.dejaview.movies.presentation.movieAccountScope
@@ -54,6 +59,15 @@ class MovieFeature
                     membershipBusy,
                 )
             MovieDestination(movieId, state, personalUi, model, reviewModel, onMembership, onLogin, onSignIn, onRegister, onBack)
+        }
+
+        @Composable
+        fun ResultFacts(summary: MovieSummary) {
+            val details by produceState<MovieDetails?>(null, summary.movieId) {
+                value = null
+                value = (movies.load(summary.movieId) as? AppResult.Success)?.value
+            }
+            MovieResultFacts(summary, details)
         }
 
         fun resumeRating(
