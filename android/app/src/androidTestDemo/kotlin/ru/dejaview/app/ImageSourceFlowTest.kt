@@ -89,6 +89,7 @@ class ImageSourceFlowTest {
                     }
                 }
             }
+            compose.waitUntil(8000) { compose.onAllNodesWithText("Кадр").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("Кадр").performClick()
             compose.onNodeWithText("Галерея").performClick()
             compose.waitUntil(8000) {
