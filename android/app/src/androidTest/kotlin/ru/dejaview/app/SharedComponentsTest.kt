@@ -76,6 +76,46 @@ class SharedComponentsTest {
     }
 
     @Test
+    fun modeTilesWrapTheirLabelsAndStayLevelOnCompactScreens() {
+        val subtitle = "Саундтрек или реплика, 10 секунд"
+        var fontScale by mutableStateOf(1f)
+        render {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+                SearchModeSelector(
+                    SearchMode.TEXT,
+                    {},
+                    modifier = Modifier.width(280.dp),
+                    subtitles = mapOf(SearchMode.AUDIO to subtitle),
+                    accessLabel = "Вход",
+                )
+            }
+        }
+        for (scale in listOf(1f, 1.3f, 1.5f, 2f)) {
+            compose.runOnIdle { fontScale = scale }
+            val video =
+                compose
+                    .onNodeWithText("Видео")
+                    .assertIsDisplayed()
+                    .fetchSemanticsNode()
+                    .boundsInRoot
+            val audio =
+                compose
+                    .onNodeWithText("Звук")
+                    .assertIsDisplayed()
+                    .fetchSemanticsNode()
+                    .boundsInRoot
+            assertEquals(video.top, audio.top)
+            assertEquals(video.bottom, audio.bottom)
+            val text = mutableListOf<TextLayoutResult>()
+            compose
+                .onNodeWithText(subtitle, useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(text) }
+            assertFalse(text.single().hasVisualOverflow)
+        }
+    }
+
+    @Test
     fun movieTitleWrapsAt280DpAnd200PercentWithMissingPoster() {
         val title = "Путешествие к далёкой звезде и неожиданное возвращение неизвестного пилота"
         render {
