@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -59,7 +60,7 @@ class DemoSearchFlowTest {
         compose.onNodeWithText("Описание").performClick()
         val field = compose.onNodeWithContentDescription("Описание фильма")
         field.performTextInput("космос")
-        compose.onNodeWithContentDescription("Очистить описание").performClick()
+        field.performTextClearance()
         compose.onNodeWithText("Найти фильм").assertIsNotEnabled()
 
         field.performTextInput("a synthetic query without matches")

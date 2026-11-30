@@ -1,5 +1,5 @@
 <resources>
-    <string name="text_search_hint_title">Чтобы найти точнее, добавьте детали</string>
+    <string name="text_search_hint_title">Чтобы найти точнее, добавьте:</string>
     <string name="text_search_hint_place">Где происходит действие</string>
     <string name="text_search_hint_character">Кто герои</string>
     <string name="text_search_hint_year">Примерный год</string>
@@ -8,10 +8,11 @@
     <string name="text_search_title">Поиск по описанию</string>
     <string name="text_search_back">Назад</string>
     <string name="text_search_heading">Что вы помните о фильме?</string>
-    <string name="text_search_explanation">Опишите сцену, сюжет или героев своими словами.</string>
+    <string name="text_search_explanation">Сцену, сюжет, героев — своими словами, по-русски или по-английски.</string>
     <string name="text_search_description">Описание фильма</string>
-    <string name="text_search_example">Например, пилот отправляется в космос</string>
-    <string name="text_search_count">%1$d / %2$d · От %3$d символов</string>
+    <string name="text_search_example">Фильм, где хакеру предлагают выбрать красную или синюю таблетку</string>
+    <string name="text_search_range">От %1$d до %2$d символов</string>
+    <string name="text_search_count">%1$d / %2$d</string>
     <string name="text_search_submit">Найти фильм</string>
     <string name="text_search_clear">Очистить описание</string>
     <string name="text_search_rate_limit">Слишком много запросов</string>
