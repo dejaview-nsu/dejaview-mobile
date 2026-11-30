@@ -91,7 +91,7 @@ class StagingAudioSmoke {
                     }
                 }
                 compose.onNodeWithText("Звук").performClick()
-                compose.onNodeWithText("Выбрать файл").performClick()
+                compose.onNodeWithText("Выбрать аудиофайл").performClick()
                 compose.waitUntil(5000) { exists("Прослушать") }
                 compose.onNodeWithText("Найти фильм").performClick()
                 compose.waitUntil(100_000) {

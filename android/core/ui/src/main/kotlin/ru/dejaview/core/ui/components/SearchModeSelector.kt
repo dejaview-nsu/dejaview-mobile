@@ -5,7 +5,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,13 +43,13 @@ fun SearchModeSelector(
 ) {
     Column(modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.medium)) {
         for (row in SearchMode.entries.chunked(COLUMNS)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.medium)) {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.medium)) {
                 for (mode in row) {
                     SearchModeTile(
                         mode = mode,
                         selected = selectedMode == mode,
                         onClick = { onModeSelected(mode) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         enabled = enabled,
                         subtitle = subtitles[mode],
                         accessLabel = accessLabel?.takeIf { mode != SearchMode.TEXT },

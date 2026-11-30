@@ -36,11 +36,11 @@ class AudioLoginTest {
             compose
                 .onAllNodes(
                     androidx.compose.ui.test
-                        .hasText("Выбрать файл"),
+                        .hasText("Выбрать аудиофайл"),
                 ).fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        compose.onNodeWithText("Выбрать файл").assertIsDisplayed()
+        compose.onNodeWithText("Выбрать аудиофайл").assertIsDisplayed()
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         click("Профиль")
         compose.onNodeWithText("viewer").assertIsDisplayed()

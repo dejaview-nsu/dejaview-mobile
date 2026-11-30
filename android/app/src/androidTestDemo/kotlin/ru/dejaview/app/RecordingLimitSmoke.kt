@@ -31,7 +31,7 @@ class RecordingLimitSmoke {
             assertEquals(LoginResult.Success, runBlocking { sessions.login.login("viewer", "x", null) })
             compose.onNodeWithText("Звук").performClick()
             compose.onNodeWithText("Записать звук").performClick()
-            compose.onNodeWithText("Завершить запись").assertIsDisplayed()
+            compose.onNodeWithText("Остановить запись").assertIsDisplayed()
             compose.waitUntil(16_000) { compose.onAllNodes(hasText("Прослушать")).fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("Прослушать").performClick()
             compose.onNodeWithText("Остановить воспроизведение").performClick()
