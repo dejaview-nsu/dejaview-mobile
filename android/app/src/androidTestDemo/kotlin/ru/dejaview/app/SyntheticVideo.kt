@@ -35,7 +35,10 @@ internal fun generateSyntheticVideo(destination: FileDescriptor) {
     }
 }
 
-private fun encodeFrames(encoder: MediaCodec, muxer: MediaMuxer) {
+private fun encodeFrames(
+    encoder: MediaCodec,
+    muxer: MediaMuxer,
+) {
     var frame = 0
     var track = -1
     val info = MediaCodec.BufferInfo()
@@ -69,7 +72,11 @@ private fun encodeFrames(encoder: MediaCodec, muxer: MediaMuxer) {
     error("Encoder did not finish the synthetic video")
 }
 
-private fun queueBlackFrame(encoder: MediaCodec, input: Int, frame: Int) {
+private fun queueBlackFrame(
+    encoder: MediaCodec,
+    input: Int,
+    frame: Int,
+) {
     val timestamp = frame * 1_000_000L / FRAME_RATE
     if (frame == FRAME_COUNT) {
         encoder.queueInputBuffer(input, 0, 0, timestamp, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
@@ -77,7 +84,8 @@ private fun queueBlackFrame(encoder: MediaCodec, input: Int, frame: Int) {
     }
     checkNotNull(encoder.getInputImage(input)).planes.forEachIndexed { index, plane ->
         val sample: Byte = if (index == 0) 16 else 128.toByte()
-        while (plane.buffer.hasRemaining()) plane.buffer.put(sample)
+        val buffer = plane.buffer
+        while (buffer.hasRemaining()) buffer.put(sample)
     }
     encoder.queueInputBuffer(input, 0, FRAME_SIZE * FRAME_SIZE * 3 / 2, timestamp, 0)
 }

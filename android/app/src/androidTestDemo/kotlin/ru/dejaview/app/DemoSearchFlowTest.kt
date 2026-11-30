@@ -124,34 +124,35 @@ class DemoSearchFlowTest {
     }
 
     @Test
-    fun demoLoginReturnsToProtectedModeAndEmptyResultReturnsToTheSameMode() = withSyntheticVideoPicker(compose.activity) {
-        compose.onNodeWithText("Видео").performClick()
-        compose.onNodeWithText("Войти").performClick()
-        compose.onNodeWithContentDescription("Почта или имя пользователя").performTextInput("viewer")
-        compose.onNodeWithContentDescription("Пароль").performTextInput("x")
-        compose.onNodeWithText("Войти").performScrollTo().performClick()
-        waitForText("Выбрать видео")
-        compose.onNodeWithText("Выбрать видео").performClick()
-        waitForText("Найти фильм")
-        compose.onNodeWithText("Найти фильм").performClick()
-        waitForText("Вернуться к поиску")
-        val title = compose.onNodeWithText("Ничего не нашли").fetchSemanticsNode().boundsInRoot
-        val viewport = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        assertTrue(title.center.y > viewport.top + viewport.height / 4)
-        compose.onNodeWithText("Вернуться к поиску").performClick()
-        compose.onNodeWithText("Выбрать видео").assertIsDisplayed()
+    fun demoLoginReturnsToProtectedModeAndEmptyResultReturnsToTheSameMode() =
+        withSyntheticVideoPicker(compose.activity) {
+            compose.onNodeWithText("Видео").performClick()
+            compose.onNodeWithText("Войти").performClick()
+            compose.onNodeWithContentDescription("Почта или имя пользователя").performTextInput("viewer")
+            compose.onNodeWithContentDescription("Пароль").performTextInput("x")
+            compose.onNodeWithText("Войти").performScrollTo().performClick()
+            waitForText("Выбрать видео")
+            compose.onNodeWithText("Выбрать видео").performClick()
+            waitForText("Найти фильм")
+            compose.onNodeWithText("Найти фильм").performClick()
+            waitForText("Вернуться к поиску")
+            val title = compose.onNodeWithText("Ничего не нашли").fetchSemanticsNode().boundsInRoot
+            val viewport = compose.onRoot().fetchSemanticsNode().boundsInRoot
+            assertTrue(title.center.y > viewport.top + viewport.height / 4)
+            compose.onNodeWithText("Вернуться к поиску").performClick()
+            compose.onNodeWithText("Выбрать видео").assertIsDisplayed()
 
-        val services = compose.activity.searchServices
-        val scope = (services.session.state.value as SessionState.Authenticated).accountScope
-        runBlocking {
-            val entry = withTimeout(5000) { services.history.observe(scope).first { it.isNotEmpty() } }.single()
-            assertTrue(entry.mode == SearchMode.VIDEO && entry.results.isEmpty())
+            val services = compose.activity.searchServices
+            val scope = (services.session.state.value as SessionState.Authenticated).accountScope
+            runBlocking {
+                val entry = withTimeout(5000) { services.history.observe(scope).first { it.isNotEmpty() } }.single()
+                assertTrue(entry.mode == SearchMode.VIDEO && entry.results.isEmpty())
+            }
+            compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+            compose.onNodeWithText("Профиль").performClick()
+            compose.onNodeWithText("Выйти").performClick()
+            runBlocking { withTimeout(5000) { services.history.observe(scope).first { it.isEmpty() } } }
         }
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.onNodeWithText("Профиль").performClick()
-        compose.onNodeWithText("Выйти").performClick()
-        runBlocking { withTimeout(5000) { services.history.observe(scope).first { it.isEmpty() } } }
-    }
 
     private fun waitForText(text: String) {
         compose.waitUntil(timeoutMillis = 5_000) {
