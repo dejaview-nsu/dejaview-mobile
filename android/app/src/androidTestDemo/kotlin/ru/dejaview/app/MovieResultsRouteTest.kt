@@ -4,6 +4,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.navigation.NavHostController
@@ -52,7 +53,15 @@ class MovieResultsRouteTest {
     fun opensTheSameCardFromEachSearchMode() {
         for (mode in SearchMode.entries) {
             showResults(mode, MovieSummary(2, "Выбранный результат"))
-            compose.onNodeWithText("Выбранный результат").performClick()
+            if (mode == SearchMode.TEXT) {
+                compose.captureMovieDesign("text-results")
+                compose.onNodeWithText("Выбранный результат").performClick()
+            } else {
+                compose.onNodeWithContentDescription("Поделиться").assertIsDisplayed()
+                compose.onNodeWithText("Хочу посмотреть").assertIsDisplayed()
+                compose.captureMovieDesign("media-result")
+                compose.onNodeWithText("Открыть карточку фильма").performClick()
+            }
             await("Последний ночной поезд")
             compose.runOnIdle { nav.popBackStack() }
             compose.onNodeWithText("Выбранный результат").assertIsDisplayed()
@@ -76,7 +85,12 @@ class MovieResultsRouteTest {
         mode: SearchMode,
         movie: MovieSummary,
     ) {
-        val result = SearchCompletion("movie-route-${mode.name}-${movie.movieId}", mode, listOf(movie), "Демо", Instant.EPOCH)
+        val results = if (mode == SearchMode.TEXT && movie.movieId == 2L) {
+            listOf(movie, MovieSummary(1, "Второй вариант", 2024, overview = "Краткое описание"))
+        } else {
+            listOf(movie)
+        }
+        val result = SearchCompletion("movie-route-${mode.name}-${movie.movieId}", mode, results, "Демо", Instant.EPOCH)
         runBlocking {
             compose.activity.searchServices.history
                 .record(result, null)

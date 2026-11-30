@@ -96,10 +96,10 @@ class StagingAudioSmoke {
                 compose.waitUntil(5000) { compose.onAllNodes(hasContentDescription("Прослушать")).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithText("Найти фильм").performClick()
                 compose.waitUntil(100_000) {
-                    exists("Ничего не нашли") || exists("Найден фильм") || exists("Сервис поиска временно недоступен.") ||
+                    exists("Не удалось найти фильм") || exists("Открыть карточку фильма") || exists("Сервис поиска временно недоступен.") ||
                         exists("Не удалось завершить поиск. Попробуйте ещё раз.") || exists("Файл недоступен или повреждён.")
                 }
-                compose.onNodeWithText(if (exists("Найден фильм")) "Найден фильм" else "Ничего не нашли").assertIsDisplayed()
+                compose.onNodeWithText(if (exists("Открыть карточку фильма")) "Открыть карточку фильма" else "Не удалось найти фильм").assertIsDisplayed()
             } finally {
                 resolver.delete(uri, null, null)
             }

@@ -66,6 +66,7 @@ class DemoSearchFlowTest {
         field.performTextInput("a synthetic query without matches")
         compose.onNodeWithText("Найти фильм").performClick()
         waitForText("Ничего не нашли")
+        compose.captureMovieDesign("text-empty")
         compose.onNodeWithText("Уточнить описание").performClick()
         field.assertTextContains("a synthetic query without matches", substring = true)
 
@@ -137,6 +138,7 @@ class DemoSearchFlowTest {
             waitForText("Найти фильм")
             compose.onNodeWithText("Найти фильм").performClick()
             waitForText("Не удалось найти фильм")
+            compose.captureMovieDesign("media-empty")
             compose.onNodeWithText("Описать словами").assertIsDisplayed()
             compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
             compose.onNodeWithText("Выбрать видео").assertIsDisplayed()
