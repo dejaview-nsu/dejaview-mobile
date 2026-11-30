@@ -1,10 +1,13 @@
 package ru.dejaview.image.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import ru.dejaview.core.ui.components.SecondaryButton
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewShapes
@@ -37,10 +41,23 @@ internal fun ImageSourceSheet(
         onDismissRequest = onDismiss,
         shape = DejaViewShapes.sheet,
         containerColor = DejaViewColors.surface,
+        scrimColor = DejaViewColors.scrim.copy(alpha = .92f),
+        dragHandle = {
+            Box(
+                Modifier
+                    .padding(top = 12.dp, bottom = 12.dp)
+                    .size(36.dp, 4.dp)
+                    .background(DejaViewColors.strongBorder, DejaViewShapes.pill),
+            )
+        },
     ) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(DejaViewSpacing.extraLarge),
-            verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.medium),
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = DejaViewSpacing.screen)
+                .padding(top = DejaViewSpacing.extraSmall, bottom = DejaViewSpacing.extraLarge),
+            verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.small),
         ) {
             Text(stringResource(R.string.image_source_title), style = DejaViewType.subheading)
             ImageSource(R.string.image_gallery, R.string.image_gallery_hint, CoreR.drawable.dv_search_image, onGallery)
