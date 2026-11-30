@@ -120,7 +120,11 @@ class SharedComponentsTest {
                     .performScrollTo()
                     .assertIsDisplayed()
                     .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(text) }
-                assertFalse(text.single().hasVisualOverflow)
+                val layout = text.single()
+                assertFalse(
+                    "$label at $scale: ${layout.size} under ${layout.layoutInput.constraints}, lines=${layout.lineCount}",
+                    layout.hasVisualOverflow,
+                )
                 if (label == "Описание") assertEquals(1, text.single().lineCount)
             }
         }
