@@ -20,16 +20,19 @@ internal fun ImageErrorPage(
 ) {
     val error = checkNotNull(state.error)
     val badFile = error is AppError.InvalidFile || error is AppError.Validation
+    if (badFile) {
+        ImageFileError(stringResource(imageError(error)), onPick, onClose, modifier)
+        return
+    }
     val kind =
         when {
-            badFile -> FeedbackKind.InvalidFile
             error is AppError.Offline -> FeedbackKind.Offline
             else -> FeedbackKind.Error
         }
-    val choose = badFile || state.draft == null
+    val choose = state.draft == null
     SearchStatusPage(
         kind,
-        header,
+        if (kind == FeedbackKind.Error) "" else header,
         onPrimary = if (choose) onPick else onSearch,
         onSecondary = onClose,
         modifier = modifier,
