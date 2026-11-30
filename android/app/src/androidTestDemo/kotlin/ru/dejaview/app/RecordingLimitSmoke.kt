@@ -2,9 +2,10 @@ package ru.dejaview.app
 
 import android.Manifest
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
@@ -32,11 +33,11 @@ class RecordingLimitSmoke {
             compose.onNodeWithText("Звук").performClick()
             compose.onNodeWithText("Записать звук").performClick()
             compose.onNodeWithText("Остановить запись").assertIsDisplayed()
-            compose.waitUntil(16_000) { compose.onAllNodes(hasText("Прослушать")).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Прослушать").performClick()
-            compose.onNodeWithText("Остановить воспроизведение").performClick()
+            compose.waitUntil(16_000) { compose.onAllNodes(hasContentDescription("Прослушать")).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithContentDescription("Прослушать").performClick()
+            compose.onNodeWithContentDescription("Остановить воспроизведение").performClick()
             compose.onNodeWithText("Удалить фрагмент").performClick()
-            compose.onNodeWithText("Прослушать").assertDoesNotExist()
+            compose.onNodeWithContentDescription("Прослушать").assertDoesNotExist()
         } finally {
             runBlocking { sessions.controller.logout() }
         }

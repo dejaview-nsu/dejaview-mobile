@@ -3,7 +3,7 @@
     <string name="audio_uploading">Загружаем звук</string>
     <string name="audio_retry">Повторить</string>
     <string name="audio_retry_after">Повторите поиск через %1$d с.</string>
-    <string name="audio_preview_ready">Фрагмент готов</string>
+    <string name="audio_preview_ready">Запись готова</string>
     <string name="audio_preview_title">Проверьте запись</string>
     <string name="audio_preview_tip">Послушайте фрагмент. Если слышно в основном шум или чужой голос — перезапишите.</string>
     <string name="audio_again">Перезаписать</string>
@@ -14,7 +14,7 @@
     <string name="audio_playback_time">%1$d:%2$02d</string>
     <string name="audio_title">Поиск по звуку</string>
     <string name="audio_listening_intro">Что звучит в фильме?</string>
-    <string name="audio_formats">MP3, WAV, OGG или M4A · до 10 секунд и 20 МиБ</string>
+    <string name="audio_formats">MP3, WAV, OGG или M4A — до 10 секунд и 20 МБ</string>
     <string name="audio_pick">Выбрать аудиофайл</string><string name="audio_record">Записать звук</string>
     <string name="audio_auto_stop">Запись остановится сама через 10 секунд</string>
     <string name="audio_draft">%1$s · %2$.1f с · %3$.1f КиБ</string><string name="audio_play">Прослушать</string>
