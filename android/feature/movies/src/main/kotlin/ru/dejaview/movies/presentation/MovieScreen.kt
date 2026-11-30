@@ -133,7 +133,7 @@ internal fun MovieTopBar(
             }
             if (watchlist != null) {
                 MovieIconButton(
-                    if (watchlist.listed) R.drawable.movie_bookmark_filled else R.drawable.movie_bookmark,
+                    if (watchlist.listed) ru.dejaview.core.ui.R.drawable.dv_bookmark_filled else ru.dejaview.core.ui.R.drawable.dv_bookmark,
                     stringResource(if (watchlist.listed) R.string.movie_detail_remove_watchlist else R.string.movie_detail_watchlist),
                     watchlist.onClick,
                     tint = if (watchlist.listed) DejaViewColors.accent else DejaViewColors.text,

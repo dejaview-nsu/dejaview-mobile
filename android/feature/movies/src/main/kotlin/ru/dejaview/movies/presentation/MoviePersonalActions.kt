@@ -76,7 +76,7 @@ internal fun MoviePersonalActions(
             val watchButton: @Composable (Modifier) -> Unit = { modifier ->
                 MoviePill(
                     stringResource(if (watchlist.listed) R.string.movie_detail_in_watchlist else R.string.movie_detail_watchlist),
-                    if (watchlist.listed) R.drawable.movie_bookmark_filled else R.drawable.movie_bookmark,
+                    if (watchlist.listed) ru.dejaview.core.ui.R.drawable.dv_bookmark_filled else ru.dejaview.core.ui.R.drawable.dv_bookmark,
                     watchlist.onClick,
                     modifier.semantics { selected = watchlist.listed },
                     primary = watchlist.listed,

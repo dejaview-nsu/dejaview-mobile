@@ -2,6 +2,7 @@
 <resources>
     <string name="library_title">Мои фильмы</string>
     <string name="library_want">Хочу посмотреть</string>
+    <string name="library_in_watchlist">В списке</string>
     <string name="library_watched">Просмотрено</string>
     <string name="library_sort_current">Сортировка · %1$s</string>
     <string name="library_newest">Сначала новые</string>

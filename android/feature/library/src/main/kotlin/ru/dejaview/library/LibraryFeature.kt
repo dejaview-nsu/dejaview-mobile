@@ -44,6 +44,16 @@ class LibraryFeature
         }
 
         @Composable
+        fun ResultWatchlist(
+            movieId: Long,
+            edits: LibraryEdits,
+            prominent: Boolean,
+            onLogin: (PendingAction.SetMembership) -> Unit,
+        ) {
+            MovieMembership(movieId, repository, sessions, edits, onLogin, onRatingLogin = null, watchlistProminent = prominent)
+        }
+
+        @Composable
         fun Screen(
             initial: MovieList,
             edits: LibraryEdits,
