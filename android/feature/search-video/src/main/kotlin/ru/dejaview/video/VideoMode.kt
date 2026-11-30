@@ -1,6 +1,5 @@
 package ru.dejaview.video
 
-import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -29,9 +28,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import dagger.Binds
 import dagger.Module
-import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
 import kotlinx.coroutines.Job
@@ -58,7 +55,6 @@ import ru.dejaview.search.api.SearchModeKey
 import java.time.Instant
 import java.util.UUID
 import javax.inject.Inject
-import javax.inject.Singleton
 
 internal fun interface VideoSearch {
     suspend fun search(
@@ -73,13 +69,6 @@ internal interface VideoModule {
     @Binds @IntoMap
     @SearchModeKey(SearchMode.VIDEO)
     fun video(mode: VideoMode): SearchModalityUi
-
-    companion object {
-        @Provides @Singleton
-        fun drafts(
-            @ApplicationContext context: Context,
-        ) = VisualDraftStore(context)
-    }
 }
 
 internal data class VideoState(
