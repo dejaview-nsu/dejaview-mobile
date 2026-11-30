@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -47,8 +49,15 @@ internal fun ResultTicket(
     ) {
         Column {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val fontScale = LocalDensity.current.fontScale
+                val stacked = fontScale > 1.7f || (maxWidth < 300.dp && fontScale > 1.25f)
                 val posterWidth = ((maxWidth - 36.dp) * .36f).coerceIn(56.dp, 120.dp)
-                Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(18.dp),
+                    maxItemsInEachRow = if (stacked) 1 else 2,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     Box(
                         Modifier
                             .width(posterWidth)
@@ -75,7 +84,7 @@ internal fun ResultTicket(
                             style = DejaViewType.overline,
                             color = DejaViewColors.paperSecondaryText,
                         )
-                        Text(movie.title, style = DejaViewType.headline)
+                        Text(movie.title, style = if (stacked) DejaViewType.heading else DejaViewType.headline)
                         if (facts != null) {
                             facts(movie)
                         } else {
