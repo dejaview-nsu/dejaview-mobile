@@ -13,8 +13,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewType
 
@@ -23,10 +24,11 @@ fun EmptyResultArtwork(question: Boolean) {
     Box(contentAlignment = Alignment.TopEnd) {
         FilmStatusArtwork(empty = true, question = question)
         if (question) {
+            val density = LocalDensity.current
             Text(
                 "?",
-                modifier = Modifier.width(100.dp),
-                style = DejaViewType.display.copy(fontSize = 46.sp, lineHeight = 72.sp),
+                modifier = Modifier.width(100.dp).clearAndSetSemantics {},
+                style = with(density) { DejaViewType.display.copy(fontSize = 46.dp.toSp(), lineHeight = 72.dp.toSp()) },
                 color = DejaViewColors.accent,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
@@ -40,18 +42,18 @@ internal fun FilmStatusArtwork(
     question: Boolean = false,
 ) {
     Canvas(Modifier.width(if (empty) 140.dp else 224.dp).height(if (empty) 124.dp else 96.dp)) {
-        val radius = CornerRadius(9.dp.toPx())
+        val radius = CornerRadius((if (empty) 26.dp else 9.dp).toPx())
         if (empty) {
             val card = Size(size.width * 5f / 7, size.height * 25f / 31)
             val front = Offset(size.width - card.width, 0f)
-            drawRoundRect(DejaViewColors.border, Offset(0f, size.height - card.height), card, radius, style = Stroke(1.dp.toPx()))
+            drawRoundRect(DejaViewColors.strongBorder, Offset(0f, size.height - card.height), card, radius, style = Stroke(2.dp.toPx()))
             drawRoundRect(DejaViewColors.surface, front, card, radius)
             drawRoundRect(
                 DejaViewColors.accent,
                 front,
                 card,
                 radius,
-                style = Stroke(1.25.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+                style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
             )
             repeat(if (question) 0 else 3) { line ->
                 val start = Offset(front.x + card.width * .26f, card.height * (.32f + line * .12f))
