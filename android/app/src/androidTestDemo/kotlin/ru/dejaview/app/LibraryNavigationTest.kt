@@ -55,6 +55,7 @@ class LibraryNavigationTest {
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
     }
+
     private companion object {
         const val FILM = "Последний ночной поезд"
     }
