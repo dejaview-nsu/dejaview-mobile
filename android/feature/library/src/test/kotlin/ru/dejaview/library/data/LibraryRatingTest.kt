@@ -40,11 +40,11 @@ class LibraryRatingTest {
             repo.refresh(7)
             val previous = source.membership
             val offline = AppResult.Failure(AppError.Offline())
-            source.ratingChange = { offline }
+            source.rate = { offline }
             assertEquals(offline, repo.setRating(7, 3))
             assertEquals(previous, repo.observe(7).first())
             assertEquals(AppResult.Failure(AppError.Validation("rating")), repo.setRating(7, 0))
-            source.ratingChange = {
+            source.rate = {
                 sessions.logout()
                 AppResult.Success(Unit)
             }
