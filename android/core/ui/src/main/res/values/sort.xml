@@ -1,0 +1,10 @@
+<resources>
+    <string name="dv_sort">Сортировка ⌄</string>
+    <string name="dv_sort_title">Сортировка</string>
+    <string name="dv_sort_newest">Сначала новые</string>
+    <string name="dv_sort_oldest">Сначала старые</string>
+    <string name="dv_sort_title_asc">По названию, А–Я</string>
+    <string name="dv_sort_title_desc">По названию, Я–А</string>
+    <string name="dv_sort_best">По оценке: сначала лучшие</string>
+    <string name="dv_sort_worst">По оценке: сначала худшие</string>
+</resources>
