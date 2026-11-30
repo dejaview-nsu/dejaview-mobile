@@ -34,14 +34,20 @@ internal fun ListTabs(
     onSelect: (MovieList) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().background(DejaViewColors.surface, DejaViewShapes.pill).padding(4.dp).selectableGroup(),
+        Modifier
+            .fillMaxWidth()
+            .background(DejaViewColors.surface, DejaViewShapes.pill)
+            .padding(4.dp)
+            .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         for (list in MovieList.entries) {
             val active = list == selected
             Box(
-                Modifier.weight(1f).clip(DejaViewShapes.pill)
+                Modifier
+                    .weight(1f)
+                    .clip(DejaViewShapes.pill)
                     .then(if (active) Modifier.background(DejaViewColors.accent) else Modifier)
                     .selectable(active, role = Role.Tab, onClick = { onSelect(list) })
                     .padding(horizontal = 8.dp, vertical = 11.dp),
@@ -60,7 +66,10 @@ internal fun ListTabs(
 }
 
 @Composable
-internal fun ListSortMenu(sort: LibrarySort, onSort: (LibrarySort) -> Unit) {
+internal fun ListSortMenu(
+    sort: LibrarySort,
+    onSort: (LibrarySort) -> Unit,
+) {
     DejaViewSortMenu(sort, LibrarySort.entries, { stringResource(it.label) }, onSort)
 }
 

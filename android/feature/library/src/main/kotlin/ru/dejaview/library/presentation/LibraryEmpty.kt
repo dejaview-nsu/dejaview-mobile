@@ -30,7 +30,11 @@ import ru.dejaview.model.MovieList
 import ru.dejaview.core.ui.R as CoreR
 
 @Composable
-internal fun LibraryEmpty(list: MovieList, onSelect: (MovieList) -> Unit, modifier: Modifier = Modifier) {
+internal fun LibraryEmpty(
+    list: MovieList,
+    onSelect: (MovieList) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val watched = list == MovieList.WATCHED
     Column(
         modifier.fillMaxWidth().padding(vertical = 20.dp),
@@ -61,7 +65,13 @@ private fun EmptyPosters() {
             for ((x, tilt) in listOf(12 to -8f, 106 to 8f, 59 to 0f)) {
                 val offset = Offset(x.dp.toPx(), if (tilt == 0f) 2.dp.toPx() else 18.dp.toPx())
                 rotate(tilt, offset + Offset(31.dp.toPx(), 47.dp.toPx())) {
-                    drawRoundRect(DejaViewColors.strongBorder, offset, Size(62.dp.toPx(), 94.dp.toPx()), CornerRadius(10.dp.toPx()), style = dashes)
+                    drawRoundRect(
+                        DejaViewColors.strongBorder,
+                        offset,
+                        Size(62.dp.toPx(), 94.dp.toPx()),
+                        CornerRadius(10.dp.toPx()),
+                        style = dashes,
+                    )
                 }
             }
         }

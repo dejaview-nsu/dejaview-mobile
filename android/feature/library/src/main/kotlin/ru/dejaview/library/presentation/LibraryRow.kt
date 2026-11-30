@@ -92,9 +92,11 @@ internal fun LibraryRow(
                 expanded = false
                 onFilm()
             }
-            if (onMarkWatched != null) LibraryAction(stringResource(R.string.library_mark_watched)) {
-                expanded = false
-                onMarkWatched()
+            if (onMarkWatched != null) {
+                LibraryAction(stringResource(R.string.library_mark_watched)) {
+                    expanded = false
+                    onMarkWatched()
+                }
             }
             LibraryAction(stringResource(R.string.rating_add)) {
                 expanded = false
@@ -111,10 +113,18 @@ internal fun LibraryRow(
 }
 
 @Composable
-private fun LibraryAction(label: String, destructive: Boolean = false, onClick: () -> Unit) {
+private fun LibraryAction(
+    label: String,
+    destructive: Boolean = false,
+    onClick: () -> Unit,
+) {
     HorizontalDivider(color = DejaViewColors.elevated)
     Box(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(vertical = 8.dp),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 8.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(label, color = if (destructive) DejaViewColors.error else DejaViewColors.text, style = DejaViewType.body)

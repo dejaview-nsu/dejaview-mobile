@@ -45,7 +45,12 @@ internal fun RatingControls(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun RatingDialog(rating: Int?, enabled: Boolean, onClose: () -> Unit, onRating: (Int?) -> Unit) {
+internal fun RatingDialog(
+    rating: Int?,
+    enabled: Boolean,
+    onClose: () -> Unit,
+    onRating: (Int?) -> Unit,
+) {
     var selected by rememberSaveable { mutableStateOf(rating) }
     AlertDialog(
         onDismissRequest = onClose,
