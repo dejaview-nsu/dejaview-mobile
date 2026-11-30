@@ -3,6 +3,7 @@ package ru.dejaview.library.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,9 +42,9 @@ internal class LibraryViewModel(
                 val list = mutable.value.list
                 val versions = snapshot.versions
                 val observed = previous
-                if (observed == null || versions[list] != observed[list]) reload(list, mutable.value.sort)
+                if (observed == null || (versions[list] ?: 0L) != (observed[list] ?: 0L)) reload(list, mutable.value.sort)
                 val other = MovieList.entries.first { it != list }
-                if (observed == null || versions[other] != observed[other]) loadInactiveCount(other)
+                if (observed == null || (versions[other] ?: 0L) != (observed[other] ?: 0L)) loadInactiveCount(other)
                 previous = versions
             }
         }
@@ -72,7 +73,8 @@ internal class LibraryViewModel(
         inactiveCount =
             viewModelScope.launch {
                 val response = data.page(list, LibrarySort.NEWEST, 1)
-                if (active && response is AppResult.Success) {
+                ensureActive()
+                if (active && mutable.value.list != list && response is AppResult.Success) {
                     mutable.update { it.copy(totals = it.totals + (list to response.value.total)) }
                 }
             }
