@@ -2,7 +2,9 @@ package ru.dejaview.movies.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ru.dejaview.core.ui.theme.DejaViewColors
@@ -55,7 +58,7 @@ internal fun MovieReviewCard(
                 overflow = TextOverflow.Ellipsis,
             )
             if (ownActions != null) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(ownActions.onEdit) { Text(stringResource(R.string.movie_detail_change_rating)) }
                     TextButton(ownActions.onDelete) { Text(stringResource(R.string.movie_review_delete), color = DejaViewColors.error) }
                 }
@@ -88,7 +91,7 @@ private fun ReviewAuthor(
                 tint = if (own) DejaViewColors.onAccent else DejaViewColors.accent,
             )
         }
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(.56f)) {
             val author =
                 if (own) {
                     stringResource(R.string.movie_review_own)
@@ -104,13 +107,16 @@ private fun ReviewAuthor(
                 color = DejaViewColors.mutedText,
             )
         }
-        Surface(shape = DejaViewShapes.pill, color = Color.Transparent, border = BorderStroke(1.dp, review.verdict.tint)) {
-            Text(
-                stringResource(review.verdict.label),
-                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                color = review.verdict.tint,
-                style = DejaViewType.caption,
-            )
+        Box(Modifier.weight(.44f), contentAlignment = Alignment.CenterEnd) {
+            Surface(shape = DejaViewShapes.pill, color = Color.Transparent, border = BorderStroke(1.dp, review.verdict.tint)) {
+                Text(
+                    stringResource(review.verdict.label),
+                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    color = review.verdict.tint,
+                    style = DejaViewType.caption,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

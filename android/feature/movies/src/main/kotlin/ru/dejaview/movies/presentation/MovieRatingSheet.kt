@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -56,7 +57,7 @@ internal fun MovieRatingSheet(
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 MovieImage(movie.posterUrl, Modifier.size(48.dp, 72.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(
                         stringResource(R.string.movie_detail_rating_title),
                         style = DejaViewType.heading.copy(fontSize = 19.sp, lineHeight = 24.sp),
@@ -72,6 +73,7 @@ internal fun MovieRatingSheet(
                     Modifier.align(Alignment.CenterHorizontally),
                     color = DejaViewColors.accent,
                     style = DejaViewType.bodySmallMedium,
+                    textAlign = TextAlign.Center,
                 )
             }
             Row(
@@ -89,7 +91,7 @@ internal fun MovieRatingSheet(
                     onCheckedChange = null,
                     colors = CheckboxDefaults.colors(checkedColor = DejaViewColors.accent, checkmarkColor = DejaViewColors.onAccent),
                 )
-                Text(stringResource(R.string.movie_detail_mark_watched), style = DejaViewType.bodyMedium)
+                Text(stringResource(R.string.movie_detail_mark_watched), Modifier.weight(1f), style = DejaViewType.bodyMedium)
             }
             PrimaryButton(
                 stringResource(R.string.movie_detail_rating_save),

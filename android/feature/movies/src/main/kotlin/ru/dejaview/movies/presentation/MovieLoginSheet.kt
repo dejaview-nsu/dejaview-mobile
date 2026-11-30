@@ -54,6 +54,7 @@ internal fun MovieLoginSheet(
                 }
                 Text(
                     stringResource(R.string.movie_detail_login_title),
+                    Modifier.weight(1f),
                     style = DejaViewType.heading.copy(fontSize = 19.sp, lineHeight = 24.sp),
                 )
             }
