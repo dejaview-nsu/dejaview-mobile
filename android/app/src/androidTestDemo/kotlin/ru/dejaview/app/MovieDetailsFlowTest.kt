@@ -19,8 +19,10 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -118,6 +120,9 @@ class MovieDetailsFlowTest {
         compose.onNodeWithText("Все отзывы").performScrollTo().performClick()
         await("Отзывы · $TITLE")
         compose.captureMovieDesign("reviews")
+        val sortLabelLayout = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText("Сначала лучшие").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(sortLabelLayout) }
+        assertTrue(sortLabelLayout.single().lineCount <= 2)
         click("Сортировка")
         click("Сначала новые")
         await("Тихая фантастика про первый контакт")
