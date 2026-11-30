@@ -21,7 +21,9 @@ import ru.dejaview.core.ui.components.SecondaryButton
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.search.R
+import ru.dejaview.model.MovieSummary
 import ru.dejaview.model.SearchCompletion
+import ru.dejaview.model.SearchMode
 import ru.dejaview.core.ui.R as CoreR
 
 @Composable
@@ -31,6 +33,7 @@ internal fun MediaMatch(
     onReject: () -> Unit,
     onAudioSearch: () -> Unit,
     onMovie: (Long) -> Unit,
+    matchFacts: (@Composable (MovieSummary) -> Unit)?,
     watchlist: (@Composable (Long, Boolean) -> Unit)?,
 ) {
     val match = completion.results.first()
@@ -65,7 +68,17 @@ internal fun MediaMatch(
             }
         },
     ) {
-        ResultTicket(match, completion.inputSummary) { onMovie(match.movieId) }
+        val modeLabel =
+            stringResource(
+                when (completion.mode) {
+                    SearchMode.IMAGE -> R.string.search_source_image
+                    SearchMode.VIDEO -> R.string.search_source_video
+                    SearchMode.AUDIO -> R.string.search_source_audio
+                    SearchMode.TEXT -> R.string.search_text_header
+                },
+            )
+        val source = listOfNotNull(modeLabel, completion.inputSummary.takeIf(String::isNotBlank)).joinToString(" · ")
+        ResultTicket(match, source, matchFacts, onOpen = { onMovie(match.movieId) })
         match.overview?.takeIf(String::isNotBlank)?.let {
             Text(it, style = DejaViewType.body, color = DejaViewColors.secondaryText)
         }

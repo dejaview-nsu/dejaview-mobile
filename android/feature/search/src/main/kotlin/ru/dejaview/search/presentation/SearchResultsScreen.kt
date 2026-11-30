@@ -34,6 +34,7 @@ import ru.dejaview.core.ui.theme.DejaViewSpacing
 import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.search.R
 import ru.dejaview.model.MovieId
+import ru.dejaview.model.MovieSummary
 import ru.dejaview.model.SearchCompletion
 import ru.dejaview.model.SearchMode
 import ru.dejaview.core.ui.R as CoreR
@@ -48,6 +49,7 @@ fun SearchResultsScreen(
     onSearchMode: (SearchMode) -> Unit,
     dismissedMatch: Boolean,
     onRejectMatch: () -> Unit,
+    matchFacts: (@Composable (MovieSummary) -> Unit)? = null,
     watchlist: (@Composable (MovieId, Boolean) -> Unit)? = null,
 ) {
     if (restoring) {
@@ -77,6 +79,7 @@ fun SearchResultsScreen(
             onReject = onRejectMatch,
             onAudioSearch = { onSearchMode(SearchMode.AUDIO) },
             onMovie = onMovie,
+            matchFacts = matchFacts,
             watchlist = watchlist,
         )
         return

@@ -31,4 +31,7 @@
     <string name="search_open_card">Открыть карточку фильма</string>
     <string name="search_share">Поделиться</string>
     <string name="search_try_audio_short">Искать по звуку</string>
+    <string name="search_source_image">По кадру</string>
+    <string name="search_source_video">По видео</string>
+    <string name="search_source_audio">По звуку</string>
 </resources>

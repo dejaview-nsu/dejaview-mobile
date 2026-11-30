@@ -15,6 +15,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.model.MovieId
+import ru.dejaview.model.MovieSummary
 import ru.dejaview.model.SearchCompletion
 import ru.dejaview.model.SearchMode
 import ru.dejaview.navigation.LoginRoute
@@ -81,6 +82,7 @@ internal fun SearchResultsDestination(
     entry: NavBackStackEntry,
     route: ResultsRoute,
     vm: SearchViewModel,
+    matchFacts: (@Composable (MovieSummary) -> Unit)? = null,
     watchlist: (@Composable (MovieId, Boolean) -> Unit)? = null,
 ) {
     val session by vm.session.collectAsStateWithLifecycle()
@@ -114,6 +116,7 @@ internal fun SearchResultsDestination(
             onSearchMode = { mode -> if (nav.isActive(entry)) nav.openSearch(SearchRoute(mode), vm) },
             dismissedMatch = dismissedMatch,
             onRejectMatch = { dismissedMatch = true },
+            matchFacts = matchFacts,
             watchlist = watchlist,
         )
     }

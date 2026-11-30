@@ -33,6 +33,7 @@ import ru.dejaview.model.MovieSummary
 internal fun ResultTicket(
     movie: MovieSummary,
     source: String,
+    facts: (@Composable (MovieSummary) -> Unit)?,
     onOpen: () -> Unit,
 ) {
     Surface(
@@ -71,8 +72,12 @@ internal fun ResultTicket(
                         color = DejaViewColors.paperSecondaryText,
                     )
                     Text(movie.title, style = DejaViewType.headline)
-                    movie.year?.let {
-                        Text(it.toString(), style = DejaViewType.bodySmall, color = DejaViewColors.paperSecondaryText)
+                    if (facts != null) {
+                        facts(movie)
+                    } else {
+                        movie.year?.let {
+                            Text(it.toString(), style = DejaViewType.bodySmall, color = DejaViewColors.paperSecondaryText)
+                        }
                     }
                 }
             }
