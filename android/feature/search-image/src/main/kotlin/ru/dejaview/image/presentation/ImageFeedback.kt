@@ -17,11 +17,12 @@ internal fun ImageErrorPage(
     onSearch: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier,
+    rejectedLabel: String?,
 ) {
     val error = checkNotNull(state.error)
     val badFile = error is AppError.InvalidFile || error is AppError.Validation
     if (badFile) {
-        ImageFileError(stringResource(imageError(error)), onPick, onClose, modifier)
+        ImageFileError(stringResource(imageError(error)), rejectedLabel, onPick, onClose, modifier)
         return
     }
     val kind =

@@ -1,6 +1,7 @@
 package ru.dejaview.image
 
 import android.content.ClipboardManager
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -13,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -29,6 +31,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
 import kotlinx.coroutines.flow.mapNotNull
+import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.session.SessionReader
 import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.feature.searchimage.R
@@ -39,6 +42,7 @@ import ru.dejaview.image.presentation.ImagePhase
 import ru.dejaview.image.presentation.ImageScreen
 import ru.dejaview.image.presentation.ImageSourceSheet
 import ru.dejaview.image.presentation.ImageViewModel
+import ru.dejaview.image.presentation.rejectedImageLabel
 import ru.dejaview.model.SearchCompletion
 import ru.dejaview.model.SearchMode
 import ru.dejaview.search.api.SearchModalityUi
@@ -84,12 +88,16 @@ internal class ImageMode
 
             val context = LocalContext.current
             var showSources by rememberSaveable { mutableStateOf(draftId == null) }
+            var selectedUri by remember(model) { mutableStateOf<Uri?>(null) }
+            val fileError = state.error is AppError.InvalidFile || state.error is AppError.Validation
+            val rejectedLabel by rejectedImageLabel(selectedUri.takeIf { fileError })
             val preview = state.draft?.id?.let(drafts::previewUri)
             val camera = rememberCameraSelection(model) { if (preview == null) showSources = true }
             val picker =
                 rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
                     if (uri != null) {
                         camera.clearDenial()
+                        selectedUri = uri
                         model.pick(uri.toString())
                     } else if (preview == null && !camera.denied) {
                         showSources = true
@@ -114,12 +122,14 @@ internal class ImageMode
                 onCancel = model::cancel,
                 onClose = close,
                 modifier = modifier,
+                rejectedLabel = rejectedLabel,
             )
             if (showSources && state.phase != ImagePhase.Importing && !state.searching) {
                 ImageSourceSheet(
                     onGallery = openGallery,
                     onCamera = {
                         showSources = false
+                        selectedUri = null
                         camera.open()
                     },
                     onClipboard = {
@@ -127,6 +137,7 @@ internal class ImageMode
                         val uri = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
                         if (uri?.scheme == "content") {
                             showSources = false
+                            selectedUri = uri
                             model.pick(uri.toString())
                         } else {
                             Toast.makeText(context, R.string.image_clipboard_empty, Toast.LENGTH_SHORT).show()
