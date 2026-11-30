@@ -51,6 +51,7 @@ fun HistoryScreen(
     accountScope: String?,
     onBack: () -> Unit,
     onMovie: (Long) -> Unit,
+    onResults: (SearchCompletion) -> Unit,
     onRepeat: (SearchCompletion) -> Unit,
 ) {
     val flow =
@@ -106,7 +107,7 @@ fun HistoryScreen(
                     }
                     Text(label.uppercase(), Modifier.padding(top = 14.dp), color = DejaViewColors.mutedText, style = DejaViewType.overline)
                 }
-                items(group) { entry -> HistoryEntry(entry, onMovie) { onRepeat(entry) } }
+                items(group) { entry -> HistoryEntry(entry, onMovie, { onResults(entry) }) { onRepeat(entry) } }
             }
         }
         Text(

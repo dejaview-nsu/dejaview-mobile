@@ -1,11 +1,13 @@
 package ru.dejaview.history
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,10 +17,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import ru.dejaview.core.ui.components.label
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewShapes
@@ -29,14 +34,26 @@ import ru.dejaview.model.SearchMode
 import ru.dejaview.core.ui.R as CoreR
 
 @Composable
-internal fun HistoryEntry(entry: SearchCompletion, onMovie: (Long) -> Unit, onRepeat: () -> Unit) {
+internal fun HistoryEntry(
+    entry: SearchCompletion,
+    onMovie: (Long) -> Unit,
+    onResults: () -> Unit,
+    onRepeat: () -> Unit,
+) {
     val first = entry.results.firstOrNull()
+    val open = {
+        when {
+            first == null -> onRepeat()
+            entry.results.size > 1 -> onResults()
+            else -> onMovie(first.movieId)
+        }
+    }
     Row(
         Modifier.fillMaxWidth().padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.weight(1f).clickable { if (first == null) onRepeat() else onMovie(first.movieId) },
+            Modifier.weight(1f).clickable(onClick = open),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -60,7 +77,13 @@ internal fun HistoryEntry(entry: SearchCompletion, onMovie: (Long) -> Unit, onRe
                 Text(stringResource(R.string.history_repeat), style = DejaViewType.bodySmallMedium)
             }
         } else {
-            Box(Modifier.padding(start = 8.dp).size(32.dp, 48.dp).background(DejaViewColors.accentTint, DejaViewShapes.poster))
+            Box(
+                Modifier.padding(start = 8.dp).size(32.dp, 48.dp)
+                    .clip(DejaViewShapes.poster).background(DejaViewColors.accentTint),
+            ) {
+                val url = first.posterUrl?.takeIf { Uri.parse(it).let { uri -> uri.scheme == "https" && !uri.host.isNullOrBlank() } }
+                if (url != null) AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            }
         }
     }
 }

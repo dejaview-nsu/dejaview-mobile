@@ -409,6 +409,9 @@ internal fun AppNavHost(
                                 scope,
                                 onBack = { navController.popBackStack() },
                                 onMovie = { if (navController.isActive(entry)) navController.navigate(MovieRoute(it)) },
+                                onResults = {
+                                    if (navController.isActive(entry)) navController.navigate(ResultsRoute(it.requestId))
+                                },
                                 onRepeat = { completion ->
                                     if (navController.isActive(entry)) {
                                         val id = completion.requestId.takeIf { completion.mode == SearchMode.TEXT }
