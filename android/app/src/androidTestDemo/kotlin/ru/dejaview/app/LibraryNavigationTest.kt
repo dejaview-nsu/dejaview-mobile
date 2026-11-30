@@ -37,11 +37,12 @@ class LibraryNavigationTest {
         repeat(2) { back() }
         click("Профиль")
         click("Мои фильмы")
-        await("Мои фильмы")
+        await(FILM)
         compose.onNodeWithText(FILM).assertIsDisplayed()
         click(FILM)
         await("The Last Night Train · 2023")
         back()
+        await(FILM)
         compose.onNodeWithText(FILM).assertIsDisplayed()
         click("Отменить")
         compose.waitUntil(5000) { compose.onAllNodesWithText(FILM).fetchSemanticsNodes().isEmpty() }
