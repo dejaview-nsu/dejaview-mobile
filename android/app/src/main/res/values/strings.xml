@@ -28,6 +28,10 @@
     <string name="library_placeholder">Библиотека</string>
     <string name="profile_placeholder">Профиль</string>
     <string name="search_history">История поиска</string>
+    <string name="search_recent">Недавние</string>
+    <string name="search_recent_all">Все</string>
+    <string name="search_recent_empty">Ничего не нашли</string>
+    <string name="search_recent_metadata">%1$s · %2$s</string>
     <string name="search_tab">Поиск</string>
     <string name="search_library_tab">Мои фильмы</string>
     <string name="history_placeholder">История</string>
