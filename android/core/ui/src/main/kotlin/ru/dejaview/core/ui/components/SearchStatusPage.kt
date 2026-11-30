@@ -2,10 +2,14 @@ package ru.dejaview.core.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import ru.dejaview.core.ui.R
+import ru.dejaview.core.ui.theme.DejaViewColors
+import ru.dejaview.core.ui.theme.DejaViewType
 
 @Composable
 fun SearchStatusPage(
@@ -22,6 +26,7 @@ fun SearchStatusPage(
     secondary: String = stringResource(R.string.dv_search_home),
     intro: (@Composable () -> Unit)? = null,
     details: (@Composable () -> Unit)? = null,
+    formats: String? = null,
 ) {
     ScreenLayout(
         modifier,
@@ -34,6 +39,15 @@ fun SearchStatusPage(
         actions = {
             PrimaryButton(primary, onPrimary, Modifier.fillMaxWidth(), enabled = primaryEnabled)
             SecondaryButton(secondary, onSecondary, Modifier.fillMaxWidth())
+            formats?.let {
+                Text(
+                    it,
+                    Modifier.fillMaxWidth(),
+                    color = DejaViewColors.mutedText,
+                    style = DejaViewType.caption,
+                    textAlign = TextAlign.Center,
+                )
+            }
         },
     ) {
         ContentFeedback(kind, title = title, message = message)
