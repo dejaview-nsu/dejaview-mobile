@@ -6,4 +6,7 @@
     <string name="profile_login">Войти</string>
     <string name="profile_loading">Проверяем вход…</string>
     <string name="profile_history">История поиска</string>
+    <string name="profile_retry">Повторить загрузку профиля</string>
+    <string name="profile_loading_details">Загружаем профиль…</string>
+    <string name="profile_activity">Последние действия</string>
 </resources>
