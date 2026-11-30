@@ -2,11 +2,10 @@
 <resources>
     <string name="image_title">Поиск по кадру</string>
     <string name="image_pick">Выбрать изображение</string>
-    <string name="image_replace">Заменить кадр</string>
+    <string name="image_replace">Заменить</string>
     <string name="image_submit">Найти фильм</string>
     <string name="image_preview">Превью выбранного кадра</string>
     <string name="image_guide">Выберите кадр или скриншот в формате JPG, PNG или WEBP до 10 МиБ</string>
-    <string name="image_ready">Кадр готов к поиску</string>
     <string name="image_importing">Проверяем изображение…</string>
     <string name="image_retry">Повторить поиск</string>
     <string name="image_uploading">Загружаем кадр</string>
