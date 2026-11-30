@@ -6,8 +6,8 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -16,9 +16,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -48,6 +49,9 @@ import ru.dejaview.core.ui.components.ScreenHeader
 import ru.dejaview.core.ui.components.ScreenLayout
 import ru.dejaview.core.ui.components.SearchLoadingScreen
 import ru.dejaview.core.ui.components.SecondaryButton
+import ru.dejaview.core.ui.theme.DejaViewColors
+import ru.dejaview.core.ui.theme.DejaViewShapes
+import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.searchvideo.R
 import ru.dejaview.media.VisualDraftStore
 import ru.dejaview.media.VisualMediaKind
@@ -225,6 +229,13 @@ internal class VideoMode
                 contentAlignment = Alignment.TopCenter,
                 actions = {
                     if (media != null) {
+                        Text(
+                            stringResource(R.string.video_formats),
+                            Modifier.fillMaxWidth(),
+                            color = DejaViewColors.mutedText,
+                            style = DejaViewType.caption,
+                            textAlign = TextAlign.Center,
+                        )
                         PrimaryButton(
                             stringResource(R.string.video_submit),
                             model::submit,
@@ -237,6 +248,12 @@ internal class VideoMode
             ) {
                 if (media != null && lifecycleStarted) {
                     drafts.previewUri(media.id)?.let { VideoPreview(it) }
+                    val seconds = (media.durationMs ?: 0) / 1000
+                    Text(
+                        stringResource(R.string.video_metadata, media.displayName, seconds / 60, seconds % 60),
+                        color = DejaViewColors.secondaryText,
+                        style = DejaViewType.bodySmall,
+                    )
                 }
                 state.error?.let { code ->
                     Text(stringResource(if (code == "DURATION_TOO_LONG") R.string.video_too_long else R.string.video_failed, code))
@@ -256,7 +273,11 @@ private fun VideoPreview(uri: Uri) {
             }
         }
     DisposableEffect(player) { onDispose { player.release() } }
-    AndroidView(factory = { PlayerView(it) }, modifier = Modifier.fillMaxWidth().height(200.dp), update = { it.player = player })
+    AndroidView(
+        factory = { PlayerView(it) },
+        modifier = Modifier.fillMaxWidth().aspectRatio(372f / 380f).clip(DejaViewShapes.card),
+        update = { it.player = player },
+    )
 }
 
 private const val BYTES_PER_MB = 1_000_000.0
