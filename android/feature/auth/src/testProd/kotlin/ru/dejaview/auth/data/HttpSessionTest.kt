@@ -75,7 +75,7 @@ class HttpSessionTest {
         gateway = HttpSessionGateway(client)
         registration = HttpRegistrationService(client)
         repository = SessionRepository(sessions, gateway, origin)
-        links = HttpAccountLinks(client, repository)
+        links = HttpAccountLinks(client, repository, sessions)
     }
 
     @After fun tearDown() {
