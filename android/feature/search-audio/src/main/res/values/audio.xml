@@ -14,9 +14,10 @@
     <string name="audio_title">Поиск по звуку</string>
     <string name="audio_listening_intro">Что звучит в фильме?</string>
     <string name="audio_formats">MP3, WAV, OGG или M4A · до 10 секунд и 20 МиБ</string>
-    <string name="audio_pick">Выбрать файл</string><string name="audio_record">Записать звук</string>
+    <string name="audio_pick">Выбрать аудиофайл</string><string name="audio_record">Записать звук</string>
+    <string name="audio_auto_stop">Запись остановится сама через 10 секунд</string>
     <string name="audio_draft">%1$s · %2$.1f с · %3$.1f КиБ</string><string name="audio_play">Прослушать</string>
-    <string name="audio_stop_play">Остановить воспроизведение</string><string name="audio_stop_record">Завершить запись</string>
+    <string name="audio_stop_play">Остановить воспроизведение</string><string name="audio_stop_record">Остановить запись</string>
     <string name="audio_delete">Удалить фрагмент</string><string name="audio_submit">Найти фильм</string>
     <string name="audio_upload">Отправлено %1$d из %2$d байт</string><string name="audio_processing">Ищем совпадение…</string>
     <string name="audio_import">Проверяем файл…</string><string name="audio_cancel">Отменить</string>
