@@ -63,6 +63,12 @@ class MovieResultsRouteTest {
                 compose.onNodeWithContentDescription("Поделиться").assertIsDisplayed()
                 val poster = compose.onNodeWithTag("media-result-poster", useUnmergedTree = true).fetchSemanticsNode()
                 assertTrue(poster.size.width >= with(compose.density) { 64.dp.roundToPx() })
+                val labels = compose.onNodeWithTag("media-result-labels", useUnmergedTree = true).fetchSemanticsNode()
+                if (compose.density.fontScale > 1.7f) {
+                    assertTrue(labels.boundsInRoot.bottom <= poster.boundsInRoot.top)
+                } else if (compose.activity.resources.configuration.screenWidthDp >= 360) {
+                    assertTrue(labels.boundsInRoot.left >= poster.boundsInRoot.right)
+                }
                 compose.onNodeWithText("Хочу посмотреть").assertIsDisplayed()
                 compose.captureMovieDesign("media-result")
                 compose.onNodeWithText("Это не тот фильм").performClick()

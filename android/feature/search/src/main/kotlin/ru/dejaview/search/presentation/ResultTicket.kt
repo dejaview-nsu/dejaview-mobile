@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,12 +51,13 @@ internal fun ResultTicket(
                 val fontScale = LocalDensity.current.fontScale
                 val stacked = fontScale > 1.7f || (maxWidth < 300.dp && fontScale > 1.25f)
                 val posterWidth = ((maxWidth - 36.dp) * .36f).coerceIn(56.dp, 120.dp)
-                FlowRow(
-                    Modifier.fillMaxWidth().padding(18.dp),
-                    maxItemsInEachRow = if (stacked) 1 else 2,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+                val titleStyle =
+                    when {
+                        stacked && maxWidth < 275.dp -> DejaViewType.subheading
+                        stacked -> DejaViewType.heading
+                        else -> DejaViewType.headline
+                    }
+                val poster: @Composable () -> Unit = {
                     Box(
                         Modifier
                             .width(posterWidth)
@@ -78,13 +78,15 @@ internal fun ResultTicket(
                             )
                         }
                     }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                }
+                val labels: @Composable (Modifier) -> Unit = { modifier ->
+                    Column(modifier.testTag("media-result-labels"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             stringResource(R.string.search_ticket_match),
                             style = DejaViewType.overline,
                             color = DejaViewColors.paperSecondaryText,
                         )
-                        Text(movie.title, style = if (stacked) DejaViewType.heading else DejaViewType.headline)
+                        Text(movie.title, style = titleStyle)
                         if (facts != null) {
                             facts(movie)
                         } else {
@@ -92,6 +94,18 @@ internal fun ResultTicket(
                                 Text(it.toString(), style = DejaViewType.bodySmall, color = DejaViewColors.paperSecondaryText)
                             }
                         }
+                    }
+                }
+                val padding = Modifier.fillMaxWidth().padding(18.dp)
+                if (stacked) {
+                    Column(padding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        labels(Modifier.fillMaxWidth())
+                        poster()
+                    }
+                } else {
+                    Row(padding, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        poster()
+                        labels(Modifier.weight(1f))
                     }
                 }
             }
