@@ -335,7 +335,6 @@ internal fun AppNavHost(
                             edits = edits,
                             onOpen = { if (navController.isActive(entry)) navController.navigate(MovieRoute(it)) },
                             onLogin = { if (navController.isActive(entry)) navController.navigate(LoginRoute()) },
-                            onBack = { if (navController.isActive(entry)) navController.popBackStack() },
                         )
                     } else {
                         Text(stringResource(R.string.library_placeholder))

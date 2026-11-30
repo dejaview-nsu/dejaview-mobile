@@ -1,12 +1,15 @@
 package ru.dejaview.library.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,9 +17,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import ru.dejaview.core.ui.theme.DejaViewColors
+import ru.dejaview.core.ui.theme.DejaViewShapes
 import ru.dejaview.core.ui.theme.DejaViewSpacing
+import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.library.R
 import ru.dejaview.library.domain.LibrarySort
 import ru.dejaview.model.MovieList
@@ -26,14 +37,27 @@ internal fun ListTabs(
     selected: MovieList,
     onSelect: (MovieList) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.small)) {
+    Row(
+        Modifier.fillMaxWidth().background(DejaViewColors.surface, DejaViewShapes.pill).padding(4.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.extraSmall),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         for (list in MovieList.entries) {
-            FilterChip(
-                selected = selected == list,
-                onClick = { onSelect(list) },
-                label = { Text(stringResource(list.label)) },
-                modifier = Modifier.weight(1f),
-            )
+            val active = list == selected
+            Box(
+                Modifier.weight(1f).clip(DejaViewShapes.pill)
+                    .then(if (active) Modifier.background(DejaViewColors.accent) else Modifier)
+                    .selectable(active, role = Role.Tab, onClick = { onSelect(list) })
+                    .padding(horizontal = 8.dp, vertical = 11.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(list.label),
+                    color = if (active) DejaViewColors.onAccent else DejaViewColors.secondaryText,
+                    textAlign = TextAlign.Center,
+                    style = DejaViewType.bodySmallMedium,
+                )
+            }
         }
     }
 }

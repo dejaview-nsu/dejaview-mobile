@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,9 +16,9 @@ import androidx.compose.ui.res.stringResource
 import ru.dejaview.contracts.AppError
 import ru.dejaview.core.ui.components.ContentFeedback
 import ru.dejaview.core.ui.components.FeedbackKind
-import ru.dejaview.core.ui.components.ScreenHeader
 import ru.dejaview.core.ui.components.SecondaryButton
 import ru.dejaview.core.ui.theme.DejaViewSpacing
+import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.library.R
 import ru.dejaview.library.domain.LibrarySort
 import ru.dejaview.model.MovieList
@@ -32,10 +33,13 @@ internal fun LibraryScreen(
     onFilm: (Long) -> Unit,
     onRemove: (Long) -> Unit,
     onMarkWatched: (Long) -> Unit,
-    onBack: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(R.string.library_title), onBack)
+        Text(
+            stringResource(R.string.library_title),
+            Modifier.padding(top = DejaViewSpacing.large, bottom = DejaViewSpacing.medium),
+            style = DejaViewType.headline,
+        )
         ListTabs(state.list, onSelect)
         ListSortMenu(state.sort, onSort)
         LazyColumn(
