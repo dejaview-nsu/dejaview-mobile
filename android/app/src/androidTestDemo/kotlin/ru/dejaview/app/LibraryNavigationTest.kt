@@ -2,6 +2,7 @@ package ru.dejaview.app
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -34,6 +35,11 @@ class LibraryNavigationTest {
         compose.onNodeWithContentDescription("Пароль").performTextInput("x")
         click("Войти")
         await("Список обновлён")
+        awaitDescription("В списке")
+        compose.onNodeWithContentDescription("В списке").performClick()
+        await("Отменить")
+        click("Отменить")
+        awaitDescription("В списке")
         repeat(2) { back() }
         click("Профиль")
         click("Мои фильмы")
@@ -44,11 +50,12 @@ class LibraryNavigationTest {
         back()
         await(FILM)
         compose.onNodeWithText(FILM).assertIsDisplayed()
-        click("Отменить")
-        compose.waitUntil(5000) { compose.onAllNodesWithText(FILM).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun await(text: String) = compose.waitUntil(5000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun awaitDescription(label: String) =
+        compose.waitUntil(5000) { compose.onAllNodesWithContentDescription(label).fetchSemanticsNodes().isNotEmpty() }
 
     private fun click(text: String) = compose.onNodeWithText(text).performClick()
 
