@@ -3,6 +3,7 @@ package ru.dejaview.movies.presentation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -79,43 +81,60 @@ private fun ReviewAuthor(
     review: MovieReview,
     own: Boolean,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Surface(
-            color = if (own) DejaViewColors.accent else DejaViewColors.accentTint,
-            shape = DejaViewShapes.pill,
+    BoxWithConstraints {
+        val stacked = maxWidth < 280.dp || LocalDensity.current.fontScale > 1.35f
+        FlowRow(
+            maxItemsInEachRow = if (stacked) 1 else 2,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                painterResource(R.drawable.movie_person),
-                null,
-                Modifier.size(32.dp).padding(7.dp),
-                tint = if (own) DejaViewColors.onAccent else DejaViewColors.accent,
-            )
-        }
-        Column(Modifier.weight(.56f)) {
-            val author =
-                if (own) {
-                    stringResource(R.string.movie_review_own)
-                } else {
-                    review.author
-                        ?: stringResource(R.string.movie_review_deleted_author)
+            Row(
+                Modifier.weight(if (stacked) 1f else .64f),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Surface(
+                    color = if (own) DejaViewColors.accent else DejaViewColors.accentTint,
+                    shape = DejaViewShapes.pill,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.movie_person),
+                        null,
+                        Modifier.size(32.dp).padding(7.dp),
+                        tint = if (own) DejaViewColors.onAccent else DejaViewColors.accent,
+                    )
                 }
-            Text(author, style = DejaViewType.bodySmallMedium)
-            val date = reviewAge(review.createdAt)
-            Text(
-                if (review.edited) stringResource(R.string.movie_review_edited, date) else date,
-                style = DejaViewType.caption,
-                color = DejaViewColors.mutedText,
-            )
-        }
-        Box(Modifier.weight(.44f), contentAlignment = Alignment.CenterEnd) {
-            Surface(shape = DejaViewShapes.pill, color = Color.Transparent, border = BorderStroke(1.dp, review.verdict.tint)) {
-                Text(
-                    stringResource(review.verdict.label),
-                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    color = review.verdict.tint,
-                    style = DejaViewType.caption,
-                    textAlign = TextAlign.Center,
-                )
+                Column(Modifier.weight(1f)) {
+                    val author =
+                        if (own) {
+                            stringResource(R.string.movie_review_own)
+                        } else {
+                            review.author
+                                ?: stringResource(R.string.movie_review_deleted_author)
+                        }
+                    Text(author, style = DejaViewType.bodySmallMedium)
+                    val date = reviewAge(review.createdAt)
+                    Text(
+                        if (review.edited) stringResource(R.string.movie_review_edited, date) else date,
+                        style = DejaViewType.caption,
+                        color = DejaViewColors.mutedText,
+                    )
+                }
+            }
+            Box(
+                Modifier.weight(if (stacked) 1f else .36f),
+                contentAlignment = if (stacked) Alignment.CenterStart else Alignment.CenterEnd,
+            ) {
+                Surface(shape = DejaViewShapes.pill, color = Color.Transparent, border = BorderStroke(1.dp, review.verdict.tint)) {
+                    Text(
+                        stringResource(review.verdict.label),
+                        Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        color = review.verdict.tint,
+                        style = DejaViewType.caption,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }
