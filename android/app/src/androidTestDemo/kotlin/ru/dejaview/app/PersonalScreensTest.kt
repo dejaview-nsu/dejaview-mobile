@@ -1,8 +1,10 @@
 package ru.dejaview.app
 
 import android.graphics.Bitmap
+import android.view.inputmethod.InputMethodManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -30,13 +32,22 @@ class PersonalScreensTest {
     fun switchesToWatchedAndShowsFigmaEmptyAction() {
         signIn()
         click("Мои фильмы")
-        await("Просмотрено · 0")
-        click("Просмотрено · 0")
+        await("Просмотрено · 1")
+        capture("library")
+        click("Сортировка ⌄")
+        await("По оценке: сначала лучшие")
+        capture("sort")
+        click("Сначала старые")
+        click("Просмотрено · 1")
+        compose.onNodeWithContentDescription("Действия").performClick()
+        await("Убрать из «Просмотрено»")
+        capture("actions")
+        click("Убрать из «Просмотрено»")
         await("Пока ничего не просмотрено")
         compose.onNodeWithText("Пока ничего не просмотрено").assertIsDisplayed()
         capture("watched-empty")
         click("Открыть «Хочу посмотреть»")
-        await("Список пока пуст")
+        compose.onNode(hasText("Хочу посмотреть · 25") and hasClickAction()).assertIsSelected()
         click("Профиль")
         await(ACCOUNT)
     }
@@ -86,13 +97,20 @@ class PersonalScreensTest {
         compose.onNodeWithContentDescription("Повторите новый пароль").performScrollTo().performTextReplacement("Strong-123")
         compose.onNode(hasText("Сохранить пароль") and hasClickAction()).assertIsEnabled().performClick()
         await("Неверный текущий пароль")
+        compose.runOnUiThread {
+            val activity = compose.activity
+            activity.getSystemService(InputMethodManager::class.java)
+                .hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
+        }
         capture("password")
     }
 
     private fun capture(name: String) {
         if (InstrumentationRegistry.getArguments().getString("capturePersonalScreens") != "true") return
         compose.waitForIdle()
-        val image = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        automation.waitForIdle(300, 5_000)
+        val image = automation.takeScreenshot()
         checkNotNull(image)
         File(compose.activity.filesDir, "personal-$name.png").outputStream().use {
             check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
