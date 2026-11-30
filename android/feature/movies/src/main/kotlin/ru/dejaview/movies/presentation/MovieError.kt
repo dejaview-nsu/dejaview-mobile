@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import ru.dejaview.contracts.AppError
 import ru.dejaview.core.ui.components.SecondaryButton
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewSpacing
@@ -34,16 +33,9 @@ import ru.dejaview.feature.movies.R
 
 @Composable
 internal fun MovieError(
-    error: AppError,
     onRetry: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val message =
-        when (error) {
-            is AppError.NotFound -> R.string.movie_detail_missing
-            is AppError.Offline -> R.string.movie_detail_offline
-            else -> R.string.movie_detail_unavailable
-        }
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         MovieTopBar(onBack)
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -68,7 +60,12 @@ internal fun MovieError(
                     style = DejaViewType.heading,
                     textAlign = TextAlign.Center,
                 )
-                Text(stringResource(message), color = DejaViewColors.secondaryText, style = DejaViewType.body, textAlign = TextAlign.Center)
+                Text(
+                    stringResource(R.string.movie_detail_unavailable),
+                    color = DejaViewColors.secondaryText,
+                    style = DejaViewType.body,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
         Column(

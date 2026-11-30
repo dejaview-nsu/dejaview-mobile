@@ -62,7 +62,7 @@ internal fun MovieScreen(
                 )
                 MovieTopBar(onBack, modifier = Modifier.align(Alignment.TopCenter))
             }
-        is MovieState.Failed -> MovieError(state.error, onRetry, onBack)
+        is MovieState.Failed -> MovieError(onRetry, onBack)
         is MovieState.Loaded -> {
             val compact = scroll.value >= with(LocalDensity.current) { 358.dp.roundToPx() }
             val context = LocalContext.current

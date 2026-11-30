@@ -76,7 +76,7 @@ class MovieResultsRouteTest {
     fun missingFilmOffersRetryAndBack() {
         showResults(SearchMode.TEXT, MovieSummary(Long.MAX_VALUE, "Фильм из выдачи"))
         compose.onNodeWithText("Фильм из выдачи").performClick()
-        await("Фильм не найден.")
+        await("Данные о фильме сейчас недоступны. Попробуйте ещё раз через минуту.")
         compose.captureMovieDesign("error")
         compose.onNodeWithText("Повторить").performClick()
         await("Не удалось открыть фильм")
