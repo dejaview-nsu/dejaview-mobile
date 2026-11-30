@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ class ProfileFeature @Inject internal constructor(private val data: ProfileData)
                 is SessionState.Authenticated -> {
                     val model = viewModel<ProfileViewModel>(key = session.accountScope) { ProfileViewModel(data, session.accountScope) }
                     val details by model.details.collectAsStateWithLifecycle()
+                    LaunchedEffect(model) { model.load() }
                     ProfileIdentity(session) { onPage(ProfilePage.SETTINGS) }
                     when (val result = details) {
                         is AppResult.Success ->
@@ -94,6 +96,7 @@ class ProfileFeature @Inject internal constructor(private val data: ProfileData)
     private fun summary(session: SessionState.Authenticated): ProfileDetails? {
         val model = viewModel<ProfileViewModel>(key = "summary/${session.accountScope}") { ProfileViewModel(data, session.accountScope) }
         val details by model.details.collectAsStateWithLifecycle()
+        LaunchedEffect(model) { model.load() }
         return (details as? AppResult.Success)?.value
     }
 }

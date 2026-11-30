@@ -13,15 +13,11 @@ internal class ProfileViewModel(private val data: ProfileData, private val scope
     val details = mutable.asStateFlow()
     private var request: Job? = null
 
-    init {
-        load()
-    }
-
     fun load() {
         if (request?.isActive == true) return
         request =
             viewModelScope.launch {
-                mutable.value = null
+                if (mutable.value is AppResult.Failure) mutable.value = null
                 mutable.value = data.details(scope)
             }
     }
