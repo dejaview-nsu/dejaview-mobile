@@ -30,61 +30,64 @@ internal fun RatingControls(
     onRating: (Int?) -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
-    var selected by rememberSaveable { mutableStateOf<Int?>(null) }
 
     Button(
         enabled = enabled,
         onClick = {
-            selected = rating
             open = true
         },
     ) {
         Text(if (rating == null) stringResource(R.string.rating_add) else stringResource(R.string.rating_current, rating))
     }
 
-    if (open) {
-        AlertDialog(
-            onDismissRequest = { open = false },
-            title = { Text(stringResource(R.string.rating_title)) },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    FlowRow(
-                        modifier = Modifier.selectableGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.small),
-                        maxItemsInEachRow = 5,
-                    ) {
-                        for (score in 1..10) {
-                            FilterChip(
-                                selected = selected == score,
-                                onClick = { selected = score },
-                                label = { Text(score.toString()) },
-                            )
-                        }
-                    }
-                    if (rating != null) {
-                        TextButton(
-                            enabled = enabled,
-                            onClick = {
-                                open = false
-                                onRating(null)
-                            },
-                        ) { Text(stringResource(R.string.rating_delete)) }
+    if (open) RatingDialog(rating, enabled, { open = false }, onRating)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun RatingDialog(rating: Int?, enabled: Boolean, onClose: () -> Unit, onRating: (Int?) -> Unit) {
+    var selected by rememberSaveable { mutableStateOf(rating) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.rating_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                FlowRow(
+                    modifier = Modifier.selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.small),
+                    maxItemsInEachRow = 5,
+                ) {
+                    for (score in 1..10) {
+                        FilterChip(
+                            selected = selected == score,
+                            onClick = { selected = score },
+                            label = { Text(score.toString()) },
+                        )
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = enabled && selected != null,
-                    onClick = {
-                        val score = selected
-                        if (score != null) {
-                            open = false
-                            onRating(score)
-                        }
-                    },
-                ) { Text(stringResource(R.string.rating_save)) }
-            },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.rating_cancel)) } },
-        )
-    }
+                if (rating != null) {
+                    TextButton(
+                        enabled = enabled,
+                        onClick = {
+                            onClose()
+                            onRating(null)
+                        },
+                    ) { Text(stringResource(R.string.rating_delete)) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = enabled && selected != null,
+                onClick = {
+                    val score = selected
+                    if (score != null) {
+                        onClose()
+                        onRating(score)
+                    }
+                },
+            ) { Text(stringResource(R.string.rating_save)) }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.rating_cancel)) } },
+    )
 }
