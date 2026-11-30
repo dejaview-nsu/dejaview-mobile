@@ -40,8 +40,8 @@ internal fun LibraryScreen(
             Modifier.padding(top = DejaViewSpacing.large, bottom = DejaViewSpacing.medium),
             style = DejaViewType.headline,
         )
-        ListTabs(state.list, onSelect)
-        ListSortMenu(state.sort, onSort)
+        ListTabs(state.list, state.totals, onSelect)
+        if (state.movies.isNotEmpty()) ListSortMenu(state.sort, onSort)
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f).padding(vertical = DejaViewSpacing.small),
             verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.medium),

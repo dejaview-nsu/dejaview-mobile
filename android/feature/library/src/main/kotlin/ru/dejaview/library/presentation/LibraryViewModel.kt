@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.dejaview.contracts.AppResult
@@ -19,6 +20,7 @@ internal class LibraryViewModel(
     private val mutable = MutableStateFlow(LibraryState(initial))
     val state = mutable.asStateFlow()
     private var request: Job? = null
+    private var inactiveCount: Job? = null
     private var revision = 0L
     private var active = true
 
@@ -31,6 +33,7 @@ internal class LibraryViewModel(
                     previous = null
                     ++revision
                     request?.cancel()
+                    inactiveCount?.cancel()
                     mutable.value = LibraryState(initial, loading = false, nextPage = null)
                     return@collect
                 }
@@ -39,6 +42,8 @@ internal class LibraryViewModel(
                 val versions = snapshot.versions
                 val observed = previous
                 if (observed == null || versions[list] != observed[list]) reload(list, mutable.value.sort)
+                val other = MovieList.entries.first { it != list }
+                if (observed == null || versions[other] != observed[other]) loadInactiveCount(other)
                 previous = versions
             }
         }
@@ -60,7 +65,18 @@ internal class LibraryViewModel(
     private fun reload(
         list: MovieList,
         sort: LibrarySort,
-    ) = load(LibraryState(list, sort))
+    ) = load(LibraryState(list, sort, totals = mutable.value.totals))
+
+    private fun loadInactiveCount(list: MovieList) {
+        inactiveCount?.cancel()
+        inactiveCount =
+            viewModelScope.launch {
+                val response = data.page(list, LibrarySort.NEWEST, 1)
+                if (active && response is AppResult.Success) {
+                    mutable.update { it.copy(totals = it.totals + (list to response.value.total)) }
+                }
+            }
+    }
 
     private fun load(current: LibraryState) {
         if (!active) return
@@ -77,11 +93,12 @@ internal class LibraryViewModel(
                         is AppResult.Success ->
                             current.copy(
                                 movies = (current.movies + response.value.movies).distinctBy { it.movie.movieId },
+                                totals = mutable.value.totals + (current.list to response.value.total),
                                 nextPage = (page + 1).takeIf { response.value.hasNext(page) },
                                 loading = false,
                                 error = null,
                             )
-                        is AppResult.Failure -> current.copy(loading = false, error = response.error)
+                        is AppResult.Failure -> current.copy(totals = mutable.value.totals, loading = false, error = response.error)
                     }
             }
     }

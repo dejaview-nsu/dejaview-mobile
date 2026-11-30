@@ -38,6 +38,7 @@ import ru.dejaview.model.MovieList
 @Composable
 internal fun ListTabs(
     selected: MovieList,
+    totals: Map<MovieList, Long>,
     onSelect: (MovieList) -> Unit,
 ) {
     Row(
@@ -55,7 +56,8 @@ internal fun ListTabs(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    stringResource(list.label),
+                    totals[list]?.let { stringResource(R.string.library_tab_count, stringResource(list.label), it) }
+                        ?: stringResource(list.label),
                     color = if (active) DejaViewColors.onAccent else DejaViewColors.secondaryText,
                     textAlign = TextAlign.Center,
                     style = DejaViewType.bodySmallMedium,
