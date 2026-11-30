@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="image_title">Поиск по кадру</string>
+    <string name="image_source_title">Откуда взять кадр?</string>
+    <string name="image_gallery">Галерея</string>
+    <string name="image_gallery_hint">Скриншоты «на потом» тоже подойдут</string>
+    <string name="image_camera">Камера</string>
+    <string name="image_camera_hint">Сфотографируйте экран</string>
+    <string name="image_clipboard">Вставить из буфера</string>
+    <string name="image_clipboard_hint">Скопированная картинка</string>
+    <string name="image_source_cancel">Отмена</string>
     <string name="image_pick">Выбрать изображение</string>
     <string name="image_replace">Заменить</string>
     <string name="image_submit">Найти фильм</string>
