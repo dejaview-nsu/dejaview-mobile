@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.dejaview.contracts.AppError
 import ru.dejaview.contracts.AppResult
 import ru.dejaview.contracts.media.PreparedMedia
 import ru.dejaview.contracts.session.SessionReader
@@ -84,7 +85,7 @@ internal data class VideoState(
     val media: PreparedMedia? = null,
     val loading: Boolean = false,
     val sent: Long = 0,
-    val error: String? = null,
+    val error: AppError? = null,
     val completion: SearchCompletion? = null,
 )
 
@@ -108,7 +109,7 @@ internal class VideoViewModel(
                 mutable.value =
                     when (val result = drafts.importDocument(uri, VisualMediaKind.VIDEO)) {
                         is AppResult.Success -> VideoState(media = result.value)
-                        is AppResult.Failure -> VideoState(error = result.error.code ?: "FILE_CORRUPTED")
+                        is AppResult.Failure -> VideoState(error = result.error)
                     }
             }
     }
@@ -134,10 +135,7 @@ internal class VideoViewModel(
                         val completion = SearchCompletion(id, SearchMode.VIDEO, result.value, media.displayName, Instant.now())
                         mutable.value = VideoState(completion = completion)
                     }
-                    is AppResult.Failure -> {
-                        val error = result.error.code ?: result.error.javaClass.simpleName
-                        mutable.value = mutable.value.copy(loading = false, error = error)
-                    }
+                    is AppResult.Failure -> mutable.update { it.copy(loading = false, error = result.error) }
                 }
             }
     }
@@ -223,6 +221,10 @@ internal class VideoMode
                 return
             }
             val pickVideo = { picker.launch(arrayOf("video/mp4", "video/quicktime", "video/webm")) }
+            state.error?.let { error ->
+                VideoFailure(error, media != null, model::submit, pickVideo, { back?.onBackPressed() }, modifier)
+                return
+            }
             ScreenLayout(
                 modifier,
                 header = { ScreenHeader(stringResource(R.string.video_title), { back?.onBackPressed() }) },
@@ -254,9 +256,6 @@ internal class VideoMode
                         color = DejaViewColors.secondaryText,
                         style = DejaViewType.bodySmall,
                     )
-                }
-                state.error?.let { code ->
-                    Text(stringResource(if (code == "DURATION_TOO_LONG") R.string.video_too_long else R.string.video_failed, code))
                 }
             }
         }
