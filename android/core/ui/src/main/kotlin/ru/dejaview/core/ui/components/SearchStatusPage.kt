@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -11,6 +12,8 @@ import androidx.compose.ui.text.style.TextAlign
 import ru.dejaview.core.ui.R
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewType
+
+val LocalSearchHomeAction = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 @Composable
 fun SearchStatusPage(
@@ -30,11 +33,12 @@ fun SearchStatusPage(
     formats: String? = null,
     close: Boolean = kind != FeedbackKind.Empty,
 ) {
+    val home = LocalSearchHomeAction.current.takeIf { kind == FeedbackKind.Error || kind == FeedbackKind.Offline }
     ScreenLayout(
         modifier,
         header = {
             Column {
-                ScreenHeader(header, onBack, close = close)
+                ScreenHeader(header, home ?: onBack, close = close)
                 intro?.invoke()
             }
         },
@@ -46,7 +50,7 @@ fun SearchStatusPage(
                 enabled = primaryEnabled,
                 icon = if (primary == stringResource(R.string.dv_retry)) painterResource(R.drawable.dv_retry) else null,
             )
-            SecondaryButton(secondary, onSecondary, Modifier.fillMaxWidth())
+            SecondaryButton(secondary, home ?: onSecondary, Modifier.fillMaxWidth())
             formats?.let {
                 Text(
                     it,

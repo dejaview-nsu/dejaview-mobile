@@ -24,6 +24,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import ru.dejaview.core.ui.components.LocalSearchHomeAction
 import ru.dejaview.core.ui.components.PrimaryButton
 import ru.dejaview.core.ui.components.ScreenHeader
 import ru.dejaview.core.ui.components.ScreenLayout
@@ -42,9 +43,10 @@ internal fun ImageFileError(
     onBack: () -> Unit,
     modifier: Modifier,
 ) {
+    val close = LocalSearchHomeAction.current ?: onBack
     ScreenLayout(
         modifier,
-        header = { ScreenHeader(stringResource(R.string.image_title), onBack) },
+        header = { ScreenHeader(stringResource(R.string.image_title), close) },
         contentAlignment = Alignment.TopCenter,
         actions = {
             PrimaryButton(stringResource(CoreR.string.dv_choose_file), onPick, Modifier.fillMaxWidth())
