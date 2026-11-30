@@ -205,9 +205,9 @@ internal fun AppNavHost(
                 }
                 composable<ResultsRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
-                    SearchResultsDestination(navController, entry, entry.toRoute(), vm) { movieId ->
+                    SearchResultsDestination(navController, entry, entry.toRoute(), vm) { movieId, prominent ->
                         if (library != null && edits != null) {
-                            library.DetailActions(movieId, edits) { action ->
+                            library.ResultWatchlist(movieId, edits, prominent) { action ->
                                 if (navController.isActive(entry)) navController.navigate(LoginRoute(vm.requestLogin(action)))
                             }
                         }

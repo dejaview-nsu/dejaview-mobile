@@ -30,6 +30,7 @@ internal fun TextResultRow(
     number: Int,
     movie: MovieSummary,
     onClick: () -> Unit,
+    watchlist: (@Composable () -> Unit)? = null,
 ) {
     Column {
         Row(
@@ -40,7 +41,7 @@ internal fun TextResultRow(
             Text(number.toString(), color = DejaViewColors.mutedText, style = DejaViewType.caption)
             Box(
                 Modifier
-                    .width(46.dp)
+                    .width(48.dp)
                     .aspectRatio(.68f)
                     .clip(DejaViewShapes.poster)
                     .background(DejaViewColors.elevated),
@@ -60,6 +61,7 @@ internal fun TextResultRow(
                     )
                 }
             }
+            watchlist?.invoke()
         }
         HorizontalDivider(color = DejaViewColors.border)
     }

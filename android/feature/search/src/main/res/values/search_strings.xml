@@ -10,7 +10,7 @@
         <item quantity="one">%d вариант</item>
         <item quantity="other">Совпадений — %d</item>
     </plurals>
-    <string name="search_movie_found">Найден фильм</string>
+    <string name="search_no_right_match">Нет нужного?</string>
     <string name="search_result_unavailable">Выдача недоступна</string>
     <string name="search_repeat_message">Запустите поиск ещё раз</string>
     <string name="search_return">Вернуться к поиску</string>

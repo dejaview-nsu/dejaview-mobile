@@ -31,7 +31,7 @@ internal fun MediaMatch(
     onReturn: () -> Unit,
     onAudioSearch: () -> Unit,
     onMovie: (Long) -> Unit,
-    movieActions: (@Composable (Long) -> Unit)?,
+    watchlist: (@Composable (Long, Boolean) -> Unit)?,
 ) {
     val match = completion.results.first()
     val context = LocalContext.current
@@ -48,7 +48,7 @@ internal fun MediaMatch(
         },
         contentAlignment = androidx.compose.ui.Alignment.TopCenter,
         actions = {
-            movieActions?.invoke(match.movieId)
+            watchlist?.invoke(match.movieId, true)
             SecondaryButton(stringResource(R.string.search_open_card), { onMovie(match.movieId) }, Modifier.fillMaxWidth())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onReturn, modifier = Modifier.weight(1f)) {

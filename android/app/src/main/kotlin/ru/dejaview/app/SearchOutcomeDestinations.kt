@@ -77,7 +77,7 @@ internal fun SearchResultsDestination(
     entry: NavBackStackEntry,
     route: ResultsRoute,
     vm: SearchViewModel,
-    movieActions: (@Composable (MovieId) -> Unit)? = null,
+    watchlist: (@Composable (MovieId, Boolean) -> Unit)? = null,
 ) {
     val session by vm.session.collectAsStateWithLifecycle()
     key(route.requestId, session) {
@@ -103,7 +103,7 @@ internal fun SearchResultsDestination(
                 if (nav.isActive(entry)) nav.popBackStack<SearchHomeRoute>(inclusive = false)
             },
             onSearchMode = { mode -> if (nav.isActive(entry)) nav.openSearch(SearchRoute(mode), vm) },
-            movieActions = movieActions,
+            watchlist = watchlist,
         )
     }
 }

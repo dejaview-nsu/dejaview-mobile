@@ -45,7 +45,7 @@ fun SearchResultsScreen(
     onMovie: (MovieId) -> Unit,
     onChooseMode: () -> Unit,
     onSearchMode: (SearchMode) -> Unit,
-    movieActions: (@Composable (MovieId) -> Unit)? = null,
+    watchlist: (@Composable (MovieId, Boolean) -> Unit)? = null,
 ) {
     if (restoring) {
         SearchLoadingScreen(onCancel = onReturn)
@@ -67,47 +67,35 @@ fun SearchResultsScreen(
         EmptySearchResults(completion, onReturn, onChooseMode, onSearchMode)
         return
     }
+    if (completion.mode != SearchMode.TEXT) {
+        MediaMatch(completion, onChooseMode, onReturn, { onSearchMode(SearchMode.AUDIO) }, onMovie, watchlist)
+        return
+    }
+    val count = completion.results.size
     Column(Modifier.fillMaxSize()) {
-        MatchedResultsHeader(completion, onReturn)
-        if (completion.mode == SearchMode.TEXT) QuerySummary(completion.inputSummary, onReturn)
-        LazyColumn(
-            Modifier.weight(1f).padding(top = DejaViewSpacing.large),
-            verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.small),
-        ) {
+        ScreenHeader(pluralStringResource(R.plurals.search_match_count, count, count), onReturn)
+        QuerySummary(completion.inputSummary, onReturn)
+        LazyColumn(Modifier.weight(1f).padding(top = DejaViewSpacing.large)) {
             itemsIndexed(completion.results) { index, movie ->
-                if (completion.mode == SearchMode.TEXT && index > 0) {
-                    TextResultRow(index + 1, movie, onClick = { onMovie(movie.movieId) })
+                if (index > 0) {
+                    TextResultRow(
+                        index + 1,
+                        movie,
+                        onClick = { onMovie(movie.movieId) },
+                        watchlist = watchlist?.let { { it(movie.movieId, false) } },
+                    )
                 } else {
                     val url = movie.posterUrl.httpsPoster()
                     val poster: (@Composable () -> Unit)? = if (url == null) null else ({ ResultPoster(url) })
-                    MovieCard(
-                        movie,
-                        highlighted = index == 0,
-                        onClick = { onMovie(movie.movieId) },
-                        overviewMaxLines = if (completion.mode == SearchMode.TEXT) 2 else 3,
-                        poster = poster,
-                    )
-                    movieActions?.invoke(movie.movieId)
+                    MovieCard(movie, highlighted = true, onClick = { onMovie(movie.movieId) }, overviewMaxLines = 2, poster = poster)
                 }
             }
         }
         HorizontalDivider(color = DejaViewColors.border)
         TextButton(onClick = onReturn, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
-            Text(stringResource(R.string.search_refine_description), style = DejaViewType.bodySmallMedium)
+            Text(stringResource(R.string.search_no_right_match), style = DejaViewType.bodySmall, color = DejaViewColors.secondaryText)
+            Text("  " + stringResource(R.string.search_refine_description), style = DejaViewType.bodySmallMedium)
         }
-    }
-}
-
-@Composable
-private fun MatchedResultsHeader(
-    completion: SearchCompletion,
-    onReturn: () -> Unit,
-) {
-    if (completion.mode == SearchMode.TEXT) {
-        val count = completion.results.size
-        ScreenHeader(pluralStringResource(R.plurals.search_match_count, count, count), onReturn)
-    } else {
-        ScreenHeader(stringResource(R.string.search_movie_found), onReturn, close = true)
     }
 }
 
