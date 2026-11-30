@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -39,6 +40,7 @@ class PersonalScreensTest {
         capture("sort")
         click("Сначала старые")
         click("Просмотрено · 1")
+        compose.waitUntil(7000) { compose.onAllNodesWithContentDescription("Действия").fetchSemanticsNodes().size == 1 }
         compose.onNodeWithContentDescription("Действия").performClick()
         await("Убрать из «Просмотрено»")
         capture("actions")
@@ -99,8 +101,8 @@ class PersonalScreensTest {
         await("Неверный текущий пароль")
         compose.runOnUiThread {
             val activity = compose.activity
-            activity.getSystemService(InputMethodManager::class.java)
-                .hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
+            val keyboard = activity.getSystemService(InputMethodManager::class.java)
+            keyboard.hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
         }
         capture("password")
     }
