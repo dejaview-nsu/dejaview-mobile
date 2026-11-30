@@ -83,6 +83,32 @@ class HttpSessionTest {
         server.shutdown()
     }
 
+    @Test fun passwordChangeUsesTheActiveCookieAndLeavesCurrentSessionAuthenticated() =
+        runBlocking {
+            server.enqueue(MockResponse().setBody(identity).addHeader("Set-Cookie", "dv_session=sample; Secure; HttpOnly; Path=/api/v1"))
+            server.enqueue(MockResponse().setBody(identity))
+            assertEquals(LoginResult.Success, repository.login("viewer", "x", null))
+            repeat(2) { server.takeRequest() }
+            val account = sessions.state.value as SessionState.Authenticated
+
+            server.enqueue(
+                MockResponse().setResponseCode(400)
+                    .setBody("""{"field":"current_password","code":"AUTH_CURRENT_PASSWORD_INVALID"}"""),
+            )
+            val invalid = links.changePassword(account.accountScope, "wrong", "Strong-123")
+            assertEquals(AppResult.Failure(AppError.Validation("current_password", "AUTH_CURRENT_PASSWORD_INVALID")), invalid)
+            val request = server.takeRequest()
+            assertEquals("PUT", request.method)
+            assertEquals("/api/v1/users/me/password", request.path)
+            assertEquals("dv_session=sample", request.getHeader("Cookie"))
+            assertEquals("""{"current_password":"wrong","new_password":"Strong-123"}""", request.body.readUtf8())
+            assertEquals(account, sessions.state.value)
+
+            server.enqueue(MockResponse().setResponseCode(204))
+            assertEquals(AppResult.Success(Unit), links.changePassword(account.accountScope, "correct", "Strong-123"))
+            assertEquals(account, sessions.state.value)
+        }
+
     @Test fun registrationAndResendUseThePublicEmailContract() =
         runBlocking {
             server.enqueue(MockResponse().setResponseCode(201).setBody("""{"resend_after":60}"""))
