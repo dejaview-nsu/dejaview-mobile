@@ -1,4 +1,4 @@
-package ru.dejaview.image.data
+package ru.dejaview.media
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -22,7 +22,9 @@ class ImageMimeTest {
             file.writeBytes(header)
             assertEquals(mime, imageMime(file))
         }
-        file.writeText("GIF89a")
-        assertNull(imageMime(file))
+        for (header in listOf("GIF89a", "RIFF1234WAVE", "RIFX1234WEBP")) {
+            file.writeText(header)
+            assertNull(imageMime(file))
+        }
     }
 }

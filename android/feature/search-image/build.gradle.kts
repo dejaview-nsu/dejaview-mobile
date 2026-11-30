@@ -21,7 +21,7 @@ for (flavor in listOf("Demo", "Prod")) {
         classDirectories.setFrom(
             layout.buildDirectory.dir("tmp/kotlin-classes/$variant").map { output ->
                 output.asFileTree.matching {
-                    include("**/ImageViewModel*.class", "**/ImageState.class", "**/ImageMimeKt.class", "**/ImageBackendKt.class")
+                    include("**/ImageViewModel*.class", "**/ImageState.class", "**/ImageBackendKt.class")
                 }
             },
         )
