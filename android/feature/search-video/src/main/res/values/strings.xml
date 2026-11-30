@@ -2,7 +2,12 @@
     <string name="video_title">Поиск по видео</string>
     <string name="video_choose">Выбрать видео</string>
     <string name="video_submit">Найти фильм</string>
-    <string name="video_cancel">Отменить</string>
+    <string name="video_importing">Проверяем видео…</string>
+    <string name="video_sending">Отправляем фрагмент</string>
+    <string name="video_uploading">Загружаем видео</string>
+    <string name="video_upload_size">%1$.1f из %2$.1f МБ</string>
+    <string name="video_formats">MP4, MOV или WEBM, до 50 МБ</string>
+    <string name="video_metadata">%1$s · %2$d:%3$02d</string>
     <string name="video_failed">Не удалось обработать видео (%1$s)</string>
     <string name="video_too_long">Выберите готовый фрагмент длительностью до 30 секунд.</string>
 </resources>

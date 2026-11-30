@@ -1,6 +1,6 @@
 <resources>
     <string name="dv_microphone">Нужен доступ к микрофону</string>
-    <string name="dv_microphone_message">Включите доступ в настройках телефона или выберите готовую запись.</string>
+    <string name="dv_microphone_message">Без него не получится записать звук. Включите доступ в настройках телефона или выберите готовую запись.</string>
     <string name="dv_settings">Открыть настройки</string>
     <string name="dv_back">Назад</string>
     <string name="dv_close">Закрыть</string>
@@ -13,7 +13,10 @@
     <string name="dv_movie_missing_poster">Постер недоступен</string>
     <string name="dv_movie_best_match">Лучшее совпадение</string>
     <string name="dv_loading">Ищем фильм</string>
-    <string name="dv_loading_message">Поиск может занять несколько секунд.</string>
+    <string name="dv_loading_message">Поиск обычно занимает до 15 секунд</string>
+    <string name="dv_search_catalog">Ищем фильм в каталоге</string>
+    <string name="dv_camera">Нужен доступ к камере</string>
+    <string name="dv_camera_message">Без неё не получится сфотографировать экран. Включите доступ в настройках телефона или выберите кадр из галереи.</string>
     <string name="dv_empty">Ничего не нашли</string>
     <string name="dv_empty_message">Попробуйте добавить детали, которые запомнились лучше всего.</string>
     <string name="dv_error">Поиск временно недоступен</string>

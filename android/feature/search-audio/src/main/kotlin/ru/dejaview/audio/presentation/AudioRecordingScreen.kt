@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import ru.dejaview.core.ui.components.PrimaryButton
 import ru.dejaview.core.ui.components.ScreenHeader
 import ru.dejaview.core.ui.components.ScreenLayout
-import ru.dejaview.core.ui.components.SecondaryButton
 import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewShapes
 import ru.dejaview.core.ui.theme.DejaViewSpacing
@@ -40,9 +40,19 @@ internal fun AudioRecordingScreen(
     ScreenLayout(
         modifier,
         header = { ScreenHeader(stringResource(R.string.audio_title), onBack, close = true) },
+        contentAlignment = Alignment.TopCenter,
         actions = {
             PrimaryButton(stop, onStop, Modifier.fillMaxWidth())
-            SecondaryButton(stringResource(R.string.audio_pick), onPick, Modifier.fillMaxWidth())
+            TextButton(onClick = onPick, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.audio_pick), style = DejaViewType.label)
+            }
+            Text(
+                stringResource(R.string.audio_auto_stop),
+                Modifier.fillMaxWidth(),
+                color = DejaViewColors.mutedText,
+                style = DejaViewType.caption,
+                textAlign = TextAlign.Center,
+            )
         },
     ) {
         Column(
@@ -51,7 +61,7 @@ internal fun AudioRecordingScreen(
             verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.large),
         ) {
             Text(stringResource(R.string.audio_recording_state), color = DejaViewColors.recording, style = DejaViewType.overline)
-            Text(stringResource(R.string.audio_listening), style = DejaViewType.heading)
+            Text(stringResource(R.string.audio_listening), style = DejaViewType.heading, textAlign = TextAlign.Center)
             Text(
                 stringResource(R.string.audio_recording_tip),
                 color = DejaViewColors.secondaryText,
@@ -59,14 +69,14 @@ internal fun AudioRecordingScreen(
                 style = DejaViewType.body,
             )
             Box(
-                Modifier.size(168.dp).border(1.dp, DejaViewColors.recording.copy(alpha = .38f), CircleShape),
+                Modifier.size(196.dp).border(1.dp, DejaViewColors.border, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 IconButton(
                     onClick = onStop,
                     modifier =
                         Modifier
-                            .size(108.dp)
+                            .size(132.dp)
                             .background(DejaViewColors.recording, CircleShape)
                             .semantics { contentDescription = stop },
                 ) {
@@ -76,6 +86,7 @@ internal fun AudioRecordingScreen(
             Text(
                 stringResource(R.string.audio_recording_time, (state.elapsedMs / 1000).coerceAtMost(10)),
                 style = DejaViewType.headline,
+                textAlign = TextAlign.Center,
             )
             AudioWaveform(state.recordingLevels)
         }

@@ -84,5 +84,6 @@ internal fun AudioPermissionScreen(
         modifier = modifier,
         onBack = onClose,
         secondary = stringResource(R.string.audio_pick),
+        formats = stringResource(R.string.audio_formats),
     )
 }

@@ -10,6 +10,7 @@ import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -91,8 +92,8 @@ class StagingAudioSmoke {
                     }
                 }
                 compose.onNodeWithText("Звук").performClick()
-                compose.onNodeWithText("Выбрать файл").performClick()
-                compose.waitUntil(5000) { exists("Прослушать") }
+                compose.onNodeWithText("Выбрать аудиофайл").performClick()
+                compose.waitUntil(5000) { compose.onAllNodes(hasContentDescription("Прослушать")).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithText("Найти фильм").performClick()
                 compose.waitUntil(100_000) {
                     exists("Ничего не нашли") || exists("Найден фильм") || exists("Сервис поиска временно недоступен.") ||

@@ -1,22 +1,25 @@
 package ru.dejaview.video
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -41,9 +44,14 @@ import ru.dejaview.contracts.AppResult
 import ru.dejaview.contracts.media.PreparedMedia
 import ru.dejaview.contracts.session.SessionReader
 import ru.dejaview.contracts.session.SessionState
+import ru.dejaview.core.ui.components.PrimaryButton
 import ru.dejaview.core.ui.components.ScreenHeader
 import ru.dejaview.core.ui.components.ScreenLayout
+import ru.dejaview.core.ui.components.SearchLoadingScreen
 import ru.dejaview.core.ui.components.SecondaryButton
+import ru.dejaview.core.ui.theme.DejaViewColors
+import ru.dejaview.core.ui.theme.DejaViewShapes
+import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.searchvideo.R
 import ru.dejaview.media.VisualDraftStore
 import ru.dejaview.media.VisualMediaKind
@@ -55,6 +63,7 @@ import ru.dejaview.search.api.SearchModeKey
 import java.time.Instant
 import java.util.UUID
 import javax.inject.Inject
+import ru.dejaview.core.ui.R as CoreR
 
 internal fun interface VideoSearch {
     suspend fun search(
@@ -190,35 +199,64 @@ internal class VideoMode
             }
             LaunchedEffect(state.completion) { model.takeCompletion()?.let(onCompleted) }
             val media = state.media
+            BackHandler(enabled = state.loading, onBack = model::cancel)
+            if (state.loading) {
+                val uploading = media != null && state.sent < media.byteCount
+                SearchLoadingScreen(
+                    onCancel = model::cancel,
+                    modifier = modifier,
+                    title =
+                        stringResource(
+                            when {
+                                media == null -> R.string.video_importing
+                                uploading -> R.string.video_sending
+                                else -> CoreR.string.dv_loading
+                            },
+                        ),
+                    uploadLabel = media?.let { stringResource(R.string.video_uploading) },
+                    progress = media?.takeIf { uploading }?.let { (state.sent.toFloat() / it.byteCount).coerceIn(0f, 1f) },
+                    detail =
+                        media?.takeIf { uploading }?.let {
+                            stringResource(R.string.video_upload_size, state.sent / BYTES_PER_MB, it.byteCount / BYTES_PER_MB)
+                        },
+                )
+                return
+            }
+            val pickVideo = { picker.launch(arrayOf("video/mp4", "video/quicktime", "video/webm")) }
             ScreenLayout(
                 modifier,
-                header = { ScreenHeader(stringResource(R.string.video_title), { back?.onBackPressed() }, close = true) },
+                header = { ScreenHeader(stringResource(R.string.video_title), { back?.onBackPressed() }) },
+                contentAlignment = Alignment.TopCenter,
+                actions = {
+                    if (media != null) {
+                        Text(
+                            stringResource(R.string.video_formats),
+                            Modifier.fillMaxWidth(),
+                            color = DejaViewColors.mutedText,
+                            style = DejaViewType.caption,
+                            textAlign = TextAlign.Center,
+                        )
+                        PrimaryButton(
+                            stringResource(R.string.video_submit),
+                            model::submit,
+                            Modifier.fillMaxWidth(),
+                            icon = painterResource(CoreR.drawable.dv_find),
+                        )
+                    }
+                    SecondaryButton(stringResource(R.string.video_choose), pickVideo, Modifier.fillMaxWidth())
+                },
             ) {
-                if (media != null && lifecycleStarted && !state.loading) {
+                if (media != null && lifecycleStarted) {
                     drafts.previewUri(media.id)?.let { VideoPreview(it) }
+                    val seconds = (media.durationMs ?: 0) / 1000
+                    Text(
+                        stringResource(R.string.video_metadata, media.displayName, seconds / 60, seconds % 60),
+                        color = DejaViewColors.secondaryText,
+                        style = DejaViewType.bodySmall,
+                    )
                 }
                 state.error?.let { code ->
                     Text(stringResource(if (code == "DURATION_TOO_LONG") R.string.video_too_long else R.string.video_failed, code))
-                }
-                if (state.loading) {
-                    if (media != null && state.sent < media.byteCount) {
-                        LinearProgressIndicator(
-                            progress = { state.sent.toFloat() / media.byteCount },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    } else {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    }
-                    SecondaryButton(stringResource(R.string.video_cancel), model::cancel, Modifier.fillMaxWidth())
-                } else {
-                    SecondaryButton(
-                        stringResource(R.string.video_choose),
-                        { picker.launch(arrayOf("video/mp4", "video/quicktime", "video/webm")) },
-                        Modifier.fillMaxWidth(),
-                    )
-                    if (media != null) {
-                        SecondaryButton(stringResource(R.string.video_submit), model::submit, Modifier.fillMaxWidth())
-                    }
                 }
             }
         }
@@ -235,5 +273,11 @@ private fun VideoPreview(uri: Uri) {
             }
         }
     DisposableEffect(player) { onDispose { player.release() } }
-    AndroidView(factory = { PlayerView(it) }, modifier = Modifier.fillMaxWidth().height(200.dp), update = { it.player = player })
+    AndroidView(
+        factory = { PlayerView(it) },
+        modifier = Modifier.fillMaxWidth().aspectRatio(372f / 380f).clip(DejaViewShapes.card),
+        update = { it.player = player },
+    )
 }
+
+private const val BYTES_PER_MB = 1_000_000.0

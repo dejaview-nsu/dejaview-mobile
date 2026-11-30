@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -31,6 +33,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextLayoutResult
@@ -73,6 +76,64 @@ class SharedComponentsTest {
         compose.onNodeWithText("Отправить").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Эталонное поле").performTextInput("кино")
         compose.onNodeWithText("кино").assertIsDisplayed()
+    }
+
+    @Test
+    fun modeTilesWrapTheirLabelsAndStayLevelOnCompactScreens() {
+        val subtitle = "Саундтрек или реплика, 10 секунд"
+        var fontScale by mutableStateOf(1f)
+        var width by mutableStateOf(412.dp)
+        render {
+            val density = LocalDensity.current.density
+            CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+                Column(Modifier.width(width).verticalScroll(rememberScrollState())) {
+                    SearchModeSelector(
+                        SearchMode.TEXT,
+                        {},
+                        subtitles = mapOf(SearchMode.AUDIO to subtitle),
+                        accessLabel = "Вход",
+                    )
+                }
+            }
+        }
+        val video =
+            compose
+                .onNodeWithText("Видео")
+                .assertIsDisplayed()
+                .fetchSemanticsNode()
+                .boundsInRoot
+        val audio =
+            compose
+                .onNodeWithText("Звук")
+                .assertIsDisplayed()
+                .fetchSemanticsNode()
+                .boundsInRoot
+        assertEquals(video.top, audio.top, 0.5f)
+        assertEquals(video.bottom, audio.bottom, 0.5f)
+        compose.runOnIdle { width = 280.dp }
+        for (scale in listOf(1f, 1.3f, 1.5f, 2f)) {
+            compose.runOnIdle { fontScale = scale }
+            for (label in listOf("Описание", subtitle)) {
+                val text = mutableListOf<TextLayoutResult>()
+                compose
+                    .onNodeWithText(label, useUnmergedTree = true)
+                    .performScrollTo()
+                    .assertIsDisplayed()
+                    .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(text) }
+                val layout = text.single()
+                assertFalse("$label at $scale was truncated", layout.multiParagraph.didExceedMaxLines)
+                // String Text exposes a reconstructed paragraph whose width can equal the available width.
+                for (line in 0 until layout.lineCount) {
+                    assertTrue(
+                        "$label at $scale extends beyond its ${layout.size} layout on line $line",
+                        layout.getLineLeft(line) >= -1f &&
+                            layout.getLineRight(line) <= layout.size.width + 1f &&
+                            layout.getLineBottom(line) <= layout.size.height + 1f,
+                    )
+                }
+                if (label == "Описание") assertEquals(1, text.single().lineCount)
+            }
+        }
     }
 
     @Test

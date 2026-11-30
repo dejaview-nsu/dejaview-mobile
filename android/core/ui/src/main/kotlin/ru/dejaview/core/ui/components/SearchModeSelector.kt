@@ -4,7 +4,10 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -15,8 +18,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import ru.dejaview.core.ui.R
 import ru.dejaview.core.ui.theme.DejaViewColors
@@ -25,10 +30,10 @@ import ru.dejaview.core.ui.theme.DejaViewSpacing
 import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.model.SearchMode
 
-private const val COLUMNS = 2
 private val TILE_MIN_HEIGHT = 132.dp
 private val TILE_ICON_SIZE = 28.dp
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SearchModeSelector(
     selectedMode: SearchMode?,
@@ -38,20 +43,26 @@ fun SearchModeSelector(
     subtitles: Map<SearchMode, String> = emptyMap(),
     accessLabel: String? = null,
 ) {
-    Column(modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.medium)) {
-        for (row in SearchMode.entries.chunked(COLUMNS)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.medium)) {
-                for (mode in row) {
-                    SearchModeTile(
-                        mode = mode,
-                        selected = selectedMode == mode,
-                        onClick = { onModeSelected(mode) },
-                        modifier = Modifier.weight(1f),
-                        enabled = enabled,
-                        subtitle = subtitles[mode],
-                        accessLabel = accessLabel?.takeIf { mode != SearchMode.TEXT },
-                    )
-                }
+    BoxWithConstraints(modifier.selectableGroup()) {
+        val measurer = rememberTextMeasurer()
+        val labelWidth = SearchMode.entries.maxOf { measurer.measure(stringResource(it.label), DejaViewType.subheading).size.width }
+        val minTileWidth = with(LocalDensity.current) { labelWidth.toDp() } + DejaViewSpacing.large * 2
+        val columns = if (maxWidth >= minTileWidth * 2 + DejaViewSpacing.medium) 2 else 1
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(DejaViewSpacing.medium),
+            verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.medium),
+            maxItemsInEachRow = columns,
+        ) {
+            for (mode in SearchMode.entries) {
+                SearchModeTile(
+                    mode = mode,
+                    selected = selectedMode == mode,
+                    onClick = { onModeSelected(mode) },
+                    modifier = Modifier.weight(1f).fillMaxRowHeight(),
+                    enabled = enabled,
+                    subtitle = subtitles[mode],
+                    accessLabel = accessLabel?.takeIf { mode != SearchMode.TEXT },
+                )
             }
         }
     }

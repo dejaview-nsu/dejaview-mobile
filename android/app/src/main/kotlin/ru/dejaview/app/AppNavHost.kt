@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import ru.dejaview.contracts.session.SessionController
 import ru.dejaview.contracts.session.SessionState
+import ru.dejaview.core.ui.theme.DejaViewColors
 import ru.dejaview.core.ui.theme.DejaViewSpacing
 import ru.dejaview.history.HistoryScreen
 import ru.dejaview.library.LibraryFeature
@@ -63,6 +65,7 @@ internal fun AppNavHost(
     val notice by actions.notice.collectAsStateWithLifecycle()
     val edits = library?.let { viewModel { it.createEdits() } }
     val destination = navController.currentBackStackEntryAsState().value?.destination
+    val accessScreen = destination?.hasRoute<SearchAccessRoute>() == true
     val accountScreen =
         destination?.let {
             it.hasRoute<OpeningRoute>() || it.hasRoute<OnboardingRoute>() ||
@@ -76,13 +79,23 @@ internal fun AppNavHost(
             }
         }
     }
-    Scaffold { insets ->
+    Scaffold(
+        containerColor = if (accessScreen) DejaViewColors.scrim else DejaViewColors.background,
+        bottomBar = {
+            if (destination?.hasRoute<SearchHomeRoute>() == true) {
+                SearchHomeBar(
+                    onLibrary = { navController.navigate(LibraryRoute(MovieList.WATCHLIST)) { launchSingleTop = true } },
+                    onProfile = { navController.navigate(ProfileRoute) { launchSingleTop = true } },
+                )
+            }
+        },
+    ) { insets ->
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(insets)
                 .consumeWindowInsets(insets)
-                .padding(horizontal = if (destination?.hasRoute<OpeningRoute>() != false) 0.dp else DejaViewSpacing.screen),
+                .padding(horizontal = if (accessScreen || destination?.hasRoute<OpeningRoute>() != false) 0.dp else DejaViewSpacing.screen),
         ) {
             val badge = stringResource(R.string.demo_badge)
             if (!accountScreen && badge.isNotEmpty()) Text(badge)
@@ -113,9 +126,21 @@ internal fun AppNavHost(
                 composable<SearchHomeRoute> { entry ->
                     val vm = searchViewModel(searchServices, navController, entry)
                     val session by vm.session.collectAsStateWithLifecycle()
+                    val scope = (session as? SessionState.Authenticated)?.accountScope
+                    val onHistory: () -> Unit = { if (navController.isActive(entry)) navController.navigate(HistoryRoute) }
                     SearchHome(
                         guest = session == SessionState.Guest || session == SessionState.Expired,
-                        onProfile = { if (navController.isActive(entry)) navController.navigate(ProfileRoute) },
+                        onHistory = onHistory,
+                        recent = {
+                            if (scope != null) {
+                                key(scope) {
+                                    val entries by remember(vm, scope) { vm.recent(scope) }.collectAsStateWithLifecycle(emptyList())
+                                    SearchRecent(entries, onHistory) { completion ->
+                                        if (navController.isActive(entry)) navController.navigate(ResultsRoute(completion.requestId))
+                                    }
+                                }
+                            }
+                        },
                         onRegister =
                             searchServices.login?.let {
                                 {

@@ -48,6 +48,6 @@ private fun AudioProgress(
         title = stringResource(title),
         progress = uploadSize?.let { (state.sent.toFloat() / it).coerceIn(0f, 1f) },
         detail = uploadSize?.let { stringResource(R.string.audio_upload, state.sent, it) },
-        header = stringResource(R.string.audio_title),
+        uploadLabel = stringResource(R.string.audio_uploading).takeUnless { state.phase == AudioPhase.Importing },
     )
 }

@@ -1,15 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="image_title">Поиск по кадру</string>
+    <string name="image_source_title">Откуда взять кадр?</string>
+    <string name="image_gallery">Галерея</string>
+    <string name="image_gallery_hint">Скриншоты «на потом» тоже подойдут</string>
+    <string name="image_camera">Камера</string>
+    <string name="image_camera_hint">Сфотографируйте экран</string>
+    <string name="image_clipboard">Вставить из буфера</string>
+    <string name="image_clipboard_hint">Скопированная картинка</string>
+    <string name="image_clipboard_empty">В буфере обмена нет изображения</string>
+    <string name="image_source_cancel">Отмена</string>
+    <string name="image_camera_unavailable">Не удалось открыть камеру</string>
+    <string name="image_pick_gallery">Выбрать из галереи</string>
+    <string name="image_formats">JPG, PNG или WEBP — до 10 МБ</string>
     <string name="image_pick">Выбрать изображение</string>
-    <string name="image_replace">Заменить кадр</string>
+    <string name="image_replace">Заменить</string>
     <string name="image_submit">Найти фильм</string>
     <string name="image_preview">Превью выбранного кадра</string>
     <string name="image_guide">Выберите кадр или скриншот в формате JPG, PNG или WEBP до 10 МиБ</string>
-    <string name="image_ready">Кадр готов к поиску</string>
     <string name="image_importing">Проверяем изображение…</string>
     <string name="image_retry">Повторить поиск</string>
     <string name="image_uploading">Загружаем кадр</string>
+    <string name="image_sending">Отправляем фрагмент</string>
     <string name="image_processing">Ищем фильм по кадру</string>
     <string name="image_progress">%1$d из %2$d байт</string>
     <string name="image_large">Выберите изображение размером до 10 МиБ</string>

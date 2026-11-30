@@ -56,7 +56,6 @@ private fun imageError(error: AppError): Int =
 @Composable
 internal fun ImageSearchProgress(
     state: ImageState,
-    header: String,
     onCancel: () -> Unit,
     modifier: Modifier,
 ) {
@@ -65,8 +64,8 @@ internal fun ImageSearchProgress(
     SearchLoadingScreen(
         onCancel = onCancel,
         modifier = modifier,
-        header = header,
-        title = stringResource(if (uploading) R.string.image_uploading else R.string.image_processing),
+        title = stringResource(if (uploading) R.string.image_sending else R.string.image_processing),
+        uploadLabel = stringResource(R.string.image_uploading),
         detail = if (uploading) stringResource(R.string.image_progress, state.sent, total) else null,
         progress = if (uploading) (state.sent.toFloat() / total).coerceIn(0f, 1f) else null,
     )

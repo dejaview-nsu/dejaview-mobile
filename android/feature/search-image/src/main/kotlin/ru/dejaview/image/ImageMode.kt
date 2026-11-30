@@ -1,5 +1,7 @@
 package ru.dejaview.image
 
+import android.content.ClipboardManager
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -10,8 +12,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,10 +31,13 @@ import dagger.multibindings.IntoMap
 import kotlinx.coroutines.flow.mapNotNull
 import ru.dejaview.contracts.session.SessionReader
 import ru.dejaview.contracts.session.SessionState
+import ru.dejaview.feature.searchimage.R
 import ru.dejaview.image.data.ImageDraftStore
 import ru.dejaview.image.domain.ImageSearch
+import ru.dejaview.image.presentation.CameraPermissionPage
 import ru.dejaview.image.presentation.ImagePhase
 import ru.dejaview.image.presentation.ImageScreen
+import ru.dejaview.image.presentation.ImageSourceSheet
 import ru.dejaview.image.presentation.ImageViewModel
 import ru.dejaview.model.SearchCompletion
 import ru.dejaview.model.SearchMode
@@ -73,20 +82,61 @@ internal class ImageMode
                 }
             }
 
+            val context = LocalContext.current
+            var showSources by rememberSaveable { mutableStateOf(draftId == null) }
+            val preview = state.draft?.id?.let(drafts::previewUri)
+            val camera = rememberCameraSelection(model) { if (preview == null) showSources = true }
             val picker =
                 rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-                    if (uri != null) model.pick(uri.toString())
+                    if (uri != null) {
+                        camera.clearDenial()
+                        model.pick(uri.toString())
+                    } else if (preview == null && !camera.denied) {
+                        showSources = true
+                    }
                 }
+            val openGallery = {
+                showSources = false
+                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
             val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+            val close: () -> Unit = { dispatcher?.onBackPressed() }
             BackHandler(enabled = state.searching || state.phase == ImagePhase.Importing, onBack = model::cancel)
+            if (camera.denied) {
+                CameraPermissionPage(openGallery, close, modifier)
+                return
+            }
             ImageScreen(
                 state = state,
-                preview = state.draft?.id?.let(drafts::previewUri),
-                onPick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                preview = preview,
+                onPick = { showSources = true },
                 onSearch = model::submit,
                 onCancel = model::cancel,
-                onClose = { dispatcher?.onBackPressed() },
+                onClose = close,
                 modifier = modifier,
             )
+            if (showSources && state.phase != ImagePhase.Importing && !state.searching) {
+                ImageSourceSheet(
+                    onGallery = openGallery,
+                    onCamera = {
+                        showSources = false
+                        camera.open()
+                    },
+                    onClipboard = {
+                        val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip
+                        val uri = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+                        if (uri?.scheme == "content") {
+                            showSources = false
+                            model.pick(uri.toString())
+                        } else {
+                            Toast.makeText(context, R.string.image_clipboard_empty, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onDismiss = {
+                        showSources = false
+                        if (preview == null && state.error == null) close()
+                    },
+                )
+            }
         }
     }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.dejaview.contracts.history.HistoryRepository
 import ru.dejaview.contracts.session.SessionReader
@@ -25,6 +26,8 @@ class SearchViewModel(
     private var resultScope = session.value.accountScope
 
     fun canOpen(mode: SearchMode): Boolean = mode == SearchMode.TEXT || session.value is SessionState.Authenticated
+
+    fun recent(accountScope: String) = history.observe(accountScope).map { it.take(2) }.catch { emit(emptyList()) }
 
     fun requestLogin(route: SearchRoute): String? =
         if (canOpen(route.mode)) null else pendingActions.expect(PendingAction.OpenMode(route.mode, route.draftId))
