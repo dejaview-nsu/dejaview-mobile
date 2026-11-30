@@ -60,13 +60,14 @@ fun ContentFeedback(
     actionText: String = stringResource(kind.action),
     onAction: (() -> Unit)? = null,
     secondaryAction: (@Composable () -> Unit)? = null,
+    artwork: @Composable () -> Unit = { FeedbackIllustration(kind) },
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DejaViewSpacing.large),
     ) {
-        FeedbackIllustration(kind)
+        artwork()
         Text(
             text = title,
             modifier =
