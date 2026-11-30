@@ -1,5 +1,6 @@
 package ru.dejaview.app
 
+import android.graphics.Bitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasClickAction
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -18,6 +20,7 @@ import ru.dejaview.auth.domain.LoginResult
 import ru.dejaview.contracts.session.SessionState
 import ru.dejaview.model.SearchCompletion
 import ru.dejaview.model.SearchMode
+import java.io.File
 import java.time.Instant
 
 class PersonalScreensTest {
@@ -31,6 +34,7 @@ class PersonalScreensTest {
         click("Просмотрено · 0")
         await("Пока ничего не просмотрено")
         compose.onNodeWithText("Пока ничего не просмотрено").assertIsDisplayed()
+        capture("watched-empty")
         click("Открыть «Хочу посмотреть»")
         await("Список пока пуст")
         click("Профиль")
@@ -48,6 +52,7 @@ class PersonalScreensTest {
         click("Профиль")
         click("История поиска")
         await("Синтетический запрос")
+        capture("history")
         click("Видео")
         compose.onNodeWithText("Синтетический запрос").assertDoesNotExist()
         compose.onNodeWithText("Поиск по видео").assertIsDisplayed()
@@ -60,13 +65,17 @@ class PersonalScreensTest {
         signIn()
         click("Профиль")
         await("Отзывы")
+        capture("profile")
         click("Отзывы")
         await("Мои отзывы · 0")
+        capture("reviews")
         back()
         click("Средняя из 0 оценок")
         await("Мои оценки · 0")
+        capture("ratings")
         back()
         compose.onNodeWithContentDescription("Настройки").performClick()
+        capture("settings")
         click("Сменить пароль")
         await("Смена пароля")
         compose.onNodeWithContentDescription("Текущий пароль").performScrollTo().performTextReplacement("wrong")
@@ -74,6 +83,18 @@ class PersonalScreensTest {
         compose.onNodeWithContentDescription("Повторите новый пароль").performScrollTo().performTextReplacement("Strong-123")
         compose.onNode(hasText("Сохранить пароль") and hasClickAction()).assertIsEnabled().performClick()
         await("Неверный текущий пароль")
+        capture("password")
+    }
+
+    private fun capture(name: String) {
+        if (InstrumentationRegistry.getArguments().getString("capturePersonalScreens") != "true") return
+        compose.waitForIdle()
+        val image = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        checkNotNull(image)
+        File(compose.activity.filesDir, "personal-$name.png").outputStream().use {
+            check(image.compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
+        image.recycle()
     }
 
     private fun signIn() = runBlocking {
