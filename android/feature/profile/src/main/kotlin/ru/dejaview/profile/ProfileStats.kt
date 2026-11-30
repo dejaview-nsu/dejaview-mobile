@@ -39,14 +39,25 @@ internal fun ProfileStats(
             )
         }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ProfileStat(details.watchlistCount?.toString() ?: "—", stringResource(R.string.profile_wanted), Modifier.weight(1f), onWatchlist)
+            ProfileStat(
+                details.watchlistCount?.toString() ?: "—",
+                stringResource(R.string.profile_wanted),
+                Modifier.weight(1f),
+                onWatchlist,
+            )
             ProfileStat(details.reviewsCount.toString(), stringResource(R.string.profile_reviews), Modifier.weight(1f), onReviews)
         }
     }
 }
 
 @Composable
-private fun ProfileStat(value: String, label: String, modifier: Modifier, onClick: () -> Unit, accent: Boolean = false) {
+private fun ProfileStat(
+    value: String,
+    label: String,
+    modifier: Modifier,
+    onClick: () -> Unit,
+    accent: Boolean = false,
+) {
     Surface(onClick = onClick, modifier = modifier.fillMaxHeight(), shape = DejaViewShapes.card, color = DejaViewColors.surface) {
         Column(Modifier.padding(12.dp)) {
             Text(value, color = if (accent) DejaViewColors.accent else DejaViewColors.text, style = DejaViewType.heading)

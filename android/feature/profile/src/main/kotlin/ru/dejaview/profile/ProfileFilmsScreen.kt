@@ -44,7 +44,11 @@ internal fun ProfileFilmsScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.profile_average, details.averageRating), color = DejaViewColors.accent, style = DejaViewType.headline)
+                    Text(
+                        stringResource(R.string.profile_average, details.averageRating),
+                        color = DejaViewColors.accent,
+                        style = DejaViewType.headline,
+                    )
                     Text(
                         stringResource(R.string.profile_average_label, details.ratingsCount),
                         Modifier.weight(1f),

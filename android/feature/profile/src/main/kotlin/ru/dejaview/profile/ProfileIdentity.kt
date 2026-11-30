@@ -24,7 +24,10 @@ import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.profile.R
 
 @Composable
-internal fun ProfileIdentity(account: SessionState.Authenticated, onSettings: () -> Unit) {
+internal fun ProfileIdentity(
+    account: SessionState.Authenticated,
+    onSettings: () -> Unit,
+) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Surface(Modifier.size(64.dp), shape = CircleShape, color = DejaViewColors.accent) {
             Box(contentAlignment = Alignment.Center) {

@@ -43,7 +43,14 @@ class BackendProfileDataTest {
             val ratings = source.films(ACCOUNT, ProfileCollection.RATINGS, ProfileSort.BEST, 2)
             assertTrue(ratings is AppResult.Success && ratings.value.films.isEmpty())
             val reviews = source.films(ACCOUNT, ProfileCollection.REVIEWS, ProfileSort.NEWEST, 1)
-            assertEquals("positive", (reviews as AppResult.Success).value.films.single().review?.verdict)
+            assertEquals(
+                "positive",
+                (reviews as AppResult.Success)
+                    .value.films
+                    .single()
+                    .review
+                    ?.verdict,
+            )
             assertEquals(4, fixture.server.requestCount)
         }
 
@@ -65,6 +72,7 @@ class BackendProfileDataTest {
             val cookies =
                 object : SessionCookieStore {
                     override fun request(uri: URI) = SessionRequest(1, "dv_session=sample")
+
                     override fun invalidate(generation: Long) = session.expire()
                 }
             val source = BackendProfileData(BackendClient(fixture.origin, fixture.http), cookies, session)

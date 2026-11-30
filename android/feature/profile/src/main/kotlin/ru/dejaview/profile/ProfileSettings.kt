@@ -56,10 +56,18 @@ internal fun ProfileSettings(
 }
 
 @Composable
-private fun SettingsRow(label: String, value: String? = null, onClick: (() -> Unit)? = null) {
+private fun SettingsRow(
+    label: String,
+    value: String? = null,
+    onClick: (() -> Unit)? = null,
+) {
     val action = if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).then(action).padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .then(action)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

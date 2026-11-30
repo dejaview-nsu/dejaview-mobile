@@ -46,7 +46,12 @@ internal class BackendProfileData
                 val scoped = cookiesFor(scope)
                 val watchlist = async { client.sendProtected("users/me/lists/want_to_watch", null, scoped) }
                 val response = client.sendProtected("users/me", null, scoped)
-                val count = watchlist.await().takeIf { it.status == 200 }?.body?.count("total")
+                val count =
+                    watchlist
+                        .await()
+                        .takeIf { it.status == 200 }
+                        ?.body
+                        ?.count("total")
                 val error = response.error
                 if (error != null) return@coroutineScope AppResult.Failure(error)
                 val details = response.body?.let { profileDetails(it, count) }
@@ -85,7 +90,10 @@ internal class BackendProfileData
             }
     }
 
-internal fun profileDetails(body: JsonObject, watchlistCount: Long?): ProfileDetails? {
+internal fun profileDetails(
+    body: JsonObject,
+    watchlistCount: Long?,
+): ProfileDetails? {
     val birthYear = body.number("birth_year")?.intOrNull ?: return null
     val registeredText = (body["registered_at"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
     val registeredAt =

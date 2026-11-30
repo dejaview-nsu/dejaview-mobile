@@ -33,7 +33,10 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 @Composable
-internal fun ProfileFilmRow(film: ProfileFilm, onOpen: () -> Unit) {
+internal fun ProfileFilmRow(
+    film: ProfileFilm,
+    onOpen: () -> Unit,
+) {
     val review = film.review
     val card = if (review == null) Modifier else Modifier.clip(DejaViewShapes.card).background(DejaViewColors.surface)
     Column(
@@ -42,8 +45,10 @@ internal fun ProfileFilmRow(film: ProfileFilm, onOpen: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(
-                Modifier.size(if (review == null) 48.dp else 36.dp, if (review == null) 72.dp else 54.dp)
-                    .clip(DejaViewShapes.poster).background(DejaViewColors.accentTint),
+                Modifier
+                    .size(if (review == null) 48.dp else 36.dp, if (review == null) 72.dp else 54.dp)
+                    .clip(DejaViewShapes.poster)
+                    .background(DejaViewColors.accentTint),
             ) {
                 val url = film.movie.posterUrl?.takeIf { Uri.parse(it).let { uri -> uri.scheme == "https" && !uri.host.isNullOrBlank() } }
                 if (url != null) AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -51,7 +56,12 @@ internal fun ProfileFilmRow(film: ProfileFilm, onOpen: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(film.movie.title, style = DejaViewType.label)
                 if (review != null) {
-                    val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault()).format(review.createdAt)
+                    val date =
+                        DateTimeFormatter
+                            .ofLocalizedDate(
+                                FormatStyle.MEDIUM,
+                            ).withZone(ZoneId.systemDefault())
+                            .format(review.createdAt)
                     val subtitle = if (review.edited) stringResource(R.string.profile_review_edited, date) else date
                     Text(subtitle, color = DejaViewColors.mutedText, style = DejaViewType.caption)
                 }
@@ -81,9 +91,11 @@ internal fun ProfileFilmRow(film: ProfileFilm, onOpen: () -> Unit) {
     if (review == null) HorizontalDivider(color = DejaViewColors.elevated)
 }
 
-
 @Composable
-private fun ProfileVerdict(verdict: String, modifier: Modifier) {
+private fun ProfileVerdict(
+    verdict: String,
+    modifier: Modifier,
+) {
     val (label, color) =
         when (verdict) {
             "positive" -> R.string.profile_review_positive to DejaViewColors.success

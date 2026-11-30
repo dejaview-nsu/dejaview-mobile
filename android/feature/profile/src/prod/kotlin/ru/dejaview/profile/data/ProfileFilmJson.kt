@@ -16,7 +16,11 @@ import ru.dejaview.profile.ProfileReview
 import java.time.Instant
 import java.time.format.DateTimeParseException
 
-internal fun profileFilmPage(body: JsonObject, collection: ProfileCollection, page: Int): ProfileFilmPage? {
+internal fun profileFilmPage(
+    body: JsonObject,
+    collection: ProfileCollection,
+    page: Int,
+): ProfileFilmPage? {
     val total = body.count("total") ?: return null
     val reviews = collection == ProfileCollection.REVIEWS
     val items = body[if (reviews) "items" else "movies"] as? JsonArray ?: return null
