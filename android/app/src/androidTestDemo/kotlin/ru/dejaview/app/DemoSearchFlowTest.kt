@@ -120,6 +120,7 @@ class DemoSearchFlowTest {
         compose.onNodeWithText("Сохранить оценку").performClick()
         compose.waitUntil(8000) { compose.onAllNodesWithContentDescription("Ваша оценка 10 из 10").fetchSemanticsNodes().isNotEmpty() }
 
+        compose.onNodeWithText("Изменить").performScrollTo().performClick()
         compose.onNodeWithText("Удалить оценку").performScrollTo().performClick()
         waitForText("Вы ещё не оценили фильм")
     }
