@@ -92,7 +92,8 @@ class HttpSessionTest {
             val account = sessions.state.value as SessionState.Authenticated
 
             server.enqueue(
-                MockResponse().setResponseCode(400)
+                MockResponse()
+                    .setResponseCode(400)
                     .setBody("""{"field":"current_password","code":"AUTH_CURRENT_PASSWORD_INVALID"}"""),
             )
             val invalid = links.changePassword(account.accountScope, "wrong", "Strong-123")

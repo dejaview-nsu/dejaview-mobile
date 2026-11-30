@@ -36,8 +36,9 @@ internal fun ChangePasswordForm(
     val currentInvalid = (error as? AppError.Validation)?.field == "current_password"
     val mismatch = confirmation.isNotEmpty() && confirmation != replacement
     val same = hasPassword && replacement.isNotEmpty() && replacement == current
-    val enabled = !busy && (!hasPassword || current.isNotEmpty()) && !same &&
-        passwordChecks(replacement).complete && replacement == confirmation
+    val enabled =
+        !busy && (!hasPassword || current.isNotEmpty()) && !same &&
+            passwordChecks(replacement).complete && replacement == confirmation
     ScreenLayout(
         modifier = Modifier.imePadding(),
         header = { ScreenHeader(stringResource(R.string.change_password_title), onBack) },

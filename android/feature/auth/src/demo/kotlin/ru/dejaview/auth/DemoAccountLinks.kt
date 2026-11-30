@@ -46,7 +46,11 @@ internal class DemoAccountLinks(
         password: String,
     ) = consume(token, DemoMail.Reset, resetLogin)
 
-    override suspend fun changePassword(scope: String, current: String, replacement: String): AppResult<Unit> =
+    override suspend fun changePassword(
+        scope: String,
+        current: String,
+        replacement: String,
+    ): AppResult<Unit> =
         when {
             current == "wrong" -> AppResult.Failure(AppError.Validation("current_password", "AUTH_CURRENT_PASSWORD_INVALID"))
             !passwordChecks(replacement).complete -> AppResult.Failure(AppError.Validation("new_password"))

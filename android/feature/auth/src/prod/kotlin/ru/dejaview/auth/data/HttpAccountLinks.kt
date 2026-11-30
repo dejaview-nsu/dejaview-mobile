@@ -33,7 +33,11 @@ internal class HttpAccountLinks(
         password: String,
     ) = sessions.acceptLink { send("password-reset/complete", "token" to token, "new_password" to password).session() }
 
-    override suspend fun changePassword(scope: String, current: String, replacement: String): AppResult<Unit> {
+    override suspend fun changePassword(
+        scope: String,
+        current: String,
+        replacement: String,
+    ): AppResult<Unit> {
         val scopedCookies =
             object : SessionCookieStore by registry {
                 override fun request(uri: URI): SessionRequest {

@@ -12,7 +12,11 @@ internal interface AccountLinks {
         password: String,
     ): AppResult<Unit>
 
-    suspend fun changePassword(scope: String, current: String, replacement: String): AppResult<Unit>
+    suspend fun changePassword(
+        scope: String,
+        current: String,
+        replacement: String,
+    ): AppResult<Unit>
 
     suspend fun confirm(token: String): AppResult<Unit>
 
