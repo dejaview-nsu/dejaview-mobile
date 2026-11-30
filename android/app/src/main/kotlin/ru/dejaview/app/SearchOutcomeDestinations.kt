@@ -102,6 +102,7 @@ internal fun SearchResultsDestination(
             onChooseMode = {
                 if (nav.isActive(entry)) nav.popBackStack<SearchHomeRoute>(inclusive = false)
             },
+            onSearchMode = { mode -> if (nav.isActive(entry)) nav.openSearch(SearchRoute(mode), vm) },
             movieActions = movieActions,
         )
     }

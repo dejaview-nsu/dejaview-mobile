@@ -1,12 +1,21 @@
 package ru.dejaview.search.presentation
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import ru.dejaview.core.ui.components.FeedbackKind
 import ru.dejaview.core.ui.components.SearchStatusPage
-import ru.dejaview.core.ui.components.SecondaryButton
+import androidx.compose.ui.unit.dp
+import ru.dejaview.core.ui.theme.DejaViewColors
+import ru.dejaview.core.ui.theme.DejaViewShapes
+import ru.dejaview.core.ui.theme.DejaViewType
 import ru.dejaview.feature.search.R
 import ru.dejaview.model.SearchCompletion
 import ru.dejaview.model.SearchMode
@@ -16,26 +25,33 @@ internal fun EmptySearchResults(
     completion: SearchCompletion,
     onEdit: () -> Unit,
     onChooseMode: () -> Unit,
+    onSearchMode: (SearchMode) -> Unit,
 ) {
-    val isText = completion.mode == SearchMode.TEXT
+    if (completion.mode != SearchMode.TEXT) {
+        EmptyMediaResult(onChooseMode, onEdit, onSearchMode)
+        return
+    }
     SearchStatusPage(
         FeedbackKind.Empty,
-        stringResource(if (isText) R.string.search_text_header else R.string.search_results_header),
+        stringResource(R.string.search_text_header),
         onPrimary = onEdit,
         onSecondary = onChooseMode,
         onBack = onEdit,
-        primary = stringResource(if (isText) R.string.search_refine_description else R.string.search_return),
-        secondary = stringResource(if (isText) R.string.search_other_mode else R.string.search_home),
-        intro = if (isText) ({ QuerySummary(completion.inputSummary, onEdit) }) else null,
-        details =
-            if (isText) {
-                {
-                    listOf(R.string.search_prompt_place, R.string.search_prompt_person, R.string.search_prompt_scene).forEach { prompt ->
-                        SecondaryButton(stringResource(prompt), onEdit, Modifier.fillMaxWidth())
+        message = stringResource(R.string.search_empty_description),
+        primary = stringResource(R.string.search_refine_description),
+        secondary = stringResource(R.string.search_other_mode),
+        intro = { QuerySummary(completion.inputSummary, onEdit) },
+        details = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(R.string.search_prompt_place, R.string.search_prompt_person, R.string.search_prompt_scene).forEach { prompt ->
+                    Surface(onClick = onEdit, shape = DejaViewShapes.field, color = DejaViewColors.surface) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+                            Text("+", color = DejaViewColors.accent, modifier = Modifier.padding(end = 14.dp))
+                            Text(stringResource(prompt), style = DejaViewType.bodySmall)
+                        }
                     }
                 }
-            } else {
-                null
-            },
+            }
+        },
     )
 }

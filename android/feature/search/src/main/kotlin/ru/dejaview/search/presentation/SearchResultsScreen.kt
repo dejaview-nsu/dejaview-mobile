@@ -31,6 +31,7 @@ fun SearchResultsScreen(
     onReturn: () -> Unit,
     onMovie: (MovieId) -> Unit,
     onChooseMode: () -> Unit,
+    onSearchMode: (SearchMode) -> Unit,
     movieActions: (@Composable (MovieId) -> Unit)? = null,
 ) {
     if (restoring) {
@@ -50,7 +51,7 @@ fun SearchResultsScreen(
         return
     }
     if (completion.results.isEmpty()) {
-        EmptySearchResults(completion, onReturn, onChooseMode)
+        EmptySearchResults(completion, onReturn, onChooseMode, onSearchMode)
         return
     }
     LazyColumn(
